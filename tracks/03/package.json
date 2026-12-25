@@ -6,8 +6,10 @@
     "node": ">=26"
   },
   "scripts": {
-    "fetch": "node src/tools/gather.ts",
+    "fetch": "NODE_USE_ENV_PROXY=1 node src/tools/gather.ts",
     "build": "node src/song.ts",
-    "draft": "node src/song.ts --draft"
+    "draft": "node src/song.ts --draft",
+    "preview": "node src/tools/preview.ts",
+    "clash": "node src/tools/clash.ts"
   }
 }
