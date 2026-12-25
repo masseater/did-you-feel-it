@@ -10,6 +10,7 @@ import {
   gained,
   highpass,
   lfo,
+  lowpass,
   mixInto,
   playAsk,
   produce,
@@ -26,14 +27,15 @@ import {
   type Stereo,
 } from "../../../common/src/index.ts";
 import { crash as crashSound, ghosts, hats, kick as kickSound, openHat, rides } from "./kit.ts";
-import { along, beam } from "./light.ts";
-import { anchorVoice, fallVoice, fiveVoice, growlVoice, gunVoice, lay, leadVoice, mouthVoice, peelVoice, questionVoice, restVoice, roarVoice, stabVoice, subLine } from "./parts-bass.ts";
+import { along, beam, pausing } from "./light.ts";
+import { anchorVoice, fallVoice, fiveVoice, growlVoice, gunVoice, lay, leadVoice, mouthVoice, peelVoice, questionVoice, restVoice, roarVoice, saidKey, stabVoice, subLine } from "./parts-bass.ts";
 import { coredSnare, HOLE_STROKES, loosened, touch, writing } from "./parts-hand.ts";
 import { reese, twisted } from "./parts-reese.ts";
-import { bellQuestion, bellVoice, choirVoice, drop, earthField, flatBurst, hall, heart, muffled, phoned, reversedCrash, risingRadio, sweepingLight, veilVoice, whistler } from "./parts-space.ts";
+import { bellQuestion, bellVoice, choirVoice, drop, earthField, flatBurst, hall, heart, muffled, phoned, reversedCrash, risingRadio, summitVoice, sweepingLight, veilVoice, whistler } from "./parts-space.ts";
 import { breakLoop, crackle, scraped } from "./parts-tops.ts";
 import { lines, speech } from "./parts-voice.ts";
 import { BPM, FLARE, FLASHES, PLAN, stillness, TAIL_SEC, TRACK } from "./plan.ts";
+import { above, sides } from "./sides.ts";
 import * as bass from "./score-bass.ts";
 import * as drums from "./score-drums.ts";
 import * as music from "./score-music.ts";
@@ -76,6 +78,38 @@ const REST_LEVEL: Move = [
   [at(168) - 0.01, -3],
   [at(168), 0],
 ];
+
+const OPENING: Move = [
+  [at(168), 2000],
+  [at(176), 4000],
+  [at(183), 7000],
+];
+const RISING: Move = [
+  [at(168), -1],
+  [at(176) - 0.01, -0.5],
+  [at(176), 2],
+  [at(182), 3.5],
+];
+
+const WIDE_TOP: Move = [
+  [at(64) - 0.01, -1],
+  [at(64), 0],
+  [at(80) - 0.01, 0],
+  [at(80), -6.5],
+  [at(96), -6.5],
+  [at(120), -1],
+  [at(136) - 0.01, -1],
+  [at(136), 0],
+  [at(152) - 0.01, 0],
+  [at(152), -6.5],
+];
+
+const OUTSIDE_DROPS = [
+  [0, at(32)],
+  [at(96), at(120)],
+  [at(160), at(168)],
+  [at(184), at(210)],
+] as const;
 
 const moved = (audio: Stereo, grid: Grid, move: Move): Stereo => scale(audio, along(grid, move).map(db));
 const quiet = (audio: Stereo, grid: Grid): Stereo => scale(audio, stillness(grid));
@@ -126,7 +160,7 @@ export default defineSong({
 
     anchor: { stem: "bass", kind: "note", events: bass.anchor, render: ({ grid }) => lay(grid, bass.anchor, anchorVoice) },
     growl: { stem: "bass", kind: "note", events: bass.growl, render: ({ grid }) => lay(grid, bass.growl, growlVoice) },
-    mouth: { stem: "bass", kind: "note", events: bass.mouth, render: ({ grid }) => lay(grid, bass.mouth, mouthVoice) },
+    mouth: { stem: "bass", kind: "note", events: bass.mouth, render: ({ grid }) => lay(grid, bass.mouth, mouthVoice, saidKey) },
     fall: { stem: "bass", kind: "note", events: bass.fall, render: ({ grid }) => lay(grid, bass.fall, fallVoice) },
     gun: {
       stem: "bass",
@@ -150,23 +184,18 @@ export default defineSong({
       render: ({ grid }) => {
         const light = beam(grid, { main: 0.5, side: 0.25, floor: 0, riseSteps: 12, fallSteps: 20 });
         const sway = lfo(1 / grid.sec(32), grid.length, { shape: "triangle" });
-        return eq(
-          gained(
-            reese(grid, bass.roll, {
-              seed: "roll",
-              open: light.map((value, index) => Math.min(1, 0.42 + value + 0.16 * sway[index]!)),
-              phase: sway.map((value) => 0.5 + 0.5 * value),
-              drivenDb: 16,
-            }),
-            1,
-          ),
-          [{ kind: "bell", hz: 625, db: -3, q: 1 }],
-        );
+        const turning = reese(grid, bass.rolling, {
+          seed: "roll",
+          open: light.map((value, index) => Math.min(1, 0.42 + value + 0.16 * sway[index]!)),
+          phase: sway.map((value) => 0.5 + 0.5 * value),
+          drivenDb: 16,
+        });
+        return scale(eq(gained(turning, 1), [{ kind: "bell", hz: 625, db: -3, q: 1 }]), pausing(grid, bass.pauses));
       },
     },
-    lit: { stem: "bass", kind: "note", events: bass.lit, render: ({ grid }) => lay(grid, bass.lit, mouthVoice) },
+    lit: { stem: "bass", kind: "note", events: bass.lit, render: ({ grid }) => lay(grid, bass.lit, mouthVoice, saidKey) },
     roar: { stem: "bass", kind: "note", events: bass.roar, render: ({ grid }) => lay(grid, bass.roar, roarVoice) },
-    reply: { stem: "bass", kind: "note", events: bass.reply, render: ({ grid }) => lay(grid, bass.reply, mouthVoice) },
+    reply: { stem: "bass", kind: "note", events: bass.reply, render: ({ grid }) => lay(grid, bass.reply, mouthVoice, saidKey) },
     five: { stem: "bass", kind: "note", events: bass.five, render: ({ grid }) => scale(lay(grid, bass.five, fiveVoice), beam(grid, { main: 1, side: 0.8, floor: 0.45, riseSteps: 20, fallSteps: 24 })) },
 
     bed: {
@@ -174,14 +203,17 @@ export default defineSong({
       kind: "note",
       events: bass.bed,
       render: ({ grid }) =>
-        highpass(
-          reese(grid, bass.bed, {
-            seed: "bed",
-            open: beam(grid, { main: 0.95, side: 0.6, floor: 0.3, riseSteps: 18, fallSteps: 18 }),
-            phase: beam(grid, { main: 1, side: 0.7, floor: 0, riseSteps: 22, fallSteps: 22 }),
-          }),
-          330,
-          24,
+        scale(
+          highpass(
+            reese(grid, bass.bedding, {
+              seed: "bed",
+              open: beam(grid, { main: 0.95, side: 0.6, floor: 0.3, riseSteps: 18, fallSteps: 18 }),
+              phase: beam(grid, { main: 1, side: 0.7, floor: 0, riseSteps: 22, fallSteps: 22 }),
+            }),
+            330,
+            24,
+          ),
+          pausing(grid, bass.breaths),
         ),
     },
     twist: { stem: "reese", kind: "note", events: music.twist, render: ({ grid }) => twisted(grid, music.twist, at(98), at(117)) },
@@ -192,6 +224,12 @@ export default defineSong({
     third: { stem: "music", kind: "note", events: music.third, render: ({ grid }) => gained(lay(grid, music.third, (note) => choirVoice(note, 1, 1)), -5) },
     question: { stem: "music", kind: "note", events: music.question, render: ({ grid }) => gained(playAsk(grid, music.question, 3.2, bellQuestion), -2) },
     lead: { stem: "music", kind: "note", events: music.lead, render: ({ grid }) => gained(lay(grid, music.lead, leadVoice), -3) },
+    summit: {
+      stem: "music",
+      kind: "note",
+      events: music.summit,
+      render: ({ grid }) => gained(moved(lowpass(lay(grid, music.summit, summitVoice), along(grid, OPENING), 12), grid, RISING), -3),
+    },
     shadow: { stem: "music", kind: "note", events: music.shadow, render: ({ grid }) => phoned(lay(grid, music.shadow, mouthVoice)) },
     peel: {
       stem: "music",
@@ -277,7 +315,7 @@ export default defineSong({
     },
     tops: {
       gain: -6,
-      sends: { room: -16 },
+      sends: { room: -16, wide: 1.1 },
       insert: (audio, { grid }) =>
         moved(
           scale(
@@ -300,7 +338,7 @@ export default defineSong({
     },
     bass: {
       gain: -1.5,
-      sends: { room: -22 },
+      sends: { room: -22, wide: 2.3 },
       insert: (audio, { grid }) => {
         const flat = squash(audio, { amount: 0.55 });
         const shaped = eq(width(flat, 0.4), [
@@ -330,6 +368,17 @@ export default defineSong({
   },
   returns: {
     room: { process: (audio, { grid }) => quiet(scale(vault(audio), duck(grid, pumps, { depthDb: 5, holdMs: 15, releaseMs: 90 })), grid) },
+    wide: {
+      process: (audio, { grid }) =>
+        above(
+          eq(sides(scale(audio, pausing(grid, OUTSIDE_DROPS))), [
+            { kind: "lowCut", hz: 500, slope: 12 },
+            { kind: "bell", hz: 2700, db: 4.2, q: 0.7 },
+          ]),
+          5500,
+          along(grid, WIDE_TOP).map(db),
+        ),
+    },
     hall: { gain: 3, process: (audio, { grid }) => quiet(scale(width(hall(audio), 1.2), duck(grid, pumps, { depthDb: 6, holdMs: 15, releaseMs: 120 })), grid) },
   },
   master: { lufs: -8 },

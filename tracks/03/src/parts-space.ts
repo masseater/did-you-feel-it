@@ -184,6 +184,31 @@ export const choirVoice = (note: Note, morph = 0, voices = 5): Stereo => {
   return normalize(scale(chorus(sung, { mix: 0.35, rateHz: 0.3 }), level), 0);
 };
 
+export const summitVoice = (note: Note): Stereo => {
+  const on = sec(note.len);
+  const length = seconds(on + 0.35);
+  const raw = unison(SAW, settled(hz(note.midi), length, { depth: 0.5, delaySec: 0.05 }), length, {
+    voices: 8,
+    cents: 15,
+    spread: 1,
+    seed: "summit" + String(note.midi),
+  });
+  const sung = sum(
+    ...STAR.a.map((frequency, part) => gained(svf(raw, "band", frequency, [3, 4, 5, 6][part]!), [0, -2, -5, -9][part]!)),
+    gained(lowpass(raw, 1800, 12), -8),
+  );
+  const level = curve(
+    [
+      [0, 0],
+      [Math.min(0.22, on * 0.3), 1, 1],
+      [on - 0.04, 0.9],
+      [on + 0.3, 0, 2.5],
+    ],
+    length,
+  );
+  return normalize(scale(width(chorus(sung, { mix: 0.35, rateHz: 0.3 }), 1.9), level), 0);
+};
+
 export const veilVoice = (note: Note): Stereo => {
   const on = sec(note.len);
   const length = seconds(on + 0.6);

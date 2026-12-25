@@ -150,6 +150,21 @@ export const lead: Note[] = still(
   ),
 );
 
+export const summit: Note[] = still(
+  byTime(
+    chord(at(168, 4), 28, "C#5"),
+    chord(at(170), 32, "F#5"),
+    chord(at(172), 32, "G#5"),
+    chord(at(174), 16, "E5"),
+    chord(at(175), 8, "D5"),
+    chord(at(175, 8), 8, "C#5"),
+    chord(at(176), 32, "C#5+F#5"),
+    chord(at(178), 32, "C#5+G#5"),
+    chord(at(180), 32, "G#5+C#6"),
+    chord(at(182), 12, "E5+A5"),
+  ),
+);
+
 const cloud = hits("..6.4..5.36..45.|3.5.4..6..6.35.4", {});
 
 export const sparks: Hit[] = still(

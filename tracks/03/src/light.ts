@@ -29,6 +29,17 @@ export const beam = (grid: Grid, options: Beam = {}): Float32Array => {
   return out;
 };
 
+export const pausing = (grid: Grid, spans: ReadonlyArray<readonly [from: number, to: number]>): Float32Array => {
+  const out = new Float32Array(grid.length).fill(1);
+  const fade = 432;
+  for (const [from, to] of spans) {
+    const start = grid.sample(from);
+    const end = grid.sample(to);
+    for (let index = Math.max(0, start - fade); index < Math.min(out.length, end); index += 1) out[index] = Math.max(0, (start - index) / fade);
+  }
+  return out;
+};
+
 export const passing = (grid: Grid, reachSteps: number): Float32Array => {
   const out = new Float32Array(grid.length);
   for (const flash of FLASHES) {

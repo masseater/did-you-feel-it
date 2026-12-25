@@ -11,6 +11,7 @@ import {
   normalize,
   scale,
   seconds,
+  settle,
   SETTLE_HZ,
   settled,
   sine,
@@ -23,11 +24,12 @@ import {
   type Stereo,
 } from "../../../common/src/index.ts";
 import { sec } from "./plan.ts";
+import type { Said } from "./score-bass.ts";
 import { narrowLow, ROUND, SHUT, STAR, talk, TEETH, type Mouth, type Path } from "./voice.ts";
 
 const LEVEL = db(-6);
 
-export const lay = (grid: Grid, events: readonly Note[], make: (note: Note, index: number) => Stereo, keyOf?: (note: Note, index: number) => string): Stereo => {
+export const lay = <T extends Note>(grid: Grid, events: readonly T[], make: (note: T, index: number) => Stereo, keyOf?: (note: T, index: number) => string): Stereo => {
   const out = stereo(grid.length);
   const kept = new Map<string, Stereo>();
   events.forEach((note, index) => {
@@ -116,20 +118,35 @@ export const growlVoice = (note: Note): Stereo => {
   );
 };
 
-export const mouthVoice = (note: Note): Stereo => {
+const unsteady = (frequency: Float32Array, note: Said, on: number): Float32Array => {
+  if (note.sway === undefined && note.drop === undefined) return frequency;
+  const sway = settle(frequency.length, { depth: note.sway ?? 0, delaySec: note.len > 3 ? 0.12 : 0.045 });
+  const from = on * 0.45;
+  return frequency.map((value, index) => {
+    const fallen = Math.max(0, Math.min(1, (index / 48000 - from) / (on - from))) ** 2;
+    return value * 2 ** ((sway[index]! - (note.drop ?? 0) * fallen) / 12);
+  });
+};
+
+export const saidKey = (note: Said): string => [note.midi, note.len.toFixed(3), note.tag, note.from, note.sway, note.shake, note.drop].join("/");
+
+export const mouthVoice = (note: Said): Stereo => {
   const on = held(note, 0.94);
   const length = seconds(on + 0.06);
   const vowel: Mouth = note.tag === "a" ? STAR.a : STAR.e;
+  const lips: Mouth = note.from === "teeth" ? TEETH : note.from === "e" ? STAR.e : SHUT;
+  const [parted, opened] = note.from === "e" ? [0.09, 0.17] : [0.012, 0.058];
   return finish(
     talk({
-      frequency: snapped(hz(note.midi), length, 5, 16),
+      frequency: unsteady(snapped(hz(note.midi), length, 5, 16), note, on),
       length,
       seed: "mouth",
       cents: 2.5,
+      ...(note.shake === undefined ? {} : { flutter: { rateHz: 30, depth: note.shake } }),
       path: [
-        [0, SHUT],
-        [0.012, SHUT],
-        [0.058, vowel],
+        [0, lips],
+        [parted, lips],
+        [opened, vowel],
         [on * 0.86, vowel],
         [on + 0.04, between(vowel, ROUND, 0.6)],
       ],
@@ -475,12 +492,13 @@ export const peelVoice =
     );
   };
 
-export const subLine = (grid: Grid, events: readonly Note[]): Stereo => {
+export const subLine = (grid: Grid, events: readonly Said[]): Stereo => {
   const out = stereo(grid.length);
   for (const note of events) {
     const on = sec(note.len) - 0.006;
     const length = seconds(on + 0.02);
-    const frequency = note.tag === "settle" ? settled(hz(note.midi), length, { depth: 2.6 }) : snapped(hz(note.midi), length, 5, 10);
+    const bent = snapped(hz(note.midi), length, 5, 10);
+    const frequency = note.sway !== undefined ? unsteady(bent, note, on) : note.tag === "settle" ? settled(hz(note.midi), length, { depth: 2.6 }) : bent;
     const pure = sine(frequency, length);
     const level = adsr({ attack: 0.004, decay: 0.05, sustain: 1, release: 0.012, bend: 2 }, on, length);
     const warm = drive(scale(pure, level), { shape: "tanh", gainDb: 3, bias: 0.1, oversample: 2 });
