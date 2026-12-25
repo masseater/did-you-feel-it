@@ -1,5 +1,5 @@
 import { clamp, smooth } from "../../mv/stage/src/track.ts";
-import { HANG } from "../../trailer/src/records.ts";
+import { damped, HANG } from "../../trailer/src/records.ts";
 import type { Hit, Row, Score } from "../../trailer/src/score.ts";
 import { DROP, END, PITCH, SEAM, type Spot } from "../../trailer/src/sheet.ts";
 
@@ -7,8 +7,10 @@ export const BAR = 940;
 const INSET = 150;
 const STRUCK = 230;
 const PHRASE = 4;
+const SWAYED = 170;
+const SWAYS = 1.4;
 
-export type Said = { words: Array<[string, number]>; silent?: true; until?: number };
+export type Said = { words: Array<[string, number]>; silent?: true; until?: number; ends?: number };
 export type Phrase = { from: number; to: number; bar: number; bars: number; beat: boolean; drop: boolean };
 
 type Head = { waits: Array<[number, number]>; said: Said[]; sections: Array<[number, number, string]>; seam: number; turn: number };
@@ -18,7 +20,7 @@ export class Tune {
   readonly bar: number;
   readonly waits: Array<[number, number]>;
   readonly doors: number[];
-  readonly said: Said[];
+  said: Said[];
   readonly seam: number;
   readonly turn: number;
   readonly phrases: Phrase[];
@@ -62,7 +64,16 @@ export class Tune {
   }
 
   held(sec: number) {
-    return this.waits.some(([knock, drop]) => sec >= knock - 0.004 && sec < drop - 0.002);
+    return this.waits.some(([knock, drop]) => sec >= knock - 0.004 && sec < drop - 0.002) || this.said.some(({ words, ends }) => ends && sec >= words[0]![1] - 0.05 && sec < ends);
+  }
+
+  asked(sec: number) {
+    return sec - (this.said.findLast(({ ends }) => ends && ends <= sec)?.ends ?? -Infinity);
+  }
+
+  sway(sec: number) {
+    const since = this.asked(sec);
+    return since < SWAYS ? (this.line === 6 ? -SWAYED : SWAYED) * damped(since) : 0;
   }
 }
 

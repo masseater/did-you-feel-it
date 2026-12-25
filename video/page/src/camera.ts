@@ -2,11 +2,10 @@ import { project } from "../../mv/stage/src/view.ts";
 import { CUTS, DRUM, REACH, turnOf, type Layout, type Shot } from "../../trailer/src/shots.ts";
 import { fillsOf, type Fill, type Span } from "./marks.ts";
 import { returnOf } from "./return.ts";
+import { actOf, type Act, type Frame, type Pair } from "./scenes.ts";
 import type { Phrase, SongPath, Tune } from "./sheet.ts";
 
-type Frame = readonly [zoom: number, x: number, y: number];
-type Cut = { sec: number; wide: Frame; tall: Frame; over?: true; said?: true };
-type Pair = Omit<Cut, "sec">;
+type Cut = { sec: number; said?: true; set?: true; asks?: true } & Pair;
 
 const NEAR = 1.25;
 const LEAN = 0.05;
@@ -17,6 +16,7 @@ const WAIT = 0.5;
 const LONE = 2;
 const SAMPLES = 60;
 const FAR = 0.85;
+const HUSH = 0.56;
 const RESTED = 1.1;
 const LOOSE = 1.12;
 
@@ -33,6 +33,7 @@ const EDGES = [1, 1.1, 1.2, 1.3];
 const LEAST = 0.18;
 const READ = 1.5;
 const LATE = 0.9;
+const READABLE = 0.92;
 const AGAIN = 1.2;
 const ALIKE = 1.4;
 const SMALLEST = { wide: 0.36, tall: 0.22 };
@@ -103,6 +104,7 @@ export class SongCamera {
     wide: number,
     private readonly births: number[],
     private readonly spans: Span[],
+    acts: Act[],
   ) {
     const { phrases, waits, said, row, line, bar, score } = tune;
     const all: Cut[] = [];
@@ -127,7 +129,9 @@ export class SongCamera {
       }
       beat = 0;
       if (index === 0) return;
-      all.push({ sec: from, ...QUIET[quiet++ % QUIET.length]! });
+      const own = actOf(acts, phrase)?.frames?.filter((frame) => frame.bar >= phrase.bar && frame.bar < phrase.bar + bars) ?? [];
+      for (const { bar: at, ...frame } of own) all.push({ sec: at * bar, ...frame, set: true });
+      if (!own.length) all.push({ sec: from, ...QUIET[quiet++ % QUIET.length]! });
     });
     const back = line === 11 ? returnOf(score, row) : undefined;
     if (back) {
@@ -138,22 +142,26 @@ export class SongCamera {
       all.sort((a, b) => a.sec - b.sec);
     }
     const drops = [...waits.map(([, drop]) => drop), ...phrases.filter((phrase) => phrase.drop).map((phrase) => phrase.from)].sort((a, b) => a - b);
-    for (const [index, { words, silent, until: end }] of said.entries()) {
+    for (const [index, { words, silent, until: end, ends }] of said.entries()) {
       const first = words[0]![1];
       if (end) {
         for (const cut of all) if (cut.sec >= first - 0.01 && cut.sec < end) cut.sec = end;
         all.push({ sec: first, ...SUNG });
       }
       if (silent) continue;
-      const sec = Math.floor((first - 0.12) / bar) * bar;
+      const beat = ends ? bar / 2 : bar;
+      const sec = Math.max(Math.floor((first - 0.12) / beat) * beat, ends && index ? spans[index - 1]!.words.at(-1)!.done + READABLE : 0);
       const until = Math.min(spans[index]!.words.at(-1)!.done + READ, drops.find((drop) => drop > words.at(-1)![1]) ?? Infinity) - 0.03;
-      for (let at = all.length - 1; at >= 0; at--) if (all[at]!.sec >= sec - 0.01 && all[at]!.sec < until) all.splice(at, 1);
-      if (!waits.some(([knock, drop]) => sec >= knock && sec < drop)) all.push({ sec, wide: line === 6 ? BELOW : SPEAK.wide, tall: SPEAK.tall, said: true });
+      const put = all.filter((cut) => cut.sec >= sec - 0.01 && cut.sec < until);
+      for (const cut of put) all.splice(all.indexOf(cut), 1);
+      const back = Math.ceil(until / bar) * bar;
+      if (put.length && (all.find((cut) => cut.sec > sec)?.sec ?? score.seconds) - back > bar * RESTED) all.push({ ...put.at(-1)!, sec: back });
+      if (!waits.some(([knock, drop]) => sec >= knock && sec < drop)) all.push({ sec, ...(ends ? { ...ASKING, asks: true as const } : line === 6 ? { ...SPEAK, wide: BELOW } : SPEAK), said: true });
     }
     for (const [knock, drop] of waits) if (drop > knock + 0.05) all.push({ sec: knock, ...(said.some(({ words, silent }) => silent && words[0]![1] >= knock - 0.05 && words[0]![1] < drop) ? ASKING : HOLD) });
     const fit = (across: number, room: number) => Math.max(0.24, (across * room) / (NEAR * (wide + 420 + path.far(READ) - path.far(0))));
     all.push({ sec: -10, wide: [fit(0.76, 1920), 0.76, 0.34], tall: [fit(0.84, 1080), 0.84, 0.36] });
-    all.push({ sec: Math.max(score.seconds - bar * 3, (tune.doors.at(-1) ?? 0) + bar * RESTED), ...LAST });
+    all.push({ sec: Math.max(score.seconds - bar * 3, (tune.doors.at(-1) ?? 0) + bar * RESTED, (said.at(-1)?.ends ?? 0) + AGAIN), ...LAST });
     all.sort((a, b) => a.sec - b.sec);
     for (const fill of fillsOf(tune)) this.open(fill, all, steady);
     for (let index = all.length - 1; index >= 0; index--) this.cuts[index] = all[index]!.said ? all[index]! : this.peopled(all[index]!, all[index + 1]?.sec ?? score.seconds, this.cuts[index + 1]?.sec ?? score.seconds);
@@ -166,17 +174,18 @@ export class SongCamera {
     const [cut, next] = [all[at]!, all[at + 1]];
     const reach = (path.far(struck.at(-1)!.sec) - path.far(from) + BODY) * NEAR;
     const fit = (zoom: number, x: number, shape: (typeof SHAPES)[number]) => Math.min(zoom, (SIZE[shape][0] * x) / reach);
-    if (cut.said || cut.wide[0] < LOOSE * fit(Infinity, cut.wide[1], "wide") || from - cut.sec < tune.bar / 2 || to - from > tune.bar * 2.1 || (next && next.sec < to - 0.1)) return;
+    if (cut.said || cut.wide[0] < LOOSE * fit(Infinity, cut.wide[1], "wide") || to - from > tune.bar * 2.1 || (next && next.sec < to - 0.1)) return;
     const frames = steady.map(({ wide: [zoom, x, y], tall: [high, over, down], ...rest }) => ({ ...rest, wide: [fit(zoom, x, "wide"), x, y] as const, tall: [fit(high, over, "tall"), over, down] as const }));
     const unlike = ({ wide }: Pair) => Math.abs(Math.log(wide[0] / (next?.wide[0] ?? 1)));
-    all.splice(at + 1, 0, { sec: from - 0.01, ...frames.reduce((best, frame) => (unlike(frame) > unlike(best) ? frame : best)) });
+    const fresh = from - cut.sec < tune.bar / 2;
+    all.splice(fresh ? at : at + 1, Number(fresh), { sec: fresh ? cut.sec : from - 0.01, ...frames.reduce((best, frame) => (unlike(frame) > unlike(best) ? frame : best)) });
   }
 
   private read(span: Span, drops: number[]) {
     const { cuts } = this;
     const [first, done] = [span.words[0]!.sec, span.words.at(-1)!.done];
     const drop = drops.find((one) => one > span.words.at(-1)!.sec) ?? Infinity;
-    const until = Math.min(done + READ, drop);
+    const until = Math.min(done + READ, drop, cuts.find((cut) => cut.asks && cut.sec > done)?.sec ?? Infinity);
     const from = cuts.findLastIndex((cut) => cut.sec <= first + 0.01);
     const to = cuts.findLastIndex((cut) => cut.sec < until - 0.03);
     const end = (at: number) => Math.min(until, cuts[at + 1]?.sec ?? Infinity);
@@ -239,10 +248,11 @@ export class SongCamera {
 
   private peopled(cut: Cut, planned: number, until: number): Cut {
     const { tune, path, births } = this;
-    if (!tune.phraseAt(cut.sec).beat) return cut;
+    const beat = tune.phraseAt(cut.sec).beat;
+    if (cut.set || (!beat && !births.some((birth) => birth > cut.sec - LONE && birth < until))) return cut;
     const before = births.findLast((birth) => birth < cut.sec + 0.2) ?? -Infinity;
     const first = before > cut.sec - 0.2 ? undefined : births.find((birth) => birth > cut.sec);
-    const waits = first !== undefined && first < planned - tune.bar && (first < cut.sec + WAIT || before < cut.sec - LONE);
+    const waits = beat && first !== undefined && first < planned - tune.bar && (first < cut.sec + WAIT || before < cut.sec - LONE);
     const sec = waits ? first - 0.01 : cut.sec;
     const behind = Array.from({ length: SAMPLES }, (_, index) => {
       const now = sec + ((until - sec) * (index + 0.5)) / SAMPLES;
@@ -252,7 +262,7 @@ export class SongCamera {
     const fit = ([zoom, x, y]: Frame, width: number): Frame => {
       const face = faced(y, cut.over);
       const room = (behind[Math.floor(SAMPLES * (face ? ALL : SHARE))]! + BODY) * (face ? NEAR : 1);
-      return [Math.min(zoom, Math.max(Math.min(zoom, FAR), (width * x) / room)), x, y];
+      return [Math.min(zoom, Math.max(Math.min(zoom, beat ? FAR : HUSH), (width * x) / room)), x, y];
     };
     return { ...cut, sec, wide: upright(fit(cut.wide, 1920), 1080, cut.over), tall: upright(fit(cut.tall, 1080), 1920, cut.over) };
   }

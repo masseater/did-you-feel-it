@@ -78,7 +78,7 @@ export const played = (moves: Moves, name: Name, sec: number) => {
 
 export const stepped = (moves: Moves, name: Name, far: number, size = 1) => looped(moves, name, far / (clipOf(moves, PEOPLE[name].clip).stride * SIZE * size));
 
-const fall = (pose: Pose): Pose => {
+export const fall = (pose: Pose): Pose => {
   for (let at = 0; at < pose.length; at += 3) {
     pose[at] = -pose[at]!;
     pose[at + 1] = -pose[at + 1]!;

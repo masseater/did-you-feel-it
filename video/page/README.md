@@ -51,10 +51,11 @@ npm --prefix ../trailer run stills -- --page "/page/lab/song.html?song=8" --out 
 
 ```sh
 npm run words
+npm run people
 npm --prefix ../trailer run flicker -- --page "/page/lab/song.html?song=3" --shape tall
 ```
 
-`words` は、手書きの問いが書き終わったあと、横長と縦長のどちらの画面でも全文が0.9秒以上見えているかを、12曲すべてで確かめる。`flicker` は[明滅の限度](../trailer/README.md#点検する)を測る。どちらも `npm run dev` を動かしたまま使う。
+`words` は、手書きの問いが書き終わったあと、横長と縦長のどちらの画面でも全文が0.9秒以上見えているかを、12曲すべてで確かめる。`people` は、拍が鳴っている区切りに人が1人もいない所を探し、6打のフィルで6人が画面に入った回数を数える。`flicker` は[明滅の限度](../trailer/README.md#点検する)を測る。どれも `npm run dev` を動かしたまま使う。
 
 ## 直す
 

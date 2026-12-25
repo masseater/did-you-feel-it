@@ -7,6 +7,7 @@
     "dev": "npm --prefix ../trailer run dev",
     "songs": "node build/songs.ts",
     "bundle": "node build/bundle.ts",
-    "words": "node lab/words.ts"
+    "words": "node lab/words.ts",
+    "people": "node lab/people.ts"
   }
 }

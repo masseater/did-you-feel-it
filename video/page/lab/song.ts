@@ -3,7 +3,7 @@ import { Score } from "../../trailer/src/score.ts";
 import { Bench } from "../../trailer/src/scroll.ts";
 import { project } from "../../mv/stage/src/view.ts";
 import { layoutOf, REACH, type Layout } from "../../trailer/src/shots.ts";
-import { wordsOf } from "../src/marks.ts";
+import { fillsOf } from "../src/marks.ts";
 import { SongSheet } from "../src/song.ts";
 
 const track = Number(new URLSearchParams(location.search).get("song") ?? 1);
@@ -28,7 +28,7 @@ const READ = 6;
 
 const readable = (w: number, h: number) => {
   const layout = layoutOf(w, h);
-  return wordsOf(sheet.tune, sheet.path).spans.map(({ from, y, high, words, line }, index) => {
+  return sheet.spans.map(({ from, y, high, words, line }, index) => {
     const [written, to] = [words.at(-1)!.done, words.at(-1)!.end];
     const whole = Array.from({ length: Math.round(READ * 60) }, (_, frame) => {
       const now = written + frame / 60;
@@ -49,6 +49,22 @@ const readable = (w: number, h: number) => {
   });
 };
 
+const peopled = () => {
+  const { tune, path, camera, scroll } = sheet;
+  const strikes = scroll.leaf.crowd.cast.strikes;
+  return {
+    empty: tune.phrases.filter(({ beat, from, to }) => beat && !strikes.some((sec) => sec > from - 0.02 && sec < to - 0.02)).map(({ from, to }) => [from, to]),
+    fills: fillsOf(tune).map(({ from, struck }) => {
+      const now = struck.at(-1)!.sec + 0.05;
+      const seen = ([[1920, 1080], [1080, 1920]] as const).map(([w, h]) => {
+        const { tip, zoom } = camera.shot(now, layoutOf(w, h));
+        return struck.filter(({ sec }) => tip[0] > (path.far(now) - path.far(sec)) * zoom).length;
+      });
+      return [from, ...seen];
+    }),
+  };
+};
+
 Object.assign(window, {
   sheet,
   spent,
@@ -62,6 +78,7 @@ Object.assign(window, {
     return small.toDataURL(kind, quality);
   },
   readable,
+  peopled,
   paint: (sec: number, w: number, h: number) => sheet.drawAt(sec, w, h),
   done: true,
 });
