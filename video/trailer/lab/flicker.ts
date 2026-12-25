@@ -1,7 +1,8 @@
+import { writeFileSync } from "node:fs";
 import { flags, launch } from "../build/rig.ts";
 import { flashesOf, lightOf, MOST, tellOf, type Flash } from "./flashes.ts";
 
-const SIDE = 8;
+const CELLS = 96;
 const PIECE = 15;
 
 const given = flags(process.argv.slice(2));
@@ -11,8 +12,11 @@ const fps = given.number("fps", 30);
 const workers = given.number("workers", 3);
 const close = given.number("close", 0);
 const terse = given.on("terse");
-const [w, h] = shape === "wide" ? [768, 432] : [432, 768];
-const [across, high] = [w / SIDE, h / SIDE];
+const long = given.number("long", 768);
+const keep = given.text("keep", "");
+const [w, h] = shape === "wide" ? [long, (long * 9) / 16] : [(long * 9) / 16, long];
+const side = long / CELLS;
+const [across, high] = [w / side, h / side];
 
 type Shared = { paint: (sec: number, w: number, h: number) => void; film: { camera: { cutTimes: number[]; shot: (now: number, layout: object) => { zoom: number } }; closing: { dark: number } } };
 type Span = { from: number; to: number };
@@ -82,7 +86,7 @@ await Promise.all(
           for (let at = 0; at < made.length; at += 0x8000) text += String.fromCharCode(...made.subarray(at, at + 0x8000));
           return btoa(text);
         },
-        [job.times, w, h, SIDE, [...lightOf]] as const,
+        [job.times, w, h, side, [...lightOf]] as const,
       );
       const made = Buffer.from(coded, "base64");
       job.times.forEach((_, frame) => (grids[job.span]![job.first + frame] = new Uint8Array(made.subarray(frame * across * high, (frame + 1) * across * high))));
@@ -91,6 +95,7 @@ await Promise.all(
   }),
 );
 
+if (keep) writeFileSync(keep, Buffer.concat(grids.flat()));
 const found = grids.map((frames) => flashesOf(frames, fps, across, high));
 const worst = (flashes: Flash[]) => ({ together: Math.max(...flashes.map((one) => one.together)), busy: Math.max(...flashes.map((one) => one.busy)) });
 let bad = 0;

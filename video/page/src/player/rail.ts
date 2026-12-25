@@ -44,7 +44,7 @@ export class Rail {
     const mark: Span = { x: left + 8, y, wide: size * 0.86, high: size };
     const from = mark.x + mark.wide + clamp(w * 0.03, 26, 40);
     const song: Span = { x: from, y, wide: right - from, high };
-    const base = y + high + 21;
+    const base = y + high + clamp(h * 0.1 - 29, 10, 21);
     const words = { back: lay("all songs", WORD, Infinity, 9), title: lay(title, WORD, Infinity, 3), muted: lay("muted", WORD, Infinity, 6) };
     const traces = Object.fromEntries((["song", "go", "hold", "ring", "loop", "nick", "back", "under", "title", "muted"] as const).map((name) => [name, new Trace()])) as Record<Name, Trace>;
     songLine(traces.song, score as unknown as Song, song, 3.3, (x) => ((x - song.x) / song.wide) * score.seconds);

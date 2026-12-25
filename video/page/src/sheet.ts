@@ -11,12 +11,13 @@ const PHRASE = 4;
 export type Said = { words: Array<[string, number]>; silent?: true; until?: number };
 export type Phrase = { from: number; to: number; bar: number; bars: number; beat: boolean; drop: boolean };
 
-type Head = { waits: Array<[number, number]>; said: Said[]; sections: Array<[number, number]>; seam: number; turn: number };
+type Head = { waits: Array<[number, number]>; said: Said[]; sections: Array<[number, number, string]>; seam: number; turn: number };
 
 export class Tune {
   readonly row: Row;
   readonly bar: number;
   readonly waits: Array<[number, number]>;
+  readonly doors: number[];
   readonly said: Said[];
   readonly seam: number;
   readonly turn: number;
@@ -31,6 +32,7 @@ export class Tune {
     const bar = (this.bar = row.step * 16);
     const { waits, said, sections, seam, turn } = score.head as Head;
     this.waits = waits;
+    this.doors = line === 10 ? (row.parts["door"] ?? []).map(({ sec }) => sec) : [];
     this.said = said;
     this.seam = seam;
     this.turn = turn;
@@ -47,6 +49,11 @@ export class Tune {
       before = beat;
       return { from, to, bar: at, bars, beat, drop };
     });
+  }
+
+  section(name: string) {
+    const [bar, bars] = (this.score.head as Head).sections.find((section) => section[2] === name) ?? [Infinity, 0];
+    return { from: bar, to: bar + bars };
   }
 
   phraseAt(sec: number) {

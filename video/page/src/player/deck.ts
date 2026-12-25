@@ -311,6 +311,11 @@ export class Deck implements Voice {
   async revive() {
     const { audio, time } = this;
     if (this.filling || this.handing || audio.readyState < 3 || audio.seeking) return;
+    if (this.waiting !== undefined) {
+      if (Math.abs(audio.currentTime - this.waiting - this.lead) > 4) this.land();
+      else this.waiting = undefined;
+      return;
+    }
     this.waiting = time;
     this.put(this.ready.get(this.path) ?? this.path);
     await audio.play();

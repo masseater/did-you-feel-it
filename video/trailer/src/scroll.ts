@@ -27,6 +27,7 @@ export type Leaf = {
   crowd: Crowd;
   whips: Whip[];
   wave: (sec: number) => number;
+  lit?: number[];
   layer?: (now: number) => Paper["layer"];
   glaze?: (now: number, shot: Shot) => Paper["glaze"];
 };
@@ -39,6 +40,7 @@ const SIDE = 1.62;
 const WRAPS = Math.PI * 2 - SIDE;
 const LONG = 700;
 const FAINT = 0.24;
+const WEAK = { loud: 0.16, plain: 0.3 };
 const COOLED = 0.2;
 const COOLING = Array.from({ length: 18 }, (_, step) => 0.05 + step * 0.02);
 
@@ -223,7 +225,7 @@ export class Scroll {
 
   private marks(now: number, layout: Layout, view: View, shot: Shot) {
     const { stage } = this.bench;
-    const { crowd, strokes } = this.leaf;
+    const { crowd, strokes, lit } = this.leaf;
     const shaken = shot.sway === undefined ? 0 : damped(shot.sway);
     const poses = this.posesAt(SWAY * shaken);
     const struck = shot.sway === undefined ? 1 : 1 + 0.9 * Math.exp(-shot.sway * 9);
@@ -253,14 +255,18 @@ export class Scroll {
     const slack = shot.drum ? shot.drum * 0.12 : 0;
     const up = (layout.h - shot.tip[1]) / shot.zoom + 200 + slack;
     const down = shot.tip[1] / shot.zoom + 200 + slack;
-    const faint = shot.flat ? 1 : mix(1, FAINT, smooth(1.3, 1.9, scale));
+    const close = shot.flat ? 0 : smooth(1.3, 1.9, scale);
+    const faint = mix(1, FAINT, close);
     const weigh = () => {
       const weights = shot.flat || loud ? new Float32Array(which.length).fill(1) : heft(crowd.cast, which, now, scale, { most: 0.024 });
       if (faint === 1) return weights;
       return weights.map((weight, index) => {
         const place = which[index]!;
-        const run = crowd.cast.run(crowd.cast.groups[place]!);
-        const next = run[upper(run, crowd.cast.strikes[place]!)] ?? Infinity;
+        const strike = crowd.cast.strikes[place]!;
+        const run = lit ?? crowd.cast.run(crowd.cast.groups[place]!);
+        const after = upper(run, strike);
+        const next = run[after] ?? Infinity;
+        if (lit && Math.abs((lit[after - 1] ?? -1) - strike) > 1e-4) return weight * mix(1, loud ? WEAK.loud : WEAK.plain, close);
         const rest = mix(1, faint, 0.4 * smooth(0.08, 0.3, now - crowd.cast.births[place]!));
         return weight * mix(rest, faint, smooth(0, 0.1, now - next));
       });

@@ -31,7 +31,7 @@ for (const track of wanted) {
   const [knock, drop] = dropsOf(song).find(([, sec]) => sec > (listed - 0.5) * bar) ?? [listed * bar, listed * bar];
   const seam = seamOf(song, listed);
   const data = pack(source, 1400, [{ head: { track, title: song.title, bpm: song.bpm, step: bar / 16, from: (listed - 1) * bar, knock, drop, end: drop + 4 * bar, until: long.seconds, wait: 0 }, parts: Object.fromEntries(Object.entries(song.parts).map(([name, part]) => [name, part.events])) }], {
-    sections: song.sections.map(({ bar, bars }) => [bar, bars]),
+    sections: song.sections.map(({ bar, bars, name }) => [bar, bars, name]),
     waits: waitsOf(song),
     said: saidOf(song, track),
     seam,

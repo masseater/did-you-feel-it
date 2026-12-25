@@ -70,7 +70,8 @@ npm run stills -- --out <フォルダ> --shape wide --sheet 6 --cell 320 0-130/2
 npm run check -- --order
 npm run check -- "Did You Feel It (Trailer).mp4"
 npm run flicker -- --shape wide
-npm run flicker -- --page "/page/lab/song.html?song=3" --shape tall
+npm run flicker -- --shape tall 88-96 118-124
+npm run flicker -- --page "/page/lab/song.html?song=3" --shape tall --long 384
 npm run titles
 npm run types
 ```
@@ -79,7 +80,7 @@ npm run types
 | --- | --- |
 | `check -- --order` | 再生位置をどう動かしても、同じ時刻は同じ絵になる。`npm run dev` を動かしたまま使う |
 | `check -- <動画>` | 明滅が `flicker` と同じ限度に収まる。ノックと落ちの絵は音から2コマ以内、動画の音は元の音から2ミリ秒以内 |
-| `flicker` | 画面の4分の1以上がそろって明滅するのは、1秒に3回まで（放送の基準 ITU-R BT.1702-3）。紙と一緒に流れる線は基準の対象外で、同じ場所を1秒に3回より多く横切る範囲の広さだけを書き出す。`npm run dev` を動かしたまま使う。`--page` でアルバムのページの1曲を測る |
+| `flicker` | 画面の4分の1以上がそろって明滅するのは、1秒に3回まで（放送の基準 ITU-R BT.1702-3）。紙と一緒に流れる線は基準の対象外で、同じ場所を1秒に3回より多く横切る範囲の広さだけを書き出す。`npm run dev` を動かしたまま使う。`88-96` のように秒で区切るとその間だけ、付けなければ全編を測る。`--page` でアルバムのページの1曲を測る。`--long 384` は、描く大きさを既定の768から半分にして速くする |
 | `titles` | 曲名の端が、0.8秒を超えて画面の外に出たままにならない |
 
 ## 直す

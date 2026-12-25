@@ -1,6 +1,6 @@
 import { project } from "../../mv/stage/src/view.ts";
 import { CUTS, DRUM, REACH, turnOf, type Layout, type Shot } from "../../trailer/src/shots.ts";
-import type { Span } from "./marks.ts";
+import { fillsOf, type Fill, type Span } from "./marks.ts";
 import { returnOf } from "./return.ts";
 import type { Phrase, SongPath, Tune } from "./sheet.ts";
 
@@ -17,6 +17,8 @@ const WAIT = 0.5;
 const LONE = 2;
 const SAMPLES = 60;
 const FAR = 0.85;
+const RESTED = 1.1;
+const LOOSE = 1.12;
 
 const QUIET: Pair[] = [
   { wide: [0.66, 0.76, 0.3], tall: [0.5, 0.8, 0.32] },
@@ -105,7 +107,7 @@ export class SongCamera {
     const { phrases, waits, said, row, line, bar, score } = tune;
     const all: Cut[] = [];
     const frames = framesOf(line);
-    const steady = frames.filter(({ wide }) => wide[0] < 1.45 && wide[0] > 0.3);
+    const steady = frames.flatMap(({ when: _, ...frame }): Pair[] => (frame.wide[0] < 1.45 && frame.wide[0] > 0.3 ? [frame] : []));
     const own = frames.filter(({ wide }) => wide[0] >= 1.45);
     const close: Pair[] = frames.some((frame) => "over" in frame) ? HUNG : own.length ? [...own.map(({ wide, tall }) => ({ wide, tall })), own.some(({ wide }) => wide[2] < 0) ? FEET : FACES] : [FEET, FACES];
     let quiet = 0;
@@ -118,8 +120,7 @@ export class SongCamera {
         return;
       }
       if (phrase.beat) {
-        const { when: _, ...frame } = steady[(beat * 2 + 1) % steady.length]!;
-        all.push({ sec: from, ...frame });
+        all.push({ sec: from, ...steady[(beat * 2 + 1) % steady.length]! });
         if (beat % 2 === 1 && bars >= 4) all.push({ sec: from + (to - from) / 2, ...close[((beat - 1) / 2) % close.length]! });
         beat++;
         return;
@@ -152,10 +153,23 @@ export class SongCamera {
     for (const [knock, drop] of waits) if (drop > knock + 0.05) all.push({ sec: knock, ...(said.some(({ words, silent }) => silent && words[0]![1] >= knock - 0.05 && words[0]![1] < drop) ? ASKING : HOLD) });
     const fit = (across: number, room: number) => Math.max(0.24, (across * room) / (NEAR * (wide + 420 + path.far(READ) - path.far(0))));
     all.push({ sec: -10, wide: [fit(0.76, 1920), 0.76, 0.34], tall: [fit(0.84, 1080), 0.84, 0.36] });
-    all.push({ sec: score.seconds - bar * 3, ...LAST });
+    all.push({ sec: Math.max(score.seconds - bar * 3, (tune.doors.at(-1) ?? 0) + bar * RESTED), ...LAST });
     all.sort((a, b) => a.sec - b.sec);
+    for (const fill of fillsOf(tune)) this.open(fill, all, steady);
     for (let index = all.length - 1; index >= 0; index--) this.cuts[index] = all[index]!.said ? all[index]! : this.peopled(all[index]!, all[index + 1]?.sec ?? score.seconds, this.cuts[index + 1]?.sec ?? score.seconds);
     for (const [index, span] of spans.entries()) if (!said[index]!.until) this.read(span, drops);
+  }
+
+  private open({ from, to, struck }: Fill, all: Cut[], steady: Pair[]) {
+    const { path, tune } = this;
+    const at = all.findLastIndex((cut) => cut.sec <= from + 0.01);
+    const [cut, next] = [all[at]!, all[at + 1]];
+    const reach = (path.far(struck.at(-1)!.sec) - path.far(from) + BODY) * NEAR;
+    const fit = (zoom: number, x: number, shape: (typeof SHAPES)[number]) => Math.min(zoom, (SIZE[shape][0] * x) / reach);
+    if (cut.said || cut.wide[0] < LOOSE * fit(Infinity, cut.wide[1], "wide") || from - cut.sec < tune.bar / 2 || to - from > tune.bar * 2.1 || (next && next.sec < to - 0.1)) return;
+    const frames = steady.map(({ wide: [zoom, x, y], tall: [high, over, down], ...rest }) => ({ ...rest, wide: [fit(zoom, x, "wide"), x, y] as const, tall: [fit(high, over, "tall"), over, down] as const }));
+    const unlike = ({ wide }: Pair) => Math.abs(Math.log(wide[0] / (next?.wide[0] ?? 1)));
+    all.splice(at + 1, 0, { sec: from - 0.01, ...frames.reduce((best, frame) => (unlike(frame) > unlike(best) ? frame : best)) });
   }
 
   private read(span: Span, drops: number[]) {

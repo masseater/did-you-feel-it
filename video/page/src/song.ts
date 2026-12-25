@@ -3,14 +3,24 @@ import { mix, smooth } from "../../mv/stage/src/track.ts";
 import type { Trace } from "../../mv/stage/src/trace.ts";
 import { SOLID, WIPED } from "../../trailer/src/records.ts";
 import type { Score } from "../../trailer/src/score.ts";
-import { cooled, Scroll, type Bench, type Look, type Pull, type Table } from "../../trailer/src/scroll.ts";
+import type { Crowd } from "../../trailer/src/marks.ts";
+import { cooled, Scroll, type Bench, type Look, type Pull, type Table, type Whip } from "../../trailer/src/scroll.ts";
 import { PITCH, SEAM } from "../../trailer/src/sheet.ts";
 import { layoutOf, type Layout } from "../../trailer/src/shots.ts";
 import { SongCamera } from "./camera.ts";
-import { crowdOf, groundOf, knocksOf, NOTE, titleOf, wordsOf } from "./marks.ts";
+import { crowdOf, fillsOf, groundOf, knocksOf, NOTE, titleOf, wordsOf, type Fill } from "./marks.ts";
 import { SongPath, Tune } from "./sheet.ts";
 
 const BELOW = 74;
+const APART = 0.33;
+
+const litOf = ({ cast }: Crowd, fills: Fill[], whips: Whip[]) => {
+  const snares = new Set(whips.map(({ sec }) => Math.round(sec * 1e3)));
+  const strikes = [...new Set(cast.strikes)].sort((a, b) => Number(snares.has(Math.round(b * 1e3))) - Number(snares.has(Math.round(a * 1e3))) || a - b);
+  const lit = fills.flatMap(({ struck }) => struck.map(({ sec }) => sec));
+  for (const strike of strikes) if (lit.every((one) => Math.abs(one - strike) >= APART)) lit.push(strike);
+  return lit.sort((a, b) => a - b);
+};
 
 const inked = (scale: number, share: number) => Math.min(5.4, Math.max(2.4, NOTE * scale * share));
 
@@ -60,6 +70,7 @@ export class SongSheet {
       crowd: made.value,
       whips,
       wave: (sec) => score.wave(sec),
+      ...(line === 1 ? {} : { lit: litOf(made.value, fillsOf(tune), whips) }),
       ...(line === WIPED
         ? {
             layer: (now: number) => {
