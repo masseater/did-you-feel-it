@@ -167,7 +167,6 @@ export const record = ({ song, stage }: Kit): Scene => {
       const u = 1 - (1 - rate(since, since + 0.12, now)) ** 3;
       const size = before ? glide(before[shape], zoom[shape], u) : zoom[shape];
       const view = drumView(layout, source.spot(now), { zoom: size, radius, turn, lean });
-      const thick = thickness(size);
       stage.begin();
       if (options.label) stage.trace.draw({ view, size: stage.size, now, grain: stage.grain.texture, points: labelled, first: 0, last: label.count, line: { width: 5 / (size * LENS), press: 0.22, shade: 1 }, tapered: true, seed: 3.1 });
       source.draw(now, view, layout, { fresh, older, soft, step: options.step ?? 1 });

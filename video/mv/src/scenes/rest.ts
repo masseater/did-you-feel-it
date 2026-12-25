@@ -234,11 +234,11 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
   const dots = marks.table(gl);
 
   const shots = [
-    { from, zoom: [1, 1.2], turn: 0.42, lean: 0.07, radius: RADIUS, mesh: plain, swing: SWING, line: [5.4, 14], slide: 0, base: THIN, fresh: [6.4, 5.2, 4.2] },
+    { from, zoom: [1, 1.2], turn: 0.42, lean: 0.07, radius: RADIUS, mesh: plain, swing: SWING, line: [6, 14], slide: 0, base: THIN, fresh: [7, 5.8, 4.7] },
     { from: at(4), zoom: [2.45, 2.3], turn: 0.3, lean: 0.04, radius: RADIUS, mesh, swing: SWING, line: [5, 14], slide: 40, base: THIN, fresh: [5.8, 4.6, 3.6] },
     { from: at(12), zoom: [0.74, 0.86], turn: 0.3, lean: 0.05, radius: 2600, mesh: small, swing: SWING, line: [6.8, 90], slide: 0, base: THIN, fresh: [5.2, 3, 2.2] },
     { from: at(16), zoom: [6.2, 4.5], turn: 0.2, lean: 0.02, radius: RADIUS, mesh: large, swing: 30, line: [4.8, 14], slide: 18, base: 1.2, fresh: [5.8, 2.6, 1.7] },
-    { from: at(20), zoom: [0.74, 0.86], turn: 0.3, lean: 0.05, radius: 2600, mesh: small, swing: SWING, line: [6.8, 90], slide: 0, base: THIN, fresh: [5.2, 3, 2.2] },
+    { from: at(20), zoom: [0.74, 0.86], turn: 0.3, lean: 0.05, radius: 2600, mesh: small, swing: SWING, line: [7.6, 90], slide: 0, base: THIN, fresh: [5.9, 3.6, 2.6] },
     { from: at(22), zoom: [0.45, 0.43], turn: 0.6, lean: 0.11, radius: RADIUS, mesh: small, swing: SWING, line: [4.6, 3], slide: 0, base: 1.5, fresh: [4.8, 3.7, 3] },
   ];
 
