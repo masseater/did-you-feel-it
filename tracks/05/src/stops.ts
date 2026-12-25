@@ -42,6 +42,22 @@ export const sustained = <T extends Note>(list: readonly T[]): T[] =>
     return [...pieces, { ...note, step: from, len: end - from }];
   });
 
+export const ALONE = [67, 75, 115, 123, 135, 147, 155] as const;
+
+const EDGE = 0.1;
+const aloneAt = (step: number): boolean => ALONE.some((bar) => step >= at(bar) - EDGE && step < at(bar + 1) - EDGE);
+
+export const withdrawn = <T extends Hit | Note>(list: readonly T[]): T[] =>
+  list
+    .filter((event) => !aloneAt(event.step))
+    .map((event) => {
+      if (!("len" in event)) return event;
+      const bar = ALONE.find((item) => event.step < at(item) && event.step + event.len > at(item) - EDGE);
+      return bar === undefined ? event : { ...event, len: at(bar) - EDGE - event.step };
+    });
+
+export const alone = (grid: Grid): Float32Array => hush(grid, ALONE, { from: -EDGE, until: 16 });
+
 const both = (first: Float32Array, second: Float32Array): Float32Array => {
   const out = new Float32Array(first.length);
   for (let index = 0; index < out.length; index += 1) out[index] = first[index]! * second[index]!;
