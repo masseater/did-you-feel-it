@@ -6,7 +6,7 @@
 
 ## 全曲を作る
 
-Node.js 26 と ffmpeg が要る。素材を取りに行くので、ネットワークにつながった場所で動かす。
+Node.js 26、ffmpeg、git、curl、unzip、tar、dpkg-deb が要る。素材を取りに行くので、ネットワークにつながった場所で動かす。
 
 ```sh
 git clone https://github.com/masseater/did-you-feel-it
