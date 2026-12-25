@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "masseater": {
+      "source": { "source": "github", "repo": "masseater/skills" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "mstyle@masseater": true,
+    "mstyle-principles@masseater": true,
+    "cogload@masseater": true,
+    "lessons@masseater": true
+  }
+}

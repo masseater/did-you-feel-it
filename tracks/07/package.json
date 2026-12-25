@@ -1,0 +1,13 @@
+{
+  "name": "did-you-feel-it-07",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "fetch": "node assets/rebuild.ts",
+    "build": "node src/song.ts",
+    "draft": "node src/song.ts --draft"
+  }
+}

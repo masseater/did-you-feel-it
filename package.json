@@ -1,0 +1,17 @@
+{
+  "name": "did-you-feel-it",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "bring": "node make/bring.ts",
+    "all": "node make/all.ts",
+    "release": "node make/release.ts",
+    "verify": "tsc && node --test common/test/"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "seisplotjs": "3.3.1",
+    "typescript": "^7.1.2"
+  }
+}

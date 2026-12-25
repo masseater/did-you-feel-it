@@ -1,0 +1,16 @@
+{
+  "name": "caused-by-dancing",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "fetch": "node src/assets.ts",
+    "draft": "node src/song.ts --draft",
+    "build": "node src/song.ts"
+  },
+  "dependencies": {
+    "onnxruntime-node": "^1.31.1"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "still-ringing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "node src/sources.ts && node src/seismic.ts",
+    "build": "node src/song.ts",
+    "draft": "node src/song.ts --draft",
+    "quotes": "node src/quotes.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "seisplotjs": "3.3.1"
+  }
+}

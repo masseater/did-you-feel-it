@@ -1,0 +1,9 @@
+{
+  "name": "did-you-feel-it-common",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

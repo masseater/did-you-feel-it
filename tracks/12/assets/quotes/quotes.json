@@ -1,0 +1,145 @@
+[
+  {
+    "track": 1,
+    "title": "Ten-Kilometre Clarinet",
+    "sec": 176.5263,
+    "unit": 1,
+    "pitches": [
+      62,
+      62,
+      62,
+      57
+    ],
+    "bpm": 175.3846153846154
+  },
+  {
+    "track": 2,
+    "title": "Thirty a Second",
+    "sec": 231.7241,
+    "unit": 2,
+    "pitches": [
+      66,
+      66,
+      66,
+      61
+    ],
+    "bpm": 174
+  },
+  {
+    "track": 3,
+    "title": "Saturated",
+    "sec": 270.7904,
+    "unit": 1,
+    "pitches": [
+      61,
+      61,
+      61,
+      56
+    ],
+    "bpm": 174.6
+  },
+  {
+    "track": 4,
+    "title": "Fourteen Months",
+    "sec": 262.069,
+    "unit": 1,
+    "pitches": [
+      75,
+      75,
+      75,
+      70
+    ],
+    "bpm": 174
+  },
+  {
+    "track": 5,
+    "title": "Seven Passes",
+    "sec": 238.6047,
+    "unit": 2,
+    "pitches": [
+      74,
+      74,
+      74,
+      69
+    ],
+    "bpm": 172
+  },
+  {
+    "track": 6,
+    "title": "Nine Days",
+    "sec": 270.1796,
+    "unit": 2,
+    "pitches": [
+      53,
+      53,
+      53,
+      41
+    ],
+    "bpm": 167
+  },
+  {
+    "track": 7,
+    "title": "P′",
+    "sec": 251.0345,
+    "unit": 2,
+    "pitches": [
+      67,
+      67,
+      67,
+      62
+    ],
+    "bpm": 174
+  },
+  {
+    "track": 8,
+    "title": "Caused by Dancing",
+    "sec": 246.8182,
+    "unit": 1,
+    "pitches": [
+      64,
+      64,
+      64,
+      59
+    ],
+    "bpm": 176
+  },
+  {
+    "track": 9,
+    "title": "Twelve Bars Off Mayotte",
+    "sec": 286.1667,
+    "unit": 1,
+    "pitches": [
+      41,
+      41,
+      41,
+      36
+    ],
+    "bpm": 169.41176470588235
+  },
+  {
+    "track": 10,
+    "title": "Two Slips a Day",
+    "sec": 273.2948,
+    "unit": 1,
+    "pitches": [
+      80,
+      80,
+      80,
+      75
+    ],
+    "bpm": 173
+  },
+  {
+    "track": 11,
+    "title": "Every Day Sunday",
+    "sec": 252.7059,
+    "unit": 1,
+    "pitches": [
+      70,
+      70,
+      70,
+      65
+    ],
+    "bpm": 170
+  }
+]

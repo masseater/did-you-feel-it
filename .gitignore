@@ -1,0 +1,15 @@
+node_modules/
+.cache/
+raw/
+packs/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.f32
+*.mseed
+*.onnx
+*.mp4
+*.webm
+/release/
+/common/example/out/

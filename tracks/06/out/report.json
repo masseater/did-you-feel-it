@@ -1,0 +1,407 @@
+{
+  "track": 6,
+  "title": "Nine Days",
+  "pass": true,
+  "items": [
+    {
+      "name": "音割れ",
+      "ok": true,
+      "value": "0 サンプル"
+    },
+    {
+      "name": "トゥルーピーク",
+      "ok": true,
+      "value": "-1.10 dBTP（上限 -1.0）"
+    },
+    {
+      "name": "直流の偏り",
+      "ok": true,
+      "value": "-80 dB"
+    },
+    {
+      "name": "統合ラウドネス",
+      "ok": true,
+      "value": "-9.20 LUFS（目標 -9.2）"
+    },
+    {
+      "name": "打点 kick",
+      "ok": true,
+      "value": "233/233 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 snare",
+      "ok": true,
+      "value": "129/129 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 ghost",
+      "ok": true,
+      "value": "352/352 打、中央値 3.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 fill",
+      "ok": true,
+      "value": "60/60 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 hat",
+      "ok": true,
+      "value": "1093/1093 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 shaker",
+      "ok": true,
+      "value": "1303/1303 打、中央値 0.5 ms、ばらつき 1.0 ms"
+    },
+    {
+      "name": "打点 tick",
+      "ok": true,
+      "value": "264/264 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 crash",
+      "ok": true,
+      "value": "8/8 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 knock",
+      "ok": true,
+      "value": "2/2 打、中央値 1.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "拍の格子から外れた音",
+      "ok": true,
+      "value": "0 個"
+    },
+    {
+      "name": "半音のぶつかり",
+      "ok": true,
+      "value": "0 組（許可済み 0）"
+    },
+    {
+      "name": "帯域の釣り合い（drop2-answer）",
+      "ok": true,
+      "value": "sub -4.0、bass -6.4、lowMid -9.8、mid -10.4、highMid -10.9、presence -12.7、air -14.0"
+    },
+    {
+      "name": "100 Hz 以下の広がり",
+      "ok": true,
+      "value": "-35.4 dB"
+    },
+    {
+      "name": "左右の相関",
+      "ok": true,
+      "value": "0.86"
+    },
+    {
+      "name": "癖 ほどけるフィル",
+      "ok": true,
+      "value": "10 か所（3か所以上）"
+    },
+    {
+      "name": "癖 ノックと待ち",
+      "ok": true,
+      "value": "32 小節目の 8 個前 差 59 dB、128 小節目の 8 個前 差 57 dB（この曲の待ちは 8、差は 6 dB 以上）"
+    },
+    {
+      "name": "癖 一撃のあとの静止",
+      "ok": true,
+      "value": "32 小節目 15 dB、128 小節目 15 dB（8 dB 以上下がる）"
+    },
+    {
+      "name": "落ちで大きくなる",
+      "ok": true,
+      "value": "32 小節目 +4.0 LU、128 小節目 +5.8 LU（直前の8小節より 2 LU 以上大きい）"
+    },
+    {
+      "name": "癖 四音の問い",
+      "ok": true,
+      "value": "3 回、最後は 271.3 秒（2回以上、最後は曲の終わり）"
+    },
+    {
+      "name": "癖 揺れてから止まる音",
+      "ok": true,
+      "value": "78 個（8個以上）"
+    },
+    {
+      "name": "癖 針の音",
+      "ok": true,
+      "value": "ピーク -6 dBFS"
+    }
+  ],
+  "loudness": {
+    "integrated": -9.2,
+    "shortTermMax": -6.86,
+    "momentaryMax": -5.22,
+    "truePeakDb": -1.1,
+    "masterGainDb": 8.31
+  },
+  "sections": [
+    {
+      "name": "fall",
+      "sec": 0,
+      "lufs": -12.9,
+      "bands": {
+        "sub": -2.7,
+        "bass": -8.2,
+        "lowMid": -9.1,
+        "mid": -11.2,
+        "highMid": -10.8,
+        "presence": -16.2,
+        "air": -22.7
+      }
+    },
+    {
+      "name": "ring",
+      "sec": 11.5,
+      "lufs": -15.4,
+      "bands": {
+        "sub": -4.1,
+        "bass": -6,
+        "lowMid": -9.8,
+        "mid": -10.1,
+        "highMid": -9.1,
+        "presence": -15,
+        "air": -29.4
+      }
+    },
+    {
+      "name": "gather",
+      "sec": 22.99,
+      "lufs": -12.9,
+      "bands": {
+        "sub": -10.6,
+        "bass": -6.3,
+        "lowMid": -7.5,
+        "mid": -7.5,
+        "highMid": -7.4,
+        "presence": -10.5,
+        "air": -12.7
+      }
+    },
+    {
+      "name": "drop1-straight",
+      "sec": 45.99,
+      "lufs": -8.6,
+      "bands": {
+        "sub": -2.9,
+        "bass": -9.1,
+        "lowMid": -9.7,
+        "mid": -9.2,
+        "highMid": -12.2,
+        "presence": -13.8,
+        "air": -15.3
+      }
+    },
+    {
+      "name": "drop1-swell",
+      "sec": 68.98,
+      "lufs": -8.3,
+      "bands": {
+        "sub": -2.9,
+        "bass": -8.8,
+        "lowMid": -9.3,
+        "mid": -9.4,
+        "highMid": -12.6,
+        "presence": -14.4,
+        "air": -15.6
+      }
+    },
+    {
+      "name": "drop1-tide",
+      "sec": 91.98,
+      "lufs": -7.8,
+      "bands": {
+        "sub": -3,
+        "bass": -8.3,
+        "lowMid": -8.9,
+        "mid": -9.6,
+        "highMid": -12.4,
+        "presence": -15.4,
+        "air": -15.9
+      }
+    },
+    {
+      "name": "drop1-burst",
+      "sec": 114.97,
+      "lufs": -8.1,
+      "bands": {
+        "sub": -3.1,
+        "bass": -8.1,
+        "lowMid": -9.8,
+        "mid": -10.7,
+        "highMid": -11.1,
+        "presence": -13.1,
+        "air": -15
+      }
+    },
+    {
+      "name": "nine-days",
+      "sec": 137.96,
+      "lufs": -15.9,
+      "bands": {
+        "sub": -11.1,
+        "bass": -4.3,
+        "lowMid": -6.1,
+        "mid": -7.7,
+        "highMid": -9.7,
+        "presence": -16.7,
+        "air": -21.6
+      }
+    },
+    {
+      "name": "drop2-horn",
+      "sec": 183.95,
+      "lufs": -8.1,
+      "bands": {
+        "sub": -3.1,
+        "bass": -7.2,
+        "lowMid": -10.1,
+        "mid": -10.6,
+        "highMid": -11.8,
+        "presence": -13.7,
+        "air": -14.8
+      }
+    },
+    {
+      "name": "drop2-answer",
+      "sec": 206.95,
+      "lufs": -7.6,
+      "bands": {
+        "sub": -4,
+        "bass": -6.4,
+        "lowMid": -9.8,
+        "mid": -10.4,
+        "highMid": -10.9,
+        "presence": -12.7,
+        "air": -14
+      }
+    },
+    {
+      "name": "drop2-both",
+      "sec": 229.94,
+      "lufs": -7.7,
+      "bands": {
+        "sub": -4.4,
+        "bass": -6,
+        "lowMid": -9,
+        "mid": -8.3,
+        "highMid": -12.8,
+        "presence": -15.1,
+        "air": -15.3
+      }
+    },
+    {
+      "name": "ebb",
+      "sec": 252.93,
+      "lufs": -9.6,
+      "bands": {
+        "sub": -3.8,
+        "bass": -6.4,
+        "lowMid": -8.8,
+        "mid": -9,
+        "highMid": -13.2,
+        "presence": -15.9,
+        "air": -15.9
+      }
+    }
+  ],
+  "timing": [
+    {
+      "part": "kick",
+      "hits": 233,
+      "found": 233,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "snare",
+      "hits": 129,
+      "found": 129,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "ghost",
+      "hits": 352,
+      "found": 352,
+      "medianMs": 3.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "fill",
+      "hits": 60,
+      "found": 60,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "hat",
+      "hits": 1093,
+      "found": 1093,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "shaker",
+      "hits": 1303,
+      "found": 1303,
+      "medianMs": 0.5,
+      "jitterMs": 1
+    },
+    {
+      "part": "tick",
+      "hits": 264,
+      "found": 264,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "crash",
+      "hits": 8,
+      "found": 8,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "knock",
+      "hits": 2,
+      "found": 2,
+      "medianMs": 1.5,
+      "jitterMs": 0
+    }
+  ],
+  "clashes": [],
+  "offGrid": [],
+  "lines": [
+    "",
+    "06 Nine Days  合格",
+    "  ✓ 音割れ: 0 サンプル",
+    "  ✓ トゥルーピーク: -1.10 dBTP（上限 -1.0）",
+    "  ✓ 直流の偏り: -80 dB",
+    "  ✓ 統合ラウドネス: -9.20 LUFS（目標 -9.2）",
+    "  ✓ 打点 kick: 233/233 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 snare: 129/129 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 ghost: 352/352 打、中央値 3.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 fill: 60/60 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 hat: 1093/1093 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 shaker: 1303/1303 打、中央値 0.5 ms、ばらつき 1.0 ms",
+    "  ✓ 打点 tick: 264/264 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 crash: 8/8 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 knock: 2/2 打、中央値 1.5 ms、ばらつき 0.0 ms",
+    "  ✓ 拍の格子から外れた音: 0 個",
+    "  ✓ 半音のぶつかり: 0 組（許可済み 0）",
+    "  ✓ 帯域の釣り合い（drop2-answer）: sub -4.0、bass -6.4、lowMid -9.8、mid -10.4、highMid -10.9、presence -12.7、air -14.0",
+    "  ✓ 100 Hz 以下の広がり: -35.4 dB",
+    "  ✓ 左右の相関: 0.86",
+    "  ✓ 癖 ほどけるフィル: 10 か所（3か所以上）",
+    "  ✓ 癖 ノックと待ち: 32 小節目の 8 個前 差 59 dB、128 小節目の 8 個前 差 57 dB（この曲の待ちは 8、差は 6 dB 以上）",
+    "  ✓ 癖 一撃のあとの静止: 32 小節目 15 dB、128 小節目 15 dB（8 dB 以上下がる）",
+    "  ✓ 落ちで大きくなる: 32 小節目 +4.0 LU、128 小節目 +5.8 LU（直前の8小節より 2 LU 以上大きい）",
+    "  ✓ 癖 四音の問い: 3 回、最後は 271.3 秒（2回以上、最後は曲の終わり）",
+    "  ✓ 癖 揺れてから止まる音: 78 個（8個以上）",
+    "  ✓ 癖 針の音: ピーク -6 dBFS",
+    "  区間ごとの音量: fall -12.9、ring -15.4、gather -12.9、drop1-straight -8.6、drop1-swell -8.3、drop1-tide -7.8、drop1-burst -8.1、nine-days -15.9、drop2-horn -8.1、drop2-answer -7.6、drop2-both -7.7、ebb -9.6",
+    "  マスターへの押し込み 8.3 dB、MP3 の調整 -0.74 dB"
+  ]
+}

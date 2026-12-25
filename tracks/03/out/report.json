@@ -1,0 +1,410 @@
+{
+  "track": 3,
+  "title": "Saturated",
+  "pass": true,
+  "items": [
+    {
+      "name": "音割れ",
+      "ok": true,
+      "value": "0 サンプル"
+    },
+    {
+      "name": "トゥルーピーク",
+      "ok": true,
+      "value": "-1.10 dBTP（上限 -1.0）"
+    },
+    {
+      "name": "直流の偏り",
+      "ok": true,
+      "value": "-70 dB"
+    },
+    {
+      "name": "統合ラウドネス",
+      "ok": true,
+      "value": "-8.01 LUFS（目標 -8.0）"
+    },
+    {
+      "name": "打点 kick",
+      "ok": true,
+      "value": "323/323 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 snare",
+      "ok": true,
+      "value": "251/251 打、中央値 4.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 ghost",
+      "ok": true,
+      "value": "374/374 打、中央値 2.5 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "打点 hat",
+      "ok": true,
+      "value": "1442/1442 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 open",
+      "ok": true,
+      "value": "137/137 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 ride",
+      "ok": true,
+      "value": "619/619 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 crash",
+      "ok": true,
+      "value": "14/14 打、中央値 -4.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 loop",
+      "ok": true,
+      "value": "716/716 打、中央値 0.5 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "打点 crackle",
+      "ok": true,
+      "value": "1092/1092 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 scrap",
+      "ok": true,
+      "value": "144/144 打、中央値 0.0 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "打点 fill",
+      "ok": true,
+      "value": "60/60 打、中央値 2.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 knock",
+      "ok": true,
+      "value": "3/3 打、中央値 3.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "拍の格子から外れた音",
+      "ok": true,
+      "value": "0 個"
+    },
+    {
+      "name": "半音のぶつかり",
+      "ok": true,
+      "value": "0 組（許可済み 0）"
+    },
+    {
+      "name": "帯域の釣り合い（頂点）",
+      "ok": true,
+      "value": "sub -4.9、bass -5.7、lowMid -7.9、mid -10.3、highMid -12.4、presence -12.4、air -14.9"
+    },
+    {
+      "name": "100 Hz 以下の広がり",
+      "ok": true,
+      "value": "-38.9 dB"
+    },
+    {
+      "name": "左右の相関",
+      "ok": true,
+      "value": "0.91"
+    },
+    {
+      "name": "発音時刻から離れた鋭い段差",
+      "ok": true,
+      "value": "0 か所"
+    },
+    {
+      "name": "癖 ほどけるフィル",
+      "ok": true,
+      "value": "10 か所のうち、聞こえるのは 10 か所（3か所以上）"
+    },
+    {
+      "name": "癖 ノックと待ち",
+      "ok": true,
+      "value": "32 小節目の 12 個前 差 48 dB、120 小節目の 12 個前 差 49 dB、168 小節目の 12 個前 差 48 dB（この曲の待ちは 12、差は 6 dB 以上）"
+    },
+    {
+      "name": "癖 一撃のあとの静止",
+      "ok": true,
+      "value": "32 小節目 18 dB、120 小節目 22 dB、168 小節目 18 dB（8 dB 以上下がる）"
+    },
+    {
+      "name": "落ちで大きくなる",
+      "ok": true,
+      "value": "32 小節目 +4.5 LU、120 小節目 +6.9 LU、168 小節目 +5.5 LU（直前の8小節より 2 LU 以上大きい）"
+    },
+    {
+      "name": "癖 四音の問い",
+      "ok": true,
+      "value": "4 回、最後は 271.3 秒、譜面の高さが周りより 35 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）"
+    },
+    {
+      "name": "癖 揺れてから止まる音",
+      "ok": true,
+      "value": "71 個（8個以上）"
+    },
+    {
+      "name": "癖 針の音",
+      "ok": true,
+      "value": "落ちの穴で 32 小節目 -8 dB、120 小節目 -9 dB、168 小節目 -11 dB（落ちの高域と比べて -18 dB 以上）"
+    }
+  ],
+  "loudness": {
+    "integrated": -8.01,
+    "shortTermMax": -5.74,
+    "momentaryMax": -4.8,
+    "truePeakDb": -1.1,
+    "masterGainDb": 6.36
+  },
+  "sections": [
+    {
+      "name": "静かな星",
+      "sec": 0,
+      "lufs": -17.6,
+      "bands": {
+        "sub": -6.6,
+        "bass": -11.7,
+        "lowMid": -2.9,
+        "mid": -8.2,
+        "highMid": -14,
+        "presence": -23.6,
+        "air": -31.5
+      }
+    },
+    {
+      "name": "前触れ",
+      "sec": 21.99,
+      "lufs": -11.5,
+      "bands": {
+        "sub": -3.9,
+        "bass": -6.7,
+        "lowMid": -6.5,
+        "mid": -10.3,
+        "highMid": -13.4,
+        "presence": -18.4,
+        "air": -25.2
+      }
+    },
+    {
+      "name": "落ち1 前半",
+      "sec": 43.99,
+      "lufs": -6.8,
+      "bands": {
+        "sub": -4.5,
+        "bass": -5.5,
+        "lowMid": -7.6,
+        "mid": -11.6,
+        "highMid": -13.5,
+        "presence": -12.7,
+        "air": -16
+      }
+    },
+    {
+      "name": "落ち1 後半",
+      "sec": 87.97,
+      "lufs": -6.7,
+      "bands": {
+        "sub": -4.7,
+        "bass": -5.6,
+        "lowMid": -7.8,
+        "mid": -11,
+        "highMid": -12.4,
+        "presence": -12.7,
+        "air": -15.4
+      }
+    },
+    {
+      "name": "磁場のねじれ",
+      "sec": 131.96,
+      "lufs": -14.9,
+      "bands": {
+        "sub": -5.9,
+        "bass": -7.9,
+        "lowMid": -5,
+        "mid": -7.5,
+        "highMid": -11.7,
+        "presence": -19.1,
+        "air": -20.9
+      }
+    },
+    {
+      "name": "閃光",
+      "sec": 164.95,
+      "lufs": -7.2,
+      "bands": {
+        "sub": -5.2,
+        "bass": -5,
+        "lowMid": -7.2,
+        "mid": -11.1,
+        "highMid": -13.8,
+        "presence": -13.4,
+        "air": -16.3
+      }
+    },
+    {
+      "name": "尾",
+      "sec": 186.94,
+      "lufs": -7.4,
+      "bands": {
+        "sub": -3.6,
+        "bass": -7.2,
+        "lowMid": -7.6,
+        "mid": -11.6,
+        "highMid": -13.7,
+        "presence": -12.5,
+        "air": -15.5
+      }
+    },
+    {
+      "name": "頂点",
+      "sec": 230.93,
+      "lufs": -6.3,
+      "bands": {
+        "sub": -4.9,
+        "bass": -5.7,
+        "lowMid": -7.9,
+        "mid": -10.3,
+        "highMid": -12.4,
+        "presence": -12.4,
+        "air": -14.9
+      }
+    },
+    {
+      "name": "回復",
+      "sec": 252.92,
+      "lufs": -12.3,
+      "bands": {
+        "sub": -3.9,
+        "bass": -7.9,
+        "lowMid": -7.2,
+        "mid": -8.7,
+        "highMid": -11.3,
+        "presence": -16.3,
+        "air": -20.3
+      }
+    }
+  ],
+  "timing": [
+    {
+      "part": "kick",
+      "hits": 323,
+      "found": 323,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "snare",
+      "hits": 251,
+      "found": 251,
+      "medianMs": 4,
+      "jitterMs": 0
+    },
+    {
+      "part": "ghost",
+      "hits": 374,
+      "found": 374,
+      "medianMs": 2.5,
+      "jitterMs": 0.5
+    },
+    {
+      "part": "hat",
+      "hits": 1442,
+      "found": 1442,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "open",
+      "hits": 137,
+      "found": 137,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "ride",
+      "hits": 619,
+      "found": 619,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "crash",
+      "hits": 14,
+      "found": 14,
+      "medianMs": -4.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "loop",
+      "hits": 716,
+      "found": 716,
+      "medianMs": 0.5,
+      "jitterMs": 0.5
+    },
+    {
+      "part": "crackle",
+      "hits": 1092,
+      "found": 1092,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "scrap",
+      "hits": 144,
+      "found": 144,
+      "medianMs": 0,
+      "jitterMs": 0.5
+    },
+    {
+      "part": "fill",
+      "hits": 60,
+      "found": 60,
+      "medianMs": 2,
+      "jitterMs": 0
+    },
+    {
+      "part": "knock",
+      "hits": 3,
+      "found": 3,
+      "medianMs": 3,
+      "jitterMs": 0
+    }
+  ],
+  "clashes": [],
+  "offGrid": [],
+  "lines": [
+    "",
+    "03 Saturated  合格",
+    "  ✓ 音割れ: 0 サンプル",
+    "  ✓ トゥルーピーク: -1.10 dBTP（上限 -1.0）",
+    "  ✓ 直流の偏り: -70 dB",
+    "  ✓ 統合ラウドネス: -8.01 LUFS（目標 -8.0）",
+    "  ✓ 打点 kick: 323/323 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 snare: 251/251 打、中央値 4.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 ghost: 374/374 打、中央値 2.5 ms、ばらつき 0.5 ms",
+    "  ✓ 打点 hat: 1442/1442 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 open: 137/137 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 ride: 619/619 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 crash: 14/14 打、中央値 -4.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 loop: 716/716 打、中央値 0.5 ms、ばらつき 0.5 ms",
+    "  ✓ 打点 crackle: 1092/1092 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 scrap: 144/144 打、中央値 0.0 ms、ばらつき 0.5 ms",
+    "  ✓ 打点 fill: 60/60 打、中央値 2.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 knock: 3/3 打、中央値 3.0 ms、ばらつき 0.0 ms",
+    "  ✓ 拍の格子から外れた音: 0 個",
+    "  ✓ 半音のぶつかり: 0 組（許可済み 0）",
+    "  ✓ 帯域の釣り合い（頂点）: sub -4.9、bass -5.7、lowMid -7.9、mid -10.3、highMid -12.4、presence -12.4、air -14.9",
+    "  ✓ 100 Hz 以下の広がり: -38.9 dB",
+    "  ✓ 左右の相関: 0.91",
+    "  ✓ 発音時刻から離れた鋭い段差: 0 か所",
+    "  ✓ 癖 ほどけるフィル: 10 か所のうち、聞こえるのは 10 か所（3か所以上）",
+    "  ✓ 癖 ノックと待ち: 32 小節目の 12 個前 差 48 dB、120 小節目の 12 個前 差 49 dB、168 小節目の 12 個前 差 48 dB（この曲の待ちは 12、差は 6 dB 以上）",
+    "  ✓ 癖 一撃のあとの静止: 32 小節目 18 dB、120 小節目 22 dB、168 小節目 18 dB（8 dB 以上下がる）",
+    "  ✓ 落ちで大きくなる: 32 小節目 +4.5 LU、120 小節目 +6.9 LU、168 小節目 +5.5 LU（直前の8小節より 2 LU 以上大きい）",
+    "  ✓ 癖 四音の問い: 4 回、最後は 271.3 秒、譜面の高さが周りより 35 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）",
+    "  ✓ 癖 揺れてから止まる音: 71 個（8個以上）",
+    "  ✓ 癖 針の音: 落ちの穴で 32 小節目 -8 dB、120 小節目 -9 dB、168 小節目 -11 dB（落ちの高域と比べて -18 dB 以上）",
+    "  区間ごとの音量: 静かな星 -17.6、前触れ -11.5、落ち1 前半 -6.8、落ち1 後半 -6.7、磁場のねじれ -14.9、閃光 -7.2、尾 -7.4、頂点 -6.3、回復 -12.3",
+    "  マスターへの押し込み 6.4 dB、MP3 の調整 -0.85 dB"
+  ]
+}

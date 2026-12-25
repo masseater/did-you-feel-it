@@ -1,0 +1,7 @@
+{
+  "name": "seismic",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "dependencies": { "seisplotjs": "3.3.1" }
+}

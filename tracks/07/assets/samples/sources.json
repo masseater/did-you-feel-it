@@ -1,0 +1,626 @@
+[
+ {
+  "name": "box-heavy",
+  "title": "CardboardBoxes_04.wav",
+  "author": "JoeNovice",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/215472.wav",
+  "page": "https://freesound.org/s/215472/"
+ },
+ {
+  "name": "box-heavy-2",
+  "title": "CardboardBoxes_03.wav",
+  "author": "JoeNovice",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/215473.wav",
+  "page": "https://freesound.org/s/215473/"
+ },
+ {
+  "name": "box-low",
+  "title": "36.flac",
+  "author": "soneproject",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/422315.wav",
+  "page": "https://freesound.org/s/422315/"
+ },
+ {
+  "name": "box-move",
+  "title": "CardboardBoxes_05.wav",
+  "author": "JoeNovice",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/215476.wav",
+  "page": "https://freesound.org/s/215476/"
+ },
+ {
+  "name": "box-tap-1",
+  "title": "44.flac",
+  "author": "soneproject",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/422325.wav",
+  "page": "https://freesound.org/s/422325/"
+ },
+ {
+  "name": "box-tap-2",
+  "title": "41.flac",
+  "author": "soneproject",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/422330.wav",
+  "page": "https://freesound.org/s/422330/"
+ },
+ {
+  "name": "box-tap-3",
+  "title": "43.flac",
+  "author": "soneproject",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/422332.wav",
+  "page": "https://freesound.org/s/422332/"
+ },
+ {
+  "name": "box-tap-4",
+  "title": "42.flac",
+  "author": "soneproject",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/422333.wav",
+  "page": "https://freesound.org/s/422333/"
+ },
+ {
+  "name": "box-tap-5",
+  "title": "9.flac",
+  "author": "soneproject",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/422343.wav",
+  "page": "https://freesound.org/s/422343/"
+ },
+ {
+  "name": "box-tone",
+  "title": "3.flac",
+  "author": "soneproject",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/422316.wav",
+  "page": "https://freesound.org/s/422316/"
+ },
+ {
+  "name": "break-a",
+  "title": "dnb_drumloop_a_4bars_160bpm.wav",
+  "author": "eardeer",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/425230.wav",
+  "page": "https://freesound.org/s/425230/"
+ },
+ {
+  "name": "break-c",
+  "title": "dnb_drumloop_c_4bars_160bpm.wav",
+  "author": "eardeer",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/425234.wav",
+  "page": "https://freesound.org/s/425234/"
+ },
+ {
+  "name": "cards-bridge",
+  "title": "Bridging Cards",
+  "author": "f4ngy",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/240778.wav",
+  "page": "https://freesound.org/s/240778/"
+ },
+ {
+  "name": "cards-deck",
+  "title": "deck of cards.wav",
+  "author": "hmilleo",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/412550.wav",
+  "page": "https://freesound.org/s/412550/"
+ },
+ {
+  "name": "cards-long",
+  "title": "Shuffling cards.wav",
+  "author": "Chubbers1995",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/344646.wav",
+  "page": "https://freesound.org/s/344646/"
+ },
+ {
+  "name": "cards-riffle",
+  "title": "Riffle Card Shuffle",
+  "author": "Kodack",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/256508.wav",
+  "page": "https://freesound.org/s/256508/"
+ },
+ {
+  "name": "cards-shuffle",
+  "title": "Shuffling cards 02.WAV",
+  "author": "VKProduktion",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/217501.wav",
+  "page": "https://freesound.org/s/217501/"
+ },
+ {
+  "name": "crash-1",
+  "title": "CC18ZM-Ed~v15.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/136019.wav",
+  "page": "https://freesound.org/s/136019/"
+ },
+ {
+  "name": "crash-2",
+  "title": "CRC24inPai-Ed~v15.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/135964.wav",
+  "page": "https://freesound.org/s/135964/"
+ },
+ {
+  "name": "crash-3",
+  "title": "CC17-ZAMThn-Ed~v10.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/140655.wav",
+  "page": "https://freesound.org/s/140655/"
+ },
+ {
+  "name": "creak-cathedral",
+  "title": "Grinching door in a Cathedral.flac",
+  "author": "micndom",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/35501.wav",
+  "page": "https://freesound.org/s/35501/"
+ },
+ {
+  "name": "creak-door",
+  "title": "Door Creak 01",
+  "author": "XPLOman",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/390124.wav",
+  "page": "https://freesound.org/s/390124/"
+ },
+ {
+  "name": "creak-front",
+  "title": "creak - front door 03.wav",
+  "author": "Anthousai",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/398746.wav",
+  "page": "https://freesound.org/s/398746/"
+ },
+ {
+  "name": "creak-short",
+  "title": "Creak_12.wav",
+  "author": "HerbertBoland",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/29685.wav",
+  "page": "https://freesound.org/s/29685/"
+ },
+ {
+  "name": "creak-tick",
+  "title": "creak8.wav",
+  "author": "Reitanna",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/264154.wav",
+  "page": "https://freesound.org/s/264154/"
+ },
+ {
+  "name": "creak-twist",
+  "title": "Balloon_Creak_Long_Twist_7.wav",
+  "author": "Terhen",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/234202.wav",
+  "page": "https://freesound.org/s/234202/"
+ },
+ {
+  "name": "fill-a",
+  "title": "dnb_drumloop_fill_a_2bars_160bpm.wav",
+  "author": "eardeer",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/425236.wav",
+  "page": "https://freesound.org/s/425236/"
+ },
+ {
+  "name": "fill-b",
+  "title": "dnb_drumloop_fill_b_2bars_160bpm.wav",
+  "author": "eardeer",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/425239.wav",
+  "page": "https://freesound.org/s/425239/"
+ },
+ {
+  "name": "fill-c",
+  "title": "dnb_drumloop_fill_c_2bars_160bpm.wav",
+  "author": "eardeer",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/425238.wav",
+  "page": "https://freesound.org/s/425238/"
+ },
+ {
+  "name": "ghost-1",
+  "title": "SD14x08Tama-MP,TSn-HdC-v05.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/142957.wav",
+  "page": "https://freesound.org/s/142957/"
+ },
+ {
+  "name": "ghost-2",
+  "title": "SD14x08Tama-MLP,TSn-HdC-v06.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/143324.wav",
+  "page": "https://freesound.org/s/143324/"
+ },
+ {
+  "name": "ghost-3",
+  "title": "SD14x08Tama-MLP,TSn-HdC-v11.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/143329.wav",
+  "page": "https://freesound.org/s/143329/"
+ },
+ {
+  "name": "ghost-4",
+  "title": "SD14x08Tama-MHP,TSn-HdC-v07.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/142776.wav",
+  "page": "https://freesound.org/s/142776/"
+ },
+ {
+  "name": "ghost-5",
+  "title": "SD13x03-Pearl-MHP,TSn-HdC-v07.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/150688.wav",
+  "page": "https://freesound.org/s/150688/"
+ },
+ {
+  "name": "hat-01",
+  "title": "HH13inKZ-BwSC-v01.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137464.wav",
+  "page": "https://freesound.org/s/137464/"
+ },
+ {
+  "name": "hat-02",
+  "title": "HH13inKZ-BwSC-v02.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137465.wav",
+  "page": "https://freesound.org/s/137465/"
+ },
+ {
+  "name": "hat-03",
+  "title": "HH13inKZ-BwSC-v03.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137423.wav",
+  "page": "https://freesound.org/s/137423/"
+ },
+ {
+  "name": "hat-04",
+  "title": "HH13inKZ-BwSC-v04.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137422.wav",
+  "page": "https://freesound.org/s/137422/"
+ },
+ {
+  "name": "hat-05",
+  "title": "HH13inKZ-BwSC-v05.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137425.wav",
+  "page": "https://freesound.org/s/137425/"
+ },
+ {
+  "name": "hat-06",
+  "title": "HH13inKZ-BwSC-v07.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137419.wav",
+  "page": "https://freesound.org/s/137419/"
+ },
+ {
+  "name": "hat-07",
+  "title": "HH13inKZ-BwSC-v09.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137421.wav",
+  "page": "https://freesound.org/s/137421/"
+ },
+ {
+  "name": "hat-08",
+  "title": "HH13inKZ-BwSC-v10.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137420.wav",
+  "page": "https://freesound.org/s/137420/"
+ },
+ {
+  "name": "hat-09",
+  "title": "HH13inKZ-BwSC-v11.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137431.wav",
+  "page": "https://freesound.org/s/137431/"
+ },
+ {
+  "name": "hat-10",
+  "title": "HH13inKZ-BwSC-v12.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137430.wav",
+  "page": "https://freesound.org/s/137430/"
+ },
+ {
+  "name": "hat-11",
+  "title": "HH13inKZ-BwSC-v13.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137512.wav",
+  "page": "https://freesound.org/s/137512/"
+ },
+ {
+  "name": "hat-12",
+  "title": "HH13inKZ-BwSC-v15.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137514.wav",
+  "page": "https://freesound.org/s/137514/"
+ },
+ {
+  "name": "hat-foot",
+  "title": "HH13inKZ-FtChk-v16.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137661.wav",
+  "page": "https://freesound.org/s/137661/"
+ },
+ {
+  "name": "hat-half-1",
+  "title": "HH13inKZ-BlHO~v05.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137448.wav",
+  "page": "https://freesound.org/s/137448/"
+ },
+ {
+  "name": "hat-half-2",
+  "title": "HH13inKZ-BlHO~v09.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137452.wav",
+  "page": "https://freesound.org/s/137452/"
+ },
+ {
+  "name": "hat-half-3",
+  "title": "HH13inKZ-BlHO~v14.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137441.wav",
+  "page": "https://freesound.org/s/137441/"
+ },
+ {
+  "name": "hat-open",
+  "title": "HH13inKZ-BlO~v14.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/137643.wav",
+  "page": "https://freesound.org/s/137643/"
+ },
+ {
+  "name": "kick-beater",
+  "title": "Kick-Coin-PlasticBeater-Hard2.wav",
+  "author": "Surfjira",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/56424.wav",
+  "page": "https://freesound.org/s/56424/"
+ },
+ {
+  "name": "kick-body",
+  "title": "DNB KICK 004.wav",
+  "author": "sandyrb",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/41151.wav",
+  "page": "https://freesound.org/s/41151/"
+ },
+ {
+  "name": "kick-click",
+  "title": "BNE KICK 006.wav",
+  "author": "sandyrb",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/36007.wav",
+  "page": "https://freesound.org/s/36007/"
+ },
+ {
+  "name": "kick-low",
+  "title": "DNB KICK 001.wav",
+  "author": "sandyrb",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/41148.wav",
+  "page": "https://freesound.org/s/41148/"
+ },
+ {
+  "name": "pen",
+  "title": "WritingPen.wav",
+  "author": "vsipereck",
+  "license": "CC0 1.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/392153.wav",
+  "page": "https://freesound.org/s/392153/"
+ },
+ {
+  "name": "pencil",
+  "title": "Pencil, Writing, Close, A.wav",
+  "author": "InspectorJ",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/398271.wav",
+  "page": "https://freesound.org/s/398271/"
+ },
+ {
+  "name": "ride-bell",
+  "title": "RC20inZSB-Bl~v13.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/136181.wav",
+  "page": "https://freesound.org/s/136181/"
+ },
+ {
+  "name": "ride-bow",
+  "title": "RC20inZSB-Bw~v10.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/136178.wav",
+  "page": "https://freesound.org/s/136178/"
+ },
+ {
+  "name": "snare-crack",
+  "title": "Snare 1.wav",
+  "author": "VEXST",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/26900.wav",
+  "page": "https://freesound.org/s/26900/"
+ },
+ {
+  "name": "snare-pearl",
+  "title": "SD13x03-Pearl-MLP,TSn-RS-v16.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/199976.wav",
+  "page": "https://freesound.org/s/199976/"
+ },
+ {
+  "name": "snare-rim",
+  "title": "SD14x08Tama-MP,TSn-RS-v16.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/142953.wav",
+  "page": "https://freesound.org/s/142953/"
+ },
+ {
+  "name": "snare-snap",
+  "title": "SNAPPY SNARE 01.wav",
+  "author": "VEXST",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/35592.wav",
+  "page": "https://freesound.org/s/35592/"
+ },
+ {
+  "name": "splash",
+  "title": "SC12EFX1-Bl~v15.wav",
+  "author": "quartertone",
+  "license": "CC BY 3.0",
+  "url": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/136090.wav",
+  "page": "https://freesound.org/s/136090/"
+ },
+ {
+  "name": "cajon-2",
+  "title": "Cajon_hit2_f_rr1.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_f_rr1.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "cajon-3",
+  "title": "Cajon_hit3_f_rr1.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit3_f_rr1.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "cajon-low",
+  "title": "Cajon_hit1_fff_rr1.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit1_fff_rr1.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "cajon-soft",
+  "title": "Cajon_hit2_mp_rr1.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_mp_rr1.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "glass-bflat",
+  "title": "glass3_A#4_Slow_1_Main.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Friction%20Idiophones/Wine%20Glasses/Sustains/Slow/glass3_A%234_Slow_1_Main.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "glass-eflat",
+  "title": "glass1_D#4_Fast_1_main.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Friction%20Idiophones/Wine%20Glasses/Sustains/Fast/glass1_D%234_Fast_1_main.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "glass-fsharp",
+  "title": "glass2_F#4_Fast_1_Main.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Friction%20Idiophones/Wine%20Glasses/Sustains/Fast/glass2_F%234_Fast_1_Main.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "gong-fff",
+  "title": "gong_fff.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Gong%201/gong_fff.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "gong-p",
+  "title": "gong_p.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Gong%201/gong_p.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "gong-scrape",
+  "title": "gong_scrape_mf.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Gong%201/gong_scrape_mf.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "iron-1",
+  "title": "BrakeDrum1_Hammer_v3_rr1_Mid.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Brake%20Drum/BrakeDrum1_Hammer_v3_rr1_Mid.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "iron-2",
+  "title": "BrakeDrum2_Hammer1_v2_rr1_Mid.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Brake%20Drum/BrakeDrum2_Hammer1_v2_rr1_Mid.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "iron-bowed",
+  "title": "BrakeDrum1_Bowed_rr2_Mid.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Brake%20Drum/BrakeDrum1_Bowed_rr2_Mid.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ },
+ {
+  "name": "iron-hung",
+  "title": "BrakeDrum1_Susp_v3_rr1_Mid.wav",
+  "author": "Versilian Studios",
+  "license": "CC0 1.0",
+  "url": "https://github.com/sgossner/VCSL/raw/c1ea7bcc/Idiophones/Struck%20Idiophones/Brake%20Drum/BrakeDrum1_Susp_v3_rr1_Mid.wav",
+  "page": "https://github.com/sgossner/VCSL"
+ }
+]

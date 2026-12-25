@@ -1,0 +1,893 @@
+[
+  {
+    "id": "did-you-feel-it",
+    "kind": "question",
+    "text": "Did you feel it?",
+    "durationSec": 1.224,
+    "words": [
+      {
+        "word": "Did",
+        "from": 0.097,
+        "to": 0.243
+      },
+      {
+        "word": "you",
+        "from": 0.298,
+        "to": 0.416
+      },
+      {
+        "word": "feel",
+        "from": 0.51,
+        "to": 0.772
+      },
+      {
+        "word": "it?",
+        "from": 0.847,
+        "to": 1.224
+      }
+    ]
+  },
+  {
+    "id": "what-was-your-situation-during-the-earthquake",
+    "kind": "question",
+    "text": "What was your situation during the earthquake?",
+    "durationSec": 2.526,
+    "words": [
+      {
+        "word": "What",
+        "from": 0.054,
+        "to": 0.191
+      },
+      {
+        "word": "was",
+        "from": 0.22,
+        "to": 0.322
+      },
+      {
+        "word": "your",
+        "from": 0.365,
+        "to": 0.52
+      },
+      {
+        "word": "situation",
+        "from": 0.587,
+        "to": 1.414
+      },
+      {
+        "word": "during",
+        "from": 1.477,
+        "to": 1.703
+      },
+      {
+        "word": "the",
+        "from": 1.73,
+        "to": 1.825
+      },
+      {
+        "word": "earthquake?",
+        "from": 1.879,
+        "to": 2.526
+      }
+    ]
+  },
+  {
+    "id": "were-you-asleep",
+    "kind": "question",
+    "text": "Were you asleep?",
+    "durationSec": 1.125,
+    "words": [
+      {
+        "word": "Were",
+        "from": 0.069,
+        "to": 0.231
+      },
+      {
+        "word": "you",
+        "from": 0.304,
+        "to": 0.428
+      },
+      {
+        "word": "asleep?",
+        "from": 0.478,
+        "to": 1.125
+      }
+    ]
+  },
+  {
+    "id": "did-others-nearby-feel-it",
+    "kind": "question",
+    "text": "Did others nearby feel it?",
+    "durationSec": 1.792,
+    "words": [
+      {
+        "word": "Did",
+        "from": 0.046,
+        "to": 0.192
+      },
+      {
+        "word": "others",
+        "from": 0.255,
+        "to": 0.585
+      },
+      {
+        "word": "nearby",
+        "from": 0.666,
+        "to": 1.119
+      },
+      {
+        "word": "feel",
+        "from": 1.199,
+        "to": 1.437
+      },
+      {
+        "word": "it?",
+        "from": 1.51,
+        "to": 1.792
+      }
+    ]
+  },
+  {
+    "id": "how-would-you-describe-the-shaking",
+    "kind": "question",
+    "text": "How would you describe the shaking?",
+    "durationSec": 1.924,
+    "words": [
+      {
+        "word": "How",
+        "from": 0.093,
+        "to": 0.316
+      },
+      {
+        "word": "would",
+        "from": 0.361,
+        "to": 0.466
+      },
+      {
+        "word": "you",
+        "from": 0.516,
+        "to": 0.603
+      },
+      {
+        "word": "describe",
+        "from": 0.65,
+        "to": 1.179
+      },
+      {
+        "word": "the",
+        "from": 1.214,
+        "to": 1.277
+      },
+      {
+        "word": "shaking?",
+        "from": 1.354,
+        "to": 1.924
+      }
+    ]
+  },
+  {
+    "id": "how-did-you-react",
+    "kind": "question",
+    "text": "How did you react?",
+    "durationSec": 1.425,
+    "words": [
+      {
+        "word": "How",
+        "from": 0.108,
+        "to": 0.326
+      },
+      {
+        "word": "did",
+        "from": 0.373,
+        "to": 0.496
+      },
+      {
+        "word": "you",
+        "from": 0.538,
+        "to": 0.622
+      },
+      {
+        "word": "react?",
+        "from": 0.676,
+        "to": 1.425
+      }
+    ]
+  },
+  {
+    "id": "how-did-you-respond",
+    "kind": "question",
+    "text": "How did you respond?",
+    "durationSec": 1.467,
+    "words": [
+      {
+        "word": "How",
+        "from": 0.107,
+        "to": 0.333
+      },
+      {
+        "word": "did",
+        "from": 0.379,
+        "to": 0.507
+      },
+      {
+        "word": "you",
+        "from": 0.556,
+        "to": 0.645
+      },
+      {
+        "word": "respond?",
+        "from": 0.691,
+        "to": 1.467
+      }
+    ]
+  },
+  {
+    "id": "was-it-difficult-to-stand-and-or-walk",
+    "kind": "question",
+    "text": "Was it difficult to stand and/or walk?",
+    "durationSec": 2.646,
+    "words": [
+      {
+        "word": "Was",
+        "from": 0.052,
+        "to": 0.195
+      },
+      {
+        "word": "it",
+        "from": 0.239,
+        "to": 0.31
+      },
+      {
+        "word": "difficult",
+        "from": 0.364,
+        "to": 0.763
+      },
+      {
+        "word": "to",
+        "from": 0.816,
+        "to": 0.893
+      },
+      {
+        "word": "stand,",
+        "from": 0.949,
+        "to": 1.423
+      },
+      {
+        "word": "and,",
+        "from": 1.544,
+        "to": 1.919
+      },
+      {
+        "word": "or",
+        "from": 2.028,
+        "to": 2.133
+      },
+      {
+        "word": "walk?",
+        "from": 2.21,
+        "to": 2.646
+      }
+    ]
+  },
+  {
+    "id": "did-you-notice-any-swinging-of-doors-or-other-free-hanging-objects",
+    "kind": "question",
+    "text": "Did you notice any swinging of doors or other free-hanging objects?",
+    "durationSec": 3.88,
+    "words": [
+      {
+        "word": "Did",
+        "from": 0.041,
+        "to": 0.157
+      },
+      {
+        "word": "you",
+        "from": 0.192,
+        "to": 0.271
+      },
+      {
+        "word": "notice",
+        "from": 0.322,
+        "to": 0.708
+      },
+      {
+        "word": "any",
+        "from": 0.745,
+        "to": 0.922
+      },
+      {
+        "word": "swinging",
+        "from": 1.017,
+        "to": 1.364
+      },
+      {
+        "word": "of",
+        "from": 1.396,
+        "to": 1.474
+      },
+      {
+        "word": "doors",
+        "from": 1.539,
+        "to": 2.086
+      },
+      {
+        "word": "or",
+        "from": 2.161,
+        "to": 2.315
+      },
+      {
+        "word": "other",
+        "from": 2.37,
+        "to": 2.582
+      },
+      {
+        "word": "free-hanging",
+        "from": 2.667,
+        "to": 3.198
+      },
+      {
+        "word": "objects?",
+        "from": 3.25,
+        "to": 3.88
+      }
+    ]
+  },
+  {
+    "id": "did-you-hear-creaking-or-other-noises",
+    "kind": "question",
+    "text": "Did you hear creaking or other noises?",
+    "durationSec": 2.338,
+    "words": [
+      {
+        "word": "Did",
+        "from": 0.038,
+        "to": 0.161
+      },
+      {
+        "word": "you",
+        "from": 0.212,
+        "to": 0.316
+      },
+      {
+        "word": "hear",
+        "from": 0.369,
+        "to": 0.558
+      },
+      {
+        "word": "creaking",
+        "from": 0.622,
+        "to": 1.199
+      },
+      {
+        "word": "or",
+        "from": 1.283,
+        "to": 1.412
+      },
+      {
+        "word": "other",
+        "from": 1.46,
+        "to": 1.665
+      },
+      {
+        "word": "noises?",
+        "from": 1.717,
+        "to": 2.338
+      }
+    ]
+  },
+  {
+    "id": "did-objects-rattle-topple-over-or-fall-off-shelves",
+    "kind": "question",
+    "text": "Did objects rattle, topple over, or fall off shelves?",
+    "durationSec": 3.344,
+    "words": [
+      {
+        "word": "Did",
+        "from": 0.016,
+        "to": 0.161
+      },
+      {
+        "word": "objects",
+        "from": 0.211,
+        "to": 0.68
+      },
+      {
+        "word": "rattle,",
+        "from": 0.733,
+        "to": 1.282
+      },
+      {
+        "word": "topple",
+        "from": 1.398,
+        "to": 1.707
+      },
+      {
+        "word": "over,",
+        "from": 1.759,
+        "to": 2.113
+      },
+      {
+        "word": "or",
+        "from": 2.192,
+        "to": 2.285
+      },
+      {
+        "word": "fall",
+        "from": 2.35,
+        "to": 2.542
+      },
+      {
+        "word": "off",
+        "from": 2.571,
+        "to": 2.728
+      },
+      {
+        "word": "shelves?",
+        "from": 2.807,
+        "to": 3.344
+      }
+    ]
+  },
+  {
+    "id": "did-pictures-on-walls-move-or-get-knocked-askew",
+    "kind": "question",
+    "text": "Did pictures on walls move or get knocked askew?",
+    "durationSec": 2.966,
+    "words": [
+      {
+        "word": "Did",
+        "from": 0.037,
+        "to": 0.181
+      },
+      {
+        "word": "pictures",
+        "from": 0.234,
+        "to": 0.709
+      },
+      {
+        "word": "on",
+        "from": 0.749,
+        "to": 0.896
+      },
+      {
+        "word": "walls",
+        "from": 0.949,
+        "to": 1.256
+      },
+      {
+        "word": "move",
+        "from": 1.315,
+        "to": 1.723
+      },
+      {
+        "word": "or",
+        "from": 1.806,
+        "to": 1.876
+      },
+      {
+        "word": "get",
+        "from": 1.928,
+        "to": 2.089
+      },
+      {
+        "word": "knocked",
+        "from": 2.146,
+        "to": 2.408
+      },
+      {
+        "word": "askew?",
+        "from": 2.474,
+        "to": 2.966
+      }
+    ]
+  },
+  {
+    "id": "did-any-furniture-or-appliances-slide-topple-over-or-become-displaced",
+    "kind": "question",
+    "text": "Did any furniture or appliances slide, topple over, or become displaced?",
+    "durationSec": 4.927,
+    "words": [
+      {
+        "word": "Did",
+        "from": 0.036,
+        "to": 0.144
+      },
+      {
+        "word": "any",
+        "from": 0.17,
+        "to": 0.33
+      },
+      {
+        "word": "furniture",
+        "from": 0.41,
+        "to": 1.003
+      },
+      {
+        "word": "or",
+        "from": 1.084,
+        "to": 1.219
+      },
+      {
+        "word": "appliances",
+        "from": 1.265,
+        "to": 1.928
+      },
+      {
+        "word": "slide,",
+        "from": 2.015,
+        "to": 2.679
+      },
+      {
+        "word": "topple",
+        "from": 2.825,
+        "to": 3.138
+      },
+      {
+        "word": "over,",
+        "from": 3.191,
+        "to": 3.628
+      },
+      {
+        "word": "or",
+        "from": 3.747,
+        "to": 3.816
+      },
+      {
+        "word": "become",
+        "from": 3.858,
+        "to": 4.149
+      },
+      {
+        "word": "displaced?",
+        "from": 4.201,
+        "to": 4.927
+      }
+    ]
+  },
+  {
+    "id": "was-there-any-damage-to-the-building",
+    "kind": "question",
+    "text": "Was there any damage to the building?",
+    "durationSec": 1.969,
+    "words": [
+      {
+        "word": "Was",
+        "from": 0.053,
+        "to": 0.213
+      },
+      {
+        "word": "there",
+        "from": 0.262,
+        "to": 0.455
+      },
+      {
+        "word": "any",
+        "from": 0.496,
+        "to": 0.672
+      },
+      {
+        "word": "damage",
+        "from": 0.75,
+        "to": 1.196
+      },
+      {
+        "word": "to",
+        "from": 1.251,
+        "to": 1.308
+      },
+      {
+        "word": "the",
+        "from": 1.342,
+        "to": 1.397
+      },
+      {
+        "word": "building?",
+        "from": 1.449,
+        "to": 1.969
+      }
+    ]
+  },
+  {
+    "id": "at-what-time-did-you-feel-the-earthquake",
+    "kind": "question",
+    "text": "At what time did you feel the earthquake?",
+    "durationSec": 2.249,
+    "words": [
+      {
+        "word": "At",
+        "from": 0.084,
+        "to": 0.176
+      },
+      {
+        "word": "what",
+        "from": 0.229,
+        "to": 0.387
+      },
+      {
+        "word": "time",
+        "from": 0.457,
+        "to": 0.802
+      },
+      {
+        "word": "did",
+        "from": 0.85,
+        "to": 0.96
+      },
+      {
+        "word": "you",
+        "from": 1.003,
+        "to": 1.093
+      },
+      {
+        "word": "feel",
+        "from": 1.169,
+        "to": 1.385
+      },
+      {
+        "word": "the",
+        "from": 1.417,
+        "to": 1.521
+      },
+      {
+        "word": "earthquake?",
+        "from": 1.575,
+        "to": 2.249
+      }
+    ]
+  },
+  {
+    "id": "no-others-felt-it",
+    "kind": "answer",
+    "text": "No others felt it.",
+    "durationSec": 1.47,
+    "words": [
+      {
+        "word": "No",
+        "from": 0.121,
+        "to": 0.347
+      },
+      {
+        "word": "others",
+        "from": 0.404,
+        "to": 0.734
+      },
+      {
+        "word": "felt",
+        "from": 0.792,
+        "to": 1.09
+      },
+      {
+        "word": "it.",
+        "from": 1.163,
+        "to": 1.47
+      }
+    ]
+  },
+  {
+    "id": "some-felt-it-most-did-not",
+    "kind": "answer",
+    "text": "Some felt it, most did not.",
+    "durationSec": 1.924,
+    "words": []
+  },
+  {
+    "id": "most-felt-it",
+    "kind": "answer",
+    "text": "Most felt it.",
+    "durationSec": 1.306,
+    "words": [
+      {
+        "word": "Most",
+        "from": 0.129,
+        "to": 0.481
+      },
+      {
+        "word": "felt",
+        "from": 0.547,
+        "to": 0.856
+      },
+      {
+        "word": "it.",
+        "from": 0.933,
+        "to": 1.306
+      }
+    ]
+  },
+  {
+    "id": "everyone-or-almost-everyone-felt-it",
+    "kind": "answer",
+    "text": "Everyone, or almost everyone, felt it.",
+    "durationSec": 2.626,
+    "words": [
+      {
+        "word": "Everyone,",
+        "from": 0.079,
+        "to": 0.695
+      },
+      {
+        "word": "or",
+        "from": 0.795,
+        "to": 0.916
+      },
+      {
+        "word": "almost",
+        "from": 0.97,
+        "to": 1.356
+      },
+      {
+        "word": "everyone,",
+        "from": 1.414,
+        "to": 1.936
+      },
+      {
+        "word": "felt",
+        "from": 2.041,
+        "to": 2.339
+      },
+      {
+        "word": "it.",
+        "from": 2.407,
+        "to": 2.626
+      }
+    ]
+  },
+  {
+    "id": "slept-through-it",
+    "kind": "answer",
+    "text": "Slept through it.",
+    "durationSec": 1.283,
+    "words": [
+      {
+        "word": "Slept",
+        "from": 0.144,
+        "to": 0.496
+      },
+      {
+        "word": "through",
+        "from": 0.576,
+        "to": 0.829
+      },
+      {
+        "word": "it.",
+        "from": 0.906,
+        "to": 1.283
+      }
+    ]
+  },
+  {
+    "id": "woke-up",
+    "kind": "answer",
+    "text": "Woke up.",
+    "durationSec": 0.954,
+    "words": [
+      {
+        "word": "Woke",
+        "from": 0.111,
+        "to": 0.422
+      },
+      {
+        "word": "up.",
+        "from": 0.479,
+        "to": 0.954
+      }
+    ]
+  },
+  {
+    "id": "inside-a-building",
+    "kind": "answer",
+    "text": "Inside a building.",
+    "durationSec": 1.515,
+    "words": [
+      {
+        "word": "Inside",
+        "from": 0.127,
+        "to": 0.702
+      },
+      {
+        "word": "a",
+        "from": 0.733,
+        "to": 0.768
+      },
+      {
+        "word": "building.",
+        "from": 0.825,
+        "to": 1.515
+      }
+    ]
+  },
+  {
+    "id": "not-felt",
+    "kind": "answer",
+    "text": "Not felt.",
+    "durationSec": 1.103,
+    "words": [
+      {
+        "word": "Not",
+        "from": 0.148,
+        "to": 0.378
+      },
+      {
+        "word": "felt.",
+        "from": 0.46,
+        "to": 1.103
+      }
+    ]
+  },
+  {
+    "id": "weak",
+    "kind": "answer",
+    "text": "Weak.",
+    "durationSec": 1.101,
+    "words": [
+      {
+        "word": "Weak.",
+        "from": 0.139,
+        "to": 0.831
+      }
+    ]
+  },
+  {
+    "id": "moderate",
+    "kind": "answer",
+    "text": "Moderate.",
+    "durationSec": 0.923,
+    "words": [
+      {
+        "word": "Moderate.",
+        "from": 0.139,
+        "to": 0.923
+      }
+    ]
+  },
+  {
+    "id": "strong",
+    "kind": "answer",
+    "text": "Strong.",
+    "durationSec": 0.879,
+    "words": [
+      {
+        "word": "Strong.",
+        "from": 0.134,
+        "to": 0.879
+      }
+    ]
+  },
+  {
+    "id": "violent",
+    "kind": "answer",
+    "text": "Violent.",
+    "durationSec": 1.019,
+    "words": [
+      {
+        "word": "Violent.",
+        "from": 0.144,
+        "to": 1.019
+      }
+    ]
+  },
+  {
+    "id": "yes",
+    "kind": "answer",
+    "text": "Yes.",
+    "durationSec": 0.743,
+    "words": [
+      {
+        "word": "Yes.",
+        "from": 0.15,
+        "to": 0.743
+      }
+    ]
+  },
+  {
+    "id": "no",
+    "kind": "answer",
+    "text": "No.",
+    "durationSec": 1.175,
+    "words": [
+      {
+        "word": "No.",
+        "from": 0.165,
+        "to": 0.919
+      }
+    ]
+  }
+]

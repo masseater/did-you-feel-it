@@ -1,0 +1,13 @@
+{
+  "name": "saturated",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "fetch": "node src/tools/gather.ts",
+    "build": "node src/song.ts",
+    "draft": "node src/song.ts --draft"
+  }
+}

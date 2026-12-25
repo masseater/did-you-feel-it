@@ -1,0 +1,13 @@
+{
+  "name": "nine-days",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "fetch": "node ../../common/samples/fetch.ts dnb-essentials && node src/material/fetch.ts",
+    "build": "node src/song.ts",
+    "draft": "node src/song.ts --draft"
+  }
+}
