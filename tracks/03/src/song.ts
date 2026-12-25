@@ -78,6 +78,14 @@ const REST_LEVEL: Move = [
   [at(168) - 0.01, -3],
   [at(168), 0],
 ];
+const TOPS_LEVEL: Move = [
+  ...REST_LEVEL.slice(0, 3),
+  [at(115, 7) - 1, 0],
+  [at(115, 7), -6],
+  [at(117) - 0.01, -6],
+  [at(117), 0],
+  ...REST_LEVEL.slice(3),
+];
 
 const OPENING: Move = [
   [at(168), 2000],
@@ -137,9 +145,9 @@ export default defineSong({
       stem: "tops",
       kind: "drum",
       events: drums.hat,
-      render: ({ grid }) => gained(strike(grid, drums.hat, hats(), { velocityDb: 14, pan: (_, index) => (index % 2 === 0 ? -0.15 : 0.2), choke: true }), -3),
+      render: ({ grid }) => gained(strike(grid, drums.hat, hats(), { velocityDb: 14, pan: (_, index) => (index % 2 === 0 ? -0.4 : -0.05), choke: true }), -3),
     },
-    open: { stem: "tops", kind: "drum", events: drums.open, render: ({ grid }) => gained(strike(grid, drums.open, openHat(), { velocityDb: 14, pan: 0.2, choke: true }), -7) },
+    open: { stem: "tops", kind: "drum", events: drums.open, render: ({ grid }) => gained(strike(grid, drums.open, openHat(), { velocityDb: 14, pan: -0.2, choke: true }), -7) },
     ride: { stem: "tops", kind: "drum", events: drums.ride, render: ({ grid }) => gained(strike(grid, drums.ride, rides(), { velocityDb: 14, pan: -0.25 }), -13) },
     crash: { stem: "tops", kind: "drum", events: drums.crash, render: ({ grid }) => gained(strike(grid, drums.crash, crashSound(), { velocityDb: 12, offsetMs: 4 }), -6) },
     loop: {
@@ -223,12 +231,12 @@ export default defineSong({
     veil: { stem: "music", kind: "note", events: music.veil, render: ({ grid }) => gained(highpass(lay(grid, music.veil, veilVoice), 330, 12), -5) },
     third: { stem: "music", kind: "note", events: music.third, render: ({ grid }) => gained(lay(grid, music.third, (note) => choirVoice(note, 1, 1)), -5) },
     question: { stem: "music", kind: "note", events: music.question, render: ({ grid }) => gained(playAsk(grid, music.question, 3.2, bellQuestion), -2) },
-    lead: { stem: "music", kind: "note", events: music.lead, render: ({ grid }) => gained(lay(grid, music.lead, leadVoice), -3) },
+    lead: { stem: "music", kind: "note", events: music.lead, render: ({ grid }) => gained(lay(grid, music.lead, leadVoice), -1) },
     summit: {
       stem: "music",
       kind: "note",
       events: music.summit,
-      render: ({ grid }) => gained(moved(lowpass(lay(grid, music.summit, summitVoice), along(grid, OPENING), 12), grid, RISING), -3),
+      render: ({ grid }) => gained(moved(lowpass(lay(grid, music.summit, summitVoice), along(grid, OPENING), 12), grid, RISING), 2),
     },
     shadow: { stem: "music", kind: "note", events: music.shadow, render: ({ grid }) => phoned(lay(grid, music.shadow, mouthVoice)) },
     peel: {
@@ -329,7 +337,7 @@ export default defineSong({
             duck(grid, pumps, { depthDb: 3, holdMs: 20, releaseMs: 60 }),
           ),
           grid,
-          REST_LEVEL,
+          TOPS_LEVEL,
         ),
     },
     sub: {
@@ -337,13 +345,12 @@ export default defineSong({
       insert: (audio, { grid }) => moved(scale(quiet(audio, grid), duck(grid, drums.kick, { depthDb: 16, attackMs: 1.5, holdMs: 85, releaseMs: 75 })), grid, REST_LEVEL),
     },
     bass: {
-      gain: -1.5,
+      gain: 0.5,
       sends: { room: -22, wide: 2.3 },
       insert: (audio, { grid }) => {
         const flat = squash(audio, { amount: 0.55 });
         const shaped = eq(width(flat, 0.4), [
           { kind: "lowCut", hz: 95, slope: 24 },
-          { kind: "bell", hz: 420, db: -3, q: 0.5 },
           { kind: "highShelf", hz: 5000, db: 3 },
         ]);
         const pumped = scale(shaped, duck(grid, pumps, { depthDb: 12, holdMs: 35, releaseMs: 85 }));

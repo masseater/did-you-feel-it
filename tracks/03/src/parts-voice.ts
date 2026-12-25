@@ -27,7 +27,7 @@ type Word = { from: number; to: number; vowelAt?: number; gainDb?: number };
 
 const WORDS: Record<string, Word> = {
   whole: { from: 0, to: 2.66 },
-  asked: { from: 0, to: 2.15 },
+  asked: { from: 0, to: 2.15, gainDb: 4 },
   finished: { from: 1.53, to: 2.66, gainDb: 2 },
   difficult: { from: 0.33, to: 0.79, vowelAt: 0.35, gainDb: 4 },
   stand: { from: 0.83, to: 1.4, vowelAt: 0.96, gainDb: 4 },

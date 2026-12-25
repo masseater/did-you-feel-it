@@ -44,7 +44,7 @@ export const breakLoop = (grid: Grid, loop: Loop): Stereo => {
     strike(grid, loop.kick, cut(kit.kick, 0.16, 0.08), { velocityDb: 12 }),
     strike(grid, loop.snare, cut(pitched(kit.snare, 1.5), 0.2, 0.12), { velocityDb: 12 }),
     strike(grid, loop.ghost, kit.ghosts, { velocityDb: 14 }),
-    strike(grid, loop.hat, kit.hats, { velocityDb: 14, pan: 0.25 }),
+    strike(grid, loop.hat, kit.hats, { velocityDb: 14, pan: -0.2 }),
   );
   const tight = compress(eq(raw, [{ kind: "lowCut", hz: 170, slope: 24 }]), {
     thresholdDb: -24,
