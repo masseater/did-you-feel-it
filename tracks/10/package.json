@@ -12,6 +12,7 @@
     "build": "node src/song.ts",
     "checkers": "npm i --no-save --no-package-lock --ignore-scripts onnxruntime-node@1.31.1 sherpa-onnx-node@2.0.4",
     "downbeats": "NODE_USE_ENV_PROXY=1 node src/tools/downbeats.ts out/master.wav 173 200",
-    "words": "NODE_USE_ENV_PROXY=1 node src/tools/words.ts out/master.wav 50.2-55.2 60.0-61.0 163.2-166.2 216.8-221.9 222.0-223.4"
+    "words": "NODE_USE_ENV_PROXY=1 node src/tools/words.ts out/master.wav 50.2-55.2 60.0-61.0 163.2-166.2 216.8-221.9 222.0-223.4",
+    "flams": "node src/tools/flams.ts out breaks"
   }
 }
