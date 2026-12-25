@@ -7,6 +7,9 @@ type Pair = Omit<Cut, "sec">;
 
 const NEAR = 1.25;
 const LEAN = 0.05;
+const CLOSE = 1.2;
+const BODY = 150;
+const SHARE = 0.72;
 
 const QUIET: Pair[] = [
   { wide: [0.66, 0.76, 0.3], tall: [0.5, 0.8, 0.32] },
@@ -32,6 +35,7 @@ export class SongCamera {
     private readonly tune: Tune,
     private readonly path: SongPath,
     wide: number,
+    private readonly births: number[],
   ) {
     const { phrases, waits, said, row, line, bar, score } = tune;
     const all: Cut[] = [];
@@ -72,7 +76,26 @@ export class SongCamera {
     const fit = (across: number, room: number) => Math.min(0.9, Math.max(0.24, (across * room) / (NEAR * (wide + 420))));
     all.push({ sec: -10, wide: [fit(0.76, 1920), 0.76, 0.34], tall: [fit(0.84, 1080), 0.84, 0.36] });
     all.push({ sec: score.seconds - bar * 3, ...LAST });
-    this.cuts = all.sort((a, b) => a.sec - b.sec);
+    all.sort((a, b) => a.sec - b.sec);
+    this.cuts = all.flatMap((cut, index) => this.peopled(cut, all[index + 1]?.sec ?? score.seconds)).sort((a, b) => a.sec - b.sec);
+  }
+
+  private peopled(cut: Cut, until: number): Cut[] {
+    const { tune, path, births } = this;
+    const { wide, tall } = cut;
+    if (Math.max(wide[0], tall[0]) < CLOSE || !tune.phraseAt(cut.sec).beat) return [cut];
+    const reach = Math.min((wide[1] * 1920) / wide[0], (tall[1] * 1080) / tall[0]) - BODY;
+    const filled = (from: number) => {
+      const spots = Array.from({ length: 24 }, (_, index) => from + ((until - from) * (index + 0.5)) / 24);
+      const some = (sec: number) => {
+        const last = births[births.findLastIndex((birth) => birth <= sec)];
+        return last !== undefined && path.far(sec) - path.far(last) < reach;
+      };
+      return spots.filter(some).length / spots.length;
+    };
+    if (births.some((birth) => Math.abs(birth - cut.sec) < 0.2) && filled(cut.sec) >= SHARE) return [cut];
+    const sec = births.find((birth) => birth > cut.sec - 0.05);
+    return sec !== undefined && sec < until - tune.bar && filled(sec) >= SHARE ? [{ ...cut, sec: Math.max(cut.sec, sec - 0.01) }] : [];
   }
 
   shot(now: number, { w, h, tall, unit }: Layout): Shot {

@@ -1,5 +1,6 @@
 import { LEAD } from "../../../mv/src/player/lead.ts";
 import { fetched } from "../../../mv/src/player/source.ts";
+import { clamp } from "../../../mv/stage/src/track.ts";
 import type { Voice } from "../../../trailer/src/player/transport.ts";
 
 const TYPE = "audio/mpeg";
@@ -7,6 +8,15 @@ const HEAD = 120000;
 const RATE = 44100;
 const LOUD = 0.05;
 const KEPT = 3;
+const EARLY = LEAD - 0.06;
+const NEAT = 0.003;
+const PASSES = 3;
+const SLIDE = 0.42;
+
+type Told = { changed: () => void; passed: () => void; over: () => void; failed: () => void };
+type Chain = { path: string; until: number; ready: boolean; on: boolean; taken: boolean; even: boolean };
+
+const rest = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 const quiet = () => {
   const [rate, count] = [8000, 1600];
@@ -51,32 +61,42 @@ const slipOf = async (bytes: ArrayBuffer, mark: number) => {
 
 export class Deck implements Voice {
   muted = false;
-  private readonly audio = new Audio();
+  private audio = new Audio();
+  private spare = new Audio();
   private readonly silence = quiet();
   private readonly whole = new Map<string, Promise<string>>();
   private readonly ready = new Map<string, string>();
+  private chain?: Chain;
   private lead = LEAD;
   private path = "";
   private waiting: number | undefined;
   private filling = false;
   private streams = false;
+  private freed = false;
   private probed = Promise.resolve();
 
-  constructor(
-    changed: () => void,
-    over: () => void,
-    private readonly failed: () => void,
-  ) {
-    const { audio } = this;
-    audio.preload = "auto";
-    for (const name of ["play", "playing", "pause", "waiting"]) audio.addEventListener(name, changed);
-    audio.addEventListener("loadedmetadata", () => this.land());
-    audio.addEventListener("seeked", () => {
-      if (!this.filling) this.waiting = undefined;
-      changed();
-    });
-    audio.addEventListener("ended", () => this.filling || over());
-    audio.addEventListener("error", () => this.broken());
+  constructor(private readonly told: Told) {
+    for (const audio of [this.audio, this.spare]) {
+      const mine = (act: () => void) => () => {
+        if (audio === this.audio) act();
+      };
+      audio.preload = "auto";
+      for (const name of ["play", "playing", "pause", "waiting"]) audio.addEventListener(name, mine(told.changed));
+      audio.addEventListener("loadedmetadata", mine(() => this.land()));
+      audio.addEventListener("timeupdate", () => {
+        this.pump();
+        if (audio === this.audio && !this.filling) told.passed();
+      });
+      audio.addEventListener("ended", mine(() => this.filling || told.over()));
+      audio.addEventListener("error", () => (audio === this.audio ? this.broken() : this.unlink()));
+      audio.addEventListener(
+        "seeked",
+        mine(() => {
+          if (!this.filling) this.waiting = undefined;
+          told.changed();
+        }),
+      );
+    }
   }
 
   probe(path: string, mark: number) {
@@ -90,6 +110,8 @@ export class Deck implements Voice {
 
   async open(path: string, at: number) {
     const { audio } = this;
+    this.unlink();
+    this.free();
     this.path = path;
     this.waiting = at;
     const url = this.ready.get(path) ?? (this.streams ? path : undefined);
@@ -106,6 +128,83 @@ export class Deck implements Voice {
     await audio.play();
   }
 
+  follow(path: string, until: number) {
+    if (this.chain?.path !== path) {
+      const chain: Chain = { path, until, ready: false, on: false, taken: false, even: false };
+      this.chain = chain;
+      this.keep(path)
+        .then((url) => {
+          if (this.chain !== chain) return;
+          this.spare.src = url;
+          chain.ready = true;
+        })
+        .catch(() => {});
+    }
+  }
+
+  take(path: string) {
+    const { chain, audio, spare } = this;
+    if (chain?.path !== path || !chain.ready || !(chain.on || this.moving)) return false;
+    chain.taken = true;
+    [this.audio, this.spare] = [spare, audio];
+    this.path = path;
+    this.waiting = undefined;
+    return true;
+  }
+
+  pump() {
+    const { chain, lead, audio, spare } = this;
+    if (!chain?.ready || chain.on) return;
+    const [from, to] = chain.taken ? [spare, audio] : [audio, spare];
+    const left = chain.until + lead - from.currentTime;
+    if (from.paused || left > EARLY) return;
+    chain.on = true;
+    to.currentTime = Math.max(0, lead - left);
+    to.play()
+      .then(() => this.level(chain, from, to))
+      .catch(() => {
+        if (this.chain === chain) this.unlink();
+      });
+  }
+
+  private async level(chain: Chain, from: HTMLAudioElement, to: HTMLAudioElement) {
+    const left = () => chain.until + this.lead - from.currentTime;
+    const fit = (least: number) => this.chain === chain && !document.hidden && !from.paused && !to.paused && left() > least;
+    for (let pass = 0; pass < PASSES; pass++) {
+      await rest(70);
+      if (!fit(0.4)) break;
+      const misses: number[] = [];
+      const since = performance.now();
+      do {
+        misses.push(from.currentTime - chain.until - to.currentTime);
+        await rest(6);
+      } while (misses.length < 7 && performance.now() - since < 50);
+      const miss = misses.sort((a, b) => a - b)[misses.length >> 1]!;
+      if (Math.abs(miss) < NEAT || !fit(0.3)) break;
+      const long = Math.min(SLIDE, left() - 0.22);
+      to.playbackRate = clamp(1 + miss / long, 0.5, 1.6);
+      await rest(long * 1000);
+      to.playbackRate = 1;
+    }
+    chain.even = true;
+  }
+
+  private unlink() {
+    const { chain, spare } = this;
+    this.chain = undefined;
+    if (chain && !spare.paused) spare.pause();
+  }
+
+  private free() {
+    if (this.freed) return;
+    this.freed = true;
+    const { spare } = this;
+    spare.src = this.silence;
+    spare.play().catch(() => {
+      this.freed = false;
+    });
+  }
+
   keep(path: string) {
     const known = this.whole.get(path);
     if (known) return known;
@@ -113,7 +212,7 @@ export class Deck implements Voice {
       const url = URL.createObjectURL(new Blob(parts, { type: TYPE }));
       this.ready.set(path, url);
       for (const [old, kept] of [...this.ready].slice(0, -KEPT)) {
-        if (old === this.path) continue;
+        if (old === this.path || old === this.chain?.path) continue;
         URL.revokeObjectURL(kept);
         this.ready.delete(old);
         this.whole.delete(old);
@@ -147,7 +246,7 @@ export class Deck implements Voice {
   private broken() {
     const { path, time } = this;
     if (this.filling) return;
-    if (this.ready.has(path)) return this.failed();
+    if (this.ready.has(path)) return this.told.failed();
     this.waiting = time;
     this.fill();
     this.keep(path)
@@ -156,15 +255,22 @@ export class Deck implements Voice {
         this.put(url);
         return this.audio.play();
       })
-      .catch(() => path === this.path && this.failed());
+      .catch(() => path === this.path && this.told.failed());
+  }
+
+  private get handing() {
+    const { chain, spare } = this;
+    return chain?.taken && !chain.even && !spare.paused ? chain : undefined;
   }
 
   get time() {
-    return this.waiting ?? this.audio.currentTime - this.lead;
+    const { waiting, handing, audio, spare, lead } = this;
+    if (waiting !== undefined) return waiting;
+    return handing ? spare.currentTime - lead - handing.until : audio.currentTime - lead;
   }
 
   get moving() {
-    return !this.audio.paused && !this.audio.ended;
+    return !!this.handing || (!this.audio.paused && !this.audio.ended);
   }
 
   play() {
@@ -172,10 +278,23 @@ export class Deck implements Voice {
   }
 
   halt() {
+    const { chain, time } = this;
+    const { taken = false, even = false } = chain ?? {};
     this.audio.pause();
+    this.spare.pause();
+    if (!chain) return;
+    if (!taken) chain.on = false;
+    else if (!even) {
+      this.chain = undefined;
+      this.audio.currentTime = Math.max(0, this.lead + time);
+    }
   }
 
   seek(sec: number) {
+    const { chain, spare } = this;
+    if (chain) spare.pause();
+    if (chain?.taken) this.chain = undefined;
+    else if (chain) chain.on = false;
     if (this.filling || this.audio.readyState === 0) {
       this.waiting = sec;
       return;
@@ -191,13 +310,13 @@ export class Deck implements Voice {
 
   async revive() {
     const { audio, time } = this;
-    if (this.filling || audio.readyState < 3 || audio.seeking) return;
+    if (this.filling || this.handing || audio.readyState < 3 || audio.seeking) return;
     this.waiting = time;
     this.put(this.ready.get(this.path) ?? this.path);
     await audio.play();
   }
 
   mute(on: boolean) {
-    this.muted = this.audio.muted = on;
+    this.muted = this.audio.muted = this.spare.muted = on;
   }
 }

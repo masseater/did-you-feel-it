@@ -44,14 +44,15 @@ export class Player {
     () => this.ask(),
     () => this.refused(),
   );
-  readonly deck = new Deck(
-    () => {
+  readonly deck = new Deck({
+    changed: () => {
       this.ask();
       this.told();
     },
-    () => this.finish(),
-    () => this.failed(),
-  );
+    passed: () => this.ahead(),
+    over: () => this.finish(),
+    failed: () => this.failed(),
+  });
   private cover?: Cover;
   private library?: Library;
   private plan?: Plan;
@@ -155,7 +156,8 @@ export class Player {
         this.finish();
         return true;
       }
-      if (transport.now > card.seconds - SOON && transport.moving) this.ahead();
+      this.ahead();
+      this.deck.pump();
       this.turnOver();
     }
     if (this.film) {
@@ -222,7 +224,7 @@ export class Player {
     here.x = goal.x + (here.x - goal.x) * pull;
     here.y = goal.y + (here.y - goal.y) * pull;
     if (far < 0.6) Object.assign(here, goal);
-    const down = line !== undefined && transport.moving && far < 160;
+    const down = line !== undefined && transport.moving && transport.now > -0.05 && far < 160;
     const lifted = down ? 0 : HANG;
     this.lift = ease(this.lift, lifted, step, 0.05);
     if (calm) this.dive = 0;
@@ -238,10 +240,11 @@ export class Player {
   }
 
   private ahead() {
-    const next = this.cards[this.line! + 1];
-    if (!next) return;
-    this.deck.keep(song(next)).catch(() => {});
-    this.library?.fetch(this.line! + 1).catch(() => {});
+    const { card, cards, deck, library } = this;
+    const line = this.line! + 1;
+    if (!card || !cards[line] || deck.time < card.seconds - SOON) return;
+    deck.follow(song(cards[line]), card.seconds + card.gap);
+    library?.fetch(line).catch(() => {});
   }
 
   aim(line: number | undefined) {
@@ -260,17 +263,18 @@ export class Player {
   enter(line: number, way: Way) {
     const { transport, deck } = this;
     const card = this.cards[line]!;
-    const from = way === "heard" ? card.from : way === "start" ? -LEAD : 0;
+    const taken = way === "next" && deck.take(song(card));
+    const from = taken ? deck.time : way === "heard" ? card.from : way === "start" ? -LEAD : 0;
     const cut = way === "heard" ? card.cut : way === "start" ? 0 : card.bar * 2;
     this.leave();
     this.line = line;
     this.aimed = undefined;
-    this.plan = this.film && { from, arrive: way === "heard" ? card.arrive : cut, cut };
+    this.plan = this.film && { from: way === "next" ? 0 : from, arrive: way === "heard" ? card.arrive : cut, cut };
     transport.sound = deck;
     transport.long = { seconds: card.seconds, step: card.bar * 4 };
     transport.cue(from);
     this.want(line);
-    deck.open(song(card), from).catch((error: Error) => error.name === "NotAllowedError" && this.refused());
+    if (!taken) deck.open(song(card), from).catch((error: Error) => error.name === "NotAllowedError" && this.refused());
     this.told();
     this.ask();
   }

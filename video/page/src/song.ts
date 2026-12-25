@@ -71,7 +71,7 @@ export class SongSheet {
           }
         : {}),
     });
-    return new SongSheet(tune, path, new SongCamera(tune, path, title.wide), scroll);
+    return new SongSheet(tune, path, new SongCamera(tune, path, title.wide, [...made.value.cast.births].sort((a, b) => a - b)), scroll);
   }
 
   draw(now: number, layout: Layout, lift = 0) {

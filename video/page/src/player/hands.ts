@@ -127,8 +127,8 @@ export class Hands {
       one.hidden = index !== note;
     });
     this.reach();
-    notch.hidden = aimed === undefined || open || diving;
-    if (aimed !== undefined) Object.assign(notch.style, { top: rows[aimed]!.style.top, height: rows[aimed]!.style.height });
+    notch.hidden = (aimed ?? line) === undefined || open || diving;
+    if (!notch.hidden) Object.assign(notch.style, { top: rows[note]!.style.top, height: rows[note]!.style.height });
     rows.forEach((row, index) => (index === line ? row.setAttribute("aria-current", "true") : row.removeAttribute("aria-current")));
     const now = line === undefined ? "play all" : going ? "hold" : "play";
     if (all.dataset.now !== now) {

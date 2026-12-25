@@ -28,8 +28,8 @@ export type RowSource = { head: Record<string, unknown>; parts: Record<string, E
 
 const raw = (view: ArrayBufferView) => Buffer.from(view.buffer, view.byteOffset, view.byteLength);
 
-export const pack = (audio: string, cells: number, rows: RowSource[], head: Record<string, unknown> = {}) => {
-  const sound = decode(audio, HIGH);
+export const pack = (audio: string, cells: number, rows: RowSource[], head: Record<string, unknown> = {}, seconds = Infinity) => {
+  const sound = decode(audio, HIGH).subarray(0, seconds * HIGH);
   const { wave, peak } = lowWave(sound);
   const ground = Int8Array.from(wave, (value) => Math.round(Math.max(-1, Math.min(1, value / peak)) * 127));
   const overview = loudness(sound, cells);

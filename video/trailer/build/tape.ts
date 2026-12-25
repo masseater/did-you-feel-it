@@ -33,8 +33,8 @@ const plain = (file: string, kbps: number) => {
   writeFileSync(file, bytes.fill(0, 156, 192));
 };
 
-const encode = (source: string, out: string, kbps: number, gain: number) => {
-  const chain = ["aresample=" + RATE + ":filter_size=64:phase_shift=12:cutoff=0.97", "volume=" + gain.toFixed(3) + "dB", "adelay=" + (Math.round(LEAD * RATE) - DELAY) + "S:all=1", "apad=pad_dur=" + TAIL];
+const encode = (source: string, out: string, kbps: number, pad: number, gain: number) => {
+  const chain = ["aresample=" + RATE + ":filter_size=64:phase_shift=12:cutoff=0.97", "volume=" + gain.toFixed(3) + "dB", "adelay=" + (Math.round(LEAD * RATE) - DELAY) + "S:all=1", "apad=pad_dur=" + (TAIL + pad)];
   ffmpeg(["-i", source, "-map_metadata", "-1", "-af", chain.join(), "-ar", String(RATE), "-ac", "2", "-c:a", "libmp3lame", "-b:a", kbps + "k", "-compression_level", "0", "-id3v2_version", "0", out]);
   plain(out, kbps);
   return loudest(out);
@@ -75,18 +75,18 @@ const inChromium = async (file: string, seconds: number) => {
   }
 };
 
-export const tapeOf = async (source: string, out: string, options: { kbps?: number; at?: number } = {}): Promise<Tape> => {
-  const { kbps = 256, at = 20 } = options;
+export const tapeOf = async (source: string, out: string, options: { kbps?: number; at?: number; pad?: number } = {}): Promise<Tape> => {
+  const { kbps = 256, at = 20, pad = 0 } = options;
   const card = out.replace(/\.mp3$/, "") + ".json";
-  const key = createHash("sha256").update(readFileSync(source)).update(JSON.stringify([RATE, TAIL, LEAD, LOUD, kbps, at])).digest("hex");
+  const key = createHash("sha256").update(readFileSync(source)).update(JSON.stringify([RATE, TAIL, LEAD, LOUD, kbps, at, ...(pad ? [pad] : [])])).digest("hex");
   if (existsSync(card) && existsSync(out)) {
     const known = JSON.parse(readFileSync(card, "utf8")) as Tape;
     if (known.key === key) return known;
   }
   mkdirSync(dirname(out), { recursive: true });
   let gain = 0;
-  let peak = encode(source, out, kbps, gain);
-  while (peak > -0.1) peak = encode(source, out, kbps, (gain -= peak + 0.2));
+  let peak = encode(source, out, kbps, pad, gain);
+  while (peak > -0.1) peak = encode(source, out, kbps, pad, (gain -= peak + 0.2));
   const first = heard(source);
   const played = await inChromium(out, at + LONG + LEAD + 1);
   const late = { chromium: lateness(first, played, at), ffmpeg: lateness(first, heard(out), at), untrimmed: lateness(first, heard(out, ["-flags2", "+skip_manual"]), at) };

@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { waitOf } from "../../../common/src/hand.ts";
+import { ORDER } from "../../../make/order.ts";
 import { idOf, REPO, type Song } from "../../trailer/build/score.ts";
 import type { Card } from "../src/card.ts";
 
@@ -7,6 +9,8 @@ const LINE = 16;
 const LEAD = 2;
 
 export const barOf = (song: Song) => 240 / song.bpm;
+
+export const gapOf = (track: number, next: Song) => (ORDER[track - 1]!.joined ? 0 : (waitOf(ORDER[track % ORDER.length]!.track) * 30) / next.bpm);
 
 export const slugOf = (title: string) =>
   title
@@ -55,11 +59,11 @@ export const seamOf = (song: Song, listed: number) => {
   return seams.sort((a, b) => worth(a) - worth(b))[0] ?? turn - LEAST;
 };
 
-export const cardOf = (song: Song, track: number, seconds: number, mark: number): Card => {
+export const cardOf = (song: Song, track: number, { seconds, gap }: Pick<Card, "seconds" | "gap">): Omit<Card, "mark"> => {
   const bar = barOf(song);
   const cut = listedBar(song, track) * bar;
   const from = Math.max(0, cut - LEAD * bar);
   const arrive = waitsOf(song).find(([knock]) => knock > from + bar / 4 && knock < cut)?.[0] ?? cut;
   const round = (sec: number) => Number(sec.toFixed(4));
-  return { slug: slugOf(song.title), title: song.title, seconds: round(seconds), from: round(from), arrive: round(arrive), cut: round(cut), bar: round(bar), mark };
+  return { slug: slugOf(song.title), title: song.title, seconds: round(seconds), gap: round(gap), from: round(from), arrive: round(arrive), cut: round(cut), bar: round(bar) };
 };
