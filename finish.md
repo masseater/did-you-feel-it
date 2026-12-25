@@ -9,7 +9,7 @@
 | 03 Saturated | 採用済み（23:33 の版） | なし |
 | 04 Fourteen Months | 採用済み（22:50 の版） | なし |
 | 05 Seven Passes | 採用済み | なし |
-| 06 Nine Days | 採用済み | フィル3か所だけ書き出し直し中 |
+| 06 Nine Days | 採用済み（23:43 の版） | なし |
 | 07 P′ | 採用済み（23:33 の版） | なし |
 | 08 Caused by Dancing | 採用済み | なし |
 | 09 Twelve Bars Off Mayotte | 採用済み（22:56 の版） | なし |
