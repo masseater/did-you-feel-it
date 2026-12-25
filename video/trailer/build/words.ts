@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { REPO, type Event } from "./score.ts";
 
 export type Note = { track: number; words: Array<[string, number]> };
+export type Sung = Note & { until: number };
 
 type Line = { id: string; text: string; words: Array<{ word: string; from: number }> };
 type Said = { id: string; event?: { part: string; tag: string }; song?: number; merge?: Array<[number, number]>; until?: number };
@@ -16,6 +17,15 @@ const WHOLE: Record<number, Said> = {
   8: { id: "everyone-or-almost-everyone-felt-it", song: 93 * 16 },
   9: { id: "how-would-you-describe-the-shaking", event: { part: "voice", tag: "How would you describe the shaking?" } },
   10: { id: "did-objects-rattle-topple-over-or-fall-off-shelves", event: { part: "voice", tag: "fall" }, until: 7 },
+};
+
+export const SUNG: Record<number, { text: string; bar: number; steps: number[] }> = { 8: { text: "Caused by dancing", bar: 128, steps: [0, 3.4, 6] } };
+
+export const sungOf = (track: number, step: number, place: (sec: number) => number | undefined): Sung | undefined => {
+  const sung = SUNG[track];
+  const from = sung && place(sung.bar * 16 * step);
+  if (from === undefined) return undefined;
+  return { track, words: sung!.text.split(" ").map((text, index) => [text, from + sung!.steps[index]! * step]), until: from + 16 * step };
 };
 
 const SPLIT: Record<number, { part: string; words: Array<[string, string]> }> = {

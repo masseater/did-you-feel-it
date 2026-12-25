@@ -4,11 +4,12 @@ import type { Moves } from "../../mv/stage/src/pose.ts";
 import { Trace } from "../../mv/stage/src/trace.ts";
 import { clamp, smooth } from "../../mv/stage/src/track.ts";
 import { damped, dice, HANG, recordOf, SOLID } from "./records.ts";
-import { PLAYS, sheared, type Shot } from "./rows.ts";
+import { dancing, PLAYS, sheared, singing, type Desk, type Shot } from "./rows.ts";
 import { tonics, type Row, type Score } from "./score.ts";
+import { Chorus } from "./chorus.ts";
 import type { Closing } from "./closing.ts";
 import { ink, wordOf } from "./pen.ts";
-import { BASE, baseOf, HEAD, headOf, knockOf, LEFT, TOUCH, WIDE, type Path } from "./sheet.ts";
+import { BASE, baseOf, HEAD, headOf, knockOf, LEFT, sungIn, TOUCH, WIDE, type Path } from "./sheet.ts";
 
 export const TITLES = [
   ["Ten-Kilometre", "Clarinet"],
@@ -53,7 +54,11 @@ export const place = (crowd: Crowd, shots: Shot[], line: number) => {
 
 export const crowdOf = (score: Score, path: Path, moves: Moves) => {
   const crowd = new Crowd();
-  score.rows.forEach((row, line) => place(crowd, PLAYS[line]!({ score, row, line, path, moves }), line));
+  score.rows.forEach((row, line) => {
+    const desk: Desk = { score, row, line, path, moves };
+    const sung = sungIn(score, row);
+    place(crowd, sung ? [...singing(desk, sung.until), ...dancing({ ...desk, row: { ...row, drop: sung.until } })] : PLAYS[line]!(desk), line);
+  });
   return crowd;
 };
 
@@ -79,6 +84,11 @@ const LEADING = 2.55;
 
 const seedOf = (line: number) => line * 7 + 3;
 
+export const chorusOf = (score: Score) => {
+  const line = score.rows.findIndex((row) => sungIn(score, row));
+  return line < 0 ? undefined : new Chorus(score, sungIn(score, score.rows[line]!)!, TITLES[line]!, seedOf(line));
+};
+
 export const titleOf = (line: number) => {
   const lines = TITLES[line]!;
   const long = Math.max(...lines.map((text) => lengthOf(text, seedOf(line))));
@@ -89,9 +99,10 @@ export const titleOf = (line: number) => {
 export const EARLY = 0.12;
 const LONG = 0.4;
 
-export const titles = (score: Score) => {
+export const titles = (score: Score, chorus?: Chorus) => {
   const trace = new Trace();
   TITLES.forEach((lines, line) => {
+    if (chorus?.line === line) return chorus.write(trace);
     const row = score.rows[line];
     const seed = seedOf(line);
     const { scale } = titleOf(line);
@@ -171,6 +182,7 @@ export const groundLine = (score: Score, path: Path) => {
     let stroke = 0;
     for (let index = Math.ceil(from * FINE); index < to * FINE; index++) {
       const sec = index / FINE;
+      if (path.still(sec)) continue;
       const { x, y, line: now } = path.spot(sec);
       if (now !== line || x < NARROW || x > WIDE - NARROW) continue;
       if (row.wait > 0 && sec < row.knock - 0.004) {

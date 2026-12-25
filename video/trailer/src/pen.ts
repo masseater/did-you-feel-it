@@ -4,6 +4,10 @@ import type { Trace } from "../../mv/stage/src/trace.ts";
 type Dot = [number, number];
 type Stroke = { points: Dot[]; u: number; long: number };
 export type Word = { strokes: Stroke[]; end: number };
+export type Step = { sec: number; x: number; y: number; up: boolean };
+export type Nib = { x: number; y: number; up: number };
+
+const HOP = 0.12;
 
 const KANA: Record<string, { wide: number; strokes: Dot[][] }> = {
   き: {
@@ -111,4 +115,60 @@ export const ink = (trace: Trace, word: Word, x: number, y: number, scale: numbe
     points.forEach(([px, py], index) => trace.add(x + px * scale, y + py * scale, 1, birth(u + (long * index) / Math.max(1, points.length - 1))));
     trace.lift();
   }
+};
+
+export const penned = (text: string, seed: number, from: number, to: number, place: (px: number, py: number) => [number, number]): { steps: Step[]; end: number } => {
+  const script = write(text, { seed });
+  const strokes: Array<Array<{ x: number; y: number; u: number }>> = [];
+  let open: Array<{ x: number; y: number; u: number }> | undefined;
+  for (const dot of script.path) {
+    if (dot.up || !open) {
+      open = [];
+      strokes.push(open);
+    }
+    const [x, y] = place(dot.x, dot.y);
+    open.push({ x, y, u: dot.u });
+  }
+  const share = script.extras.length ? 0.84 : 1;
+  const long = to - from;
+  const steps = strokes
+    .filter((stroke) => stroke.length > 2)
+    .flatMap((stroke): Step[] => [{ sec: from + stroke[0]!.u * long * share, x: stroke[0]!.x, y: stroke[0]!.y, up: true }, ...stroke.map(({ x, y, u }) => ({ sec: from + u * long * share, x, y, up: false }))]);
+  script.extras.forEach((extra, index) => {
+    const part = (1 - share) / script.extras.length;
+    const start = from + (share + index * part + part * 0.4) * long;
+    extra.points.forEach(([px, py], at) => {
+      const [x, y] = place(px, py);
+      steps.push({ sec: start + (at / Math.max(1, extra.points.length - 1)) * part * 0.6 * long, x, y, up: at === 0 });
+    });
+  });
+  return { steps, end: script.end };
+};
+
+export const inked = (trace: Trace, steps: Step[]) => {
+  let down = false;
+  for (const step of steps) {
+    if (step.up) {
+      if (down) trace.lift();
+      down = false;
+      continue;
+    }
+    trace.add(step.x, step.y, 1, step.sec);
+    down = true;
+  }
+  trace.lift();
+};
+
+export const nibAt = (steps: Step[], sec: number, rest: number): Nib => {
+  let low = 0;
+  let high = steps.length - 1;
+  while (high - low > 1) {
+    const mid = (low + high) >> 1;
+    if (steps[mid]!.sec <= sec) low = mid;
+    else high = mid;
+  }
+  const [a, b] = [steps[low]!, steps[high]!];
+  const t = b.sec > a.sec ? Math.max(0, Math.min(1, (sec - a.sec) / (b.sec - a.sec))) : 1;
+  const eased = b.up ? t * t * (3 - 2 * t) : t;
+  return { x: a.x + (b.x - a.x) * eased, y: a.y + (b.y - a.y) * eased, up: b.up ? Math.min(1, ((b.sec - a.sec) / HOP) * 4 * t * (1 - t)) : rest };
 };

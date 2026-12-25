@@ -1,9 +1,11 @@
 import { clamp, glide, mix, smooth } from "../../mv/stage/src/track.ts";
-import { project } from "../../mv/stage/src/view.ts";
+import { project, type View } from "../../mv/stage/src/view.ts";
+import type { Chorus } from "./chorus.ts";
 import type { Closing } from "./closing.ts";
+import type { Nib } from "./pen.ts";
 import { ANSWERS, pileOf } from "./rows.ts";
 import type { Score } from "./score.ts";
-import { BASE, baseOf, FOOT, HEAD, LEFT, MARGIN, TOP, WIDE, type Path } from "./sheet.ts";
+import { BASE, baseOf, DROP, FOOT, HEAD, LEFT, MARGIN, TOP, WIDE, type Path } from "./sheet.ts";
 
 export type Layout = { w: number; h: number; tall: boolean; unit: number };
 
@@ -147,6 +149,15 @@ export const CUTS: Cut[][] = [
   ],
 ];
 
+const HELD: Omit<Cut, "when"> = { wide: [1.12, 0.301, 0.569], tall: [0.665, 0.281, 0.41], drum: 10400 };
+const SUNG: Cut[] = [
+  ...CUTS[7]!.slice(0, 4),
+  { when: 0, ...HELD },
+  { when: 16, wide: [1.1, 0.72, 0.22], tall: [1.9, 0.65, 0.27] },
+  { when: 24, wide: [2, 0.84, -0.12], tall: [2, 0.88, 0.12] },
+  { when: 32, wide: [0.46, 0.78, 0.25], tall: [0.4, 0.84, 0.27] },
+];
+
 const PILE = { wide: { most: 1.22, x: 0.82, y: [0.235, 0.27] }, tall: { most: 1.1, x: 0.93, y: [0.27, 0.34] } } as const;
 const HEARD: Cut[] = [
   { when: 0, left: LATER, wide: [0.25, MOST, 0.13], tall: [0.336, 0.3, 0.15], drum: 5200 },
@@ -168,6 +179,7 @@ export class Camera {
     private readonly score: Score,
     private readonly path: Path,
     private readonly closing: Closing,
+    private readonly chorus?: Chorus,
   ) {
     this.piled = pileOf(score);
   }
@@ -178,12 +190,14 @@ export class Camera {
   }
 
   shot(now: number, layout: Layout): Shot {
-    const { path, closing } = this;
+    const { path, closing, chorus } = this;
     if (now >= closing.asked - 0.55) return this.ending(now, layout);
+    if (chorus && now >= chorus.from - 1e-4 && now < chorus.until - 1e-4) return this.held(chorus, chorus.nib(now), layout);
     return this.rolling(now, Math.min(path.lineOf(now), this.score.rows.length - 1), layout);
   }
 
   private cutsOf(line: number) {
+    if (this.chorus?.line === line) return SUNG;
     return line < this.score.rows.length - 1 ? CUTS[line]! : HEARD;
   }
 
@@ -283,6 +297,19 @@ export class Camera {
     const y = top === undefined ? low : this.topped(start, top, zoom, x, drum, line, layout);
     const across = cut.left === undefined ? x : Math.min(x, this.pinned(start, cut.left, [zoom, x, y], drum, leanOf(line), layout));
     return { frame: [zoom, across, y], over: cut.over ?? false, drum, ...(cut.of ? { of: cut.of } : {}) };
+  }
+
+  private held({ line, box }: Chorus, nib: Nib, { w, h, tall, unit }: Layout): Shot {
+    const [near, x, y] = tall ? HELD.tall : HELD.wide;
+    const { drum = DRUM } = HELD;
+    const middle = (box.from[1] + box.to[1]) / 2;
+    const [zoom, lean] = [near * unit, leanOf(line)];
+    const from: View = { tip: [w * x, h * y], at: [DROP, middle], zoom, drum, turn: turnOf(w * x, w, drum, zoom), lean, reach: drum * REACH };
+    const [left, low] = project(from, nib.x, nib.y);
+    const turn = from.turn + (nib.x - DROP) / drum;
+    const depth = Math.cos(turn) * drum * Math.cos(lean);
+    const nearer = (from.reach - depth) / (from.reach - depth + (nib.y - middle) * Math.sin(lean));
+    return { tip: [left, low], at: [nib.x, nib.y], zoom: zoom * nearer, drum, turn, lean, flat: false, over: false, pen: { lift: nib.up } };
   }
 
   private rolling(now: number, line: number, layout: Layout): Shot {

@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { REPO, type Event, type Song } from "../../trailer/build/score.ts";
+import { SUNG } from "../../trailer/build/words.ts";
 
 export type Said = { words: Array<[string, number]>; silent?: true; until?: number };
 
 type Line = { id: string; text: string; words: Array<{ word: string; from: number }> };
-type Sung = { text: string; bar: number; steps: number[] };
 type Say = { id: string; part?: string; tag?: string; at?: number[]; only?: number; words?: [number, number]; each?: true; silent?: true };
 
 const lines = JSON.parse(readFileSync(REPO + "/common/voice/lines.json", "utf8")) as Line[];
@@ -50,8 +50,6 @@ const SAY: Record<number, Say[]> = {
   12: [{ id: "did-you-feel-it", part: "voice", each: true }],
 };
 
-const SUNG: Record<number, Sung[]> = { 8: [{ text: "Caused by dancing", bar: 128, steps: [0, 3.4, 6] }] };
-
 const timed = ({ text, words }: Line) => {
   const texts = text.split(" ");
   const times = words.map((word) => word.from);
@@ -72,7 +70,7 @@ const grouped = (events: Event[]) => {
 
 export const saidOf = (song: Song, track: number): Said[] => {
   const step = 15 / song.bpm;
-  const sung = (SUNG[track] ?? []).map(({ text, bar, steps }): Said => ({ silent: true, until: (bar + 1) * 16 * step, words: text.split(" ").map((word, index) => [word, (bar * 16 + steps[index]!) * step]) }));
+  const sung = (SUNG[track] ? [SUNG[track]] : []).map(({ text, bar, steps }): Said => ({ silent: true, until: (bar + 1) * 16 * step, words: text.split(" ").map((word, index) => [word, (bar * 16 + steps[index]!) * step]) }));
   return (SAY[track] ?? [])
     .flatMap((say): Said[] => {
       const { texts, times } = timed(lines.find((line) => line.id === say.id)!);

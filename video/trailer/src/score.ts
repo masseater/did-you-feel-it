@@ -16,6 +16,8 @@ export type Row = {
 
 export type Note = { track: number; words: Array<[string, number]> };
 
+export type Sung = Note & { until: number };
+
 export type Extra = { kind: string; at: number; until: number; words?: number[]; written?: number };
 
 type Head = {
@@ -28,6 +30,7 @@ type Head = {
   tags: string[];
   extras?: Extra[];
   notes?: Note[];
+  sung?: Sung[];
   rows: Array<Omit<Row, "parts"> & { parts: Array<[string, number]> }>;
 };
 
@@ -36,6 +39,7 @@ export class Score {
   readonly rows: Row[];
   readonly extras: Extra[];
   readonly notes: Note[];
+  readonly sung: Sung[];
   readonly overview: Uint8Array;
   readonly head: Record<string, unknown>;
   private readonly low: Int8Array;
@@ -50,6 +54,7 @@ export class Score {
     this.seconds = head.seconds;
     this.extras = head.extras ?? [];
     this.notes = head.notes ?? [];
+    this.sung = head.sung ?? [];
     this.rate = head.waveRate;
     this.forceRate = head.forceRate;
     const total = head.rows.reduce((sum, row) => sum + row.parts.reduce((count, part) => count + part[1], 0), 0);

@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { heard, pack, readSong, type Event, type RowSource } from "./score.ts";
-import { wordsOf, type Note } from "./words.ts";
+import { sungOf, wordsOf, type Note, type Sung } from "./words.ts";
 
 type Cut = { at: number; from: number; to: number };
 type Edit = {
@@ -20,6 +20,7 @@ const out = resolve(values.out ?? here + "/data/trailer.bin");
 const EDGE = 0.004;
 
 const notes: Note[] = [];
+const chorus: Sung[] = [];
 const rows = edit.rows.map((row, index): RowSource => {
   const song = readSong(row.track, values.songs);
   const cuts = row.cuts.toSorted((a, b) => a.at - b.at);
@@ -37,13 +38,15 @@ const rows = edit.rows.map((row, index): RowSource => {
   };
   const note = wordsOf(row.track, { parts, from: row.start, knock: row.knock ?? row.drop, to: row.drop, place, step: 15 / row.bpm });
   if (note) notes.push(note);
+  const sung = sungOf(row.track, 15 / row.bpm, place);
+  if (sung) chorus.push(sung);
   return {
     head: { track: row.track, title: row.title, bpm: row.bpm, step: 15 / row.bpm, from: row.start, knock: row.knock ?? row.drop, drop: row.drop, end: row.end, until: edit.rows[index + 1]?.start ?? edit.durationSec, wait: row.wait },
     parts,
   };
 });
-const data = pack(audio, 960, rows, { extras: edit.extras, notes });
+const data = pack(audio, 960, rows, { extras: edit.extras, notes, sung: chorus });
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, data);
 console.log(out, (data.length / 1e3).toFixed(0) + " kB", rows.map((row) => row.head["track"] + ":" + row.head["wait"] + "/" + Object.values(row.parts).flat().length).join(" "));
-for (const note of notes) console.log(note.track, note.words.map(([text, sec]) => text + "@" + sec.toFixed(2)).join(" "));
+for (const note of [...notes, ...chorus]) console.log(note.track, note.words.map(([text, sec]) => text + "@" + sec.toFixed(2)).join(" "));

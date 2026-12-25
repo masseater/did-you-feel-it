@@ -5,7 +5,7 @@ import type { Trace } from "../../mv/stage/src/trace.ts";
 import { mix, smooth } from "../../mv/stage/src/track.ts";
 import type { View } from "../../mv/stage/src/view.ts";
 import { Closing } from "./closing.ts";
-import { crowdOf, groundLine, knocks, notes, signature, titles } from "./marks.ts";
+import { chorusOf, crowdOf, groundLine, knocks, notes, signature, titles } from "./marks.ts";
 import { riseOf, WIPED } from "./records.ts";
 import { Score } from "./score.ts";
 import { Bench, cooled, Scroll, type Look, type Pull } from "./scroll.ts";
@@ -28,7 +28,8 @@ export class Film {
     const score = (this.score = new Score(data));
     const path = (this.path = new Path(score, riseOf(score)));
     const closing = (this.closing = new Closing(score));
-    this.camera = new Camera(score, path, closing);
+    const chorus = chorusOf(score);
+    this.camera = new Camera(score, path, closing, chorus);
     const bench = (this.bench = new Bench(canvas));
     const { trace, heavy } = groundLine(score, path);
     const stroke = (made: Trace, pull: (look: Look) => Pull | undefined) => ({ table: bench.table(made), pull });
@@ -42,7 +43,7 @@ export class Film {
       strokes: [
         stroke(trace, ({ scale, far }) => ({ width: mix(2.3, 4.2, far), bold: 6 * Math.max(1, scale) ** 0.7, fade: 1.6, press: 0.28, live: true })),
         stroke(heavy, ({ scale }) => ({ width: 6.5, press: 0.1, live: true, cool: cooled(scale) })),
-        stroke(titles(score), ({ far }) => ({ width: mix(4.4, 5.2, far), bold: 6.4, fade: 4 })),
+        stroke(titles(score, chorus), ({ far }) => ({ width: mix(4.4, 5.2, far), bold: 6.4, fade: 4 })),
         stroke(notes(score, path), ({ far }) => ({ width: mix(3.1, 5, far), bold: 5, fade: 3 })),
         stroke(knocks(score), ({ far }) => ({ width: mix(6, 8, far), bold: 10, fade: 3, press: 0.28 })),
         stroke(closing.ink, ({ now, thick }) => (now > closing.from - 0.01 ? { width: 20 / thick } : undefined)),

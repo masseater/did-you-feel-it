@@ -3,7 +3,7 @@ import { PEOPLE, posed, type Name, type Person } from "../../mv/stage/src/people
 import { clipOf, nod, read, strike, type Moves, type Pose } from "../../mv/stage/src/pose.ts";
 import { clamp, mix, smooth } from "../../mv/stage/src/track.ts";
 import { tonics, type Row, type Score } from "./score.ts";
-import { SIZE, type Path } from "./sheet.ts";
+import { baseOf, DROP, SIZE, type Path } from "./sheet.ts";
 
 export type Cue = { sec: number; strong: boolean };
 export type Shot = { sec: number; strike: number; line: number; pose: Pose; prop?: Prop; x: number; y: number; flip: number; size: number; bold: number; thin: number; body: number; shade: number; trail: boolean };
@@ -159,7 +159,38 @@ const calling = (desk: Desk) => {
   );
 };
 
-const dancing = (desk: Desk) => {
+type Stand = { name: Name; at: number; up: number; size: number; own: number };
+const AUDIENCE: Stand[] = [
+  { name: "partner", at: -214, up: 58, size: 0.66, own: 0.03 },
+  { name: "dancer", at: -72, up: 62, size: 0.64, own: -0.02 },
+  { name: "partner", at: 74, up: 54, size: 0.67, own: 0 },
+  { name: "dancer", at: -278, up: 22, size: 0.82, own: 0.02 },
+  { name: "partner", at: 4, up: 16, size: 0.84, own: -0.03 },
+  { name: "dancer", at: -142, up: 0, size: 1, own: 0 },
+];
+const LANDED = { dancer: 0.66, partner: 0.4 } as Record<Name, number>;
+const LEAPT = { dancer: 0.2, partner: 0.2 } as Record<Name, number>;
+const LEAP = 46;
+
+export const singing = (desk: Desk, until: number): Shot[] => {
+  const { score, row, moves } = desk;
+  const stomps = score.hits(row, ["feet"], { from: row.drop - 0.02, to: until - 0.01 }).map((hit) => hit.sec);
+  const all = (sec: number, pick: (name: Name) => number, look: (size: number) => Look) =>
+    AUDIENCE.flatMap(({ name, at, up, size, own }) => {
+      const { up: high = 0, ...rest } = look(size);
+      const still = { x: DROP, y: baseOf(desk.line) };
+      return expose(desk, [{ sec, strong: true }], (now) => looped(moves, name, pick(name) + own + (now - sec) * 0.6), { subs: 0, ...rest, still, size, up: up + high, ahead: at / (SIZE * size) - CARRIED });
+    });
+  return [...stomps, until].flatMap((sec, index) => {
+    const next = stomps[index + 1] ?? until;
+    const kept = index === stomps.length;
+    const landed = all(sec, (name) => LANDED[name], (size) => ({ bold: (index ? 5 : 6.6) * size, thin: (kept ? 2.3 : 1) * size, body: kept ? 1 : 0.9, subs: 1 }));
+    if (kept) return landed;
+    return [...landed, ...all((sec + next) / 2, (name) => LEAPT[name], (size) => ({ up: LEAP * size * (next === until ? 1.6 : 1), bold: 3.2 * size, thin: 0.8 * size, shade: 0.7 }))];
+  });
+};
+
+export const dancing = (desk: Desk) => {
   const { moves, row } = desk;
   const hits = cues(desk, ["trumpet", "growl", "claps", "clap"], { strong: ["trumpet", "growl"] });
   const pick = (name: Name, phase: number): Choice => (sec) => looped(moves, name, beatOf(row, sec) / 3 + phase);
