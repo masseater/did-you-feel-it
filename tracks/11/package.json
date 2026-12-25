@@ -1,0 +1,20 @@
+{
+  "name": "every-day-sunday",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "fetch": "node src/collect.ts && node src/ground/fetch.ts && node src/ground/make.ts && node src/quakes.ts && node src/sing.ts",
+    "draft": "node src/song.ts --draft",
+    "build": "node src/song.ts"
+  },
+  "dependencies": {
+    "7z-wasm": "^1.2.0",
+    "@huggingface/transformers": "^4.3.2",
+    "onnxruntime-node": "^1.31.1",
+    "yaml": "^2.9.1"
+  }
+}

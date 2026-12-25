@@ -1,0 +1,801 @@
+{
+  "track": 11,
+  "title": "Every Day Sunday",
+  "pass": true,
+  "items": [
+    {
+      "name": "音割れ",
+      "ok": true,
+      "value": "0 サンプル"
+    },
+    {
+      "name": "トゥルーピーク",
+      "ok": true,
+      "value": "-1.10 dBTP（上限 -1.0）"
+    },
+    {
+      "name": "直流の偏り",
+      "ok": true,
+      "value": "-72 dB"
+    },
+    {
+      "name": "統合ラウドネス",
+      "ok": true,
+      "value": "-10.01 LUFS（目標 -10.0）"
+    },
+    {
+      "name": "MP3 の音量",
+      "ok": true,
+      "value": "WAV との差 -0.00 LU、トゥルーピーク -0.39 dBTP（跳ねた所だけ最大 0.1 dB 下げた）"
+    },
+    {
+      "name": "打点 street-kick",
+      "ok": true,
+      "value": "53/53 打、中央値 3.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 street-snare",
+      "ok": true,
+      "value": "41/41 打、中央値 8.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 street-ghost",
+      "ok": true,
+      "value": "48/48 打、中央値 4.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 street-hat",
+      "ok": true,
+      "value": "161/161 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 street-open",
+      "ok": true,
+      "value": "4/4 打、中央値 0.0 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "打点 weekend-side",
+      "ok": true,
+      "value": "8/8 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 walkers",
+      "ok": true,
+      "value": "112/112 打、中央値 0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 climb",
+      "ok": true,
+      "value": "7/7 打、中央値 0.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 running",
+      "ok": true,
+      "value": "12/12 打、中央値 0.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 kick",
+      "ok": true,
+      "value": "173/173 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 snare",
+      "ok": true,
+      "value": "123/123 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 ghost",
+      "ok": true,
+      "value": "183/183 打、中央値 1.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 break-kick",
+      "ok": true,
+      "value": "71/71 打、中央値 3.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 break-snare",
+      "ok": true,
+      "value": "99/99 打、中央値 8.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 hat",
+      "ok": true,
+      "value": "220/220 打、中央値 2.5 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "打点 salt-shaker",
+      "ok": true,
+      "value": "896/896 打、中央値 1.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 open-hat",
+      "ok": true,
+      "value": "147/147 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 ride",
+      "ok": true,
+      "value": "196/196 打、中央値 -0.5 ms、ばらつき 1.0 ms"
+    },
+    {
+      "name": "打点 crash",
+      "ok": true,
+      "value": "14/14 打、中央値 0.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 claps",
+      "ok": true,
+      "value": "63/63 打、中央値 0.0 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "打点 footsteps",
+      "ok": true,
+      "value": "21/21 打、中央値 0.5 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "打点 ceiling",
+      "ok": true,
+      "value": "35/35 打、中央値 1.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 children",
+      "ok": true,
+      "value": "12/12 打、中央値 1.5 ms、ばらつき 1.5 ms"
+    },
+    {
+      "name": "打点 cupboard",
+      "ok": true,
+      "value": "7/7 打、中央値 1.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 drawer",
+      "ok": true,
+      "value": "14/14 打、中央値 1.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 drawer-ghost",
+      "ok": true,
+      "value": "17/17 打、中央値 0.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 clock",
+      "ok": true,
+      "value": "256/256 打、中央値 1.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 spoons",
+      "ok": true,
+      "value": "154/154 打、中央値 0.0 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "打点 march",
+      "ok": true,
+      "value": "133/133 打、中央値 0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 knock",
+      "ok": true,
+      "value": "4/4 打、中央値 4.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 door",
+      "ok": true,
+      "value": "2/2 打、中央値 4.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 strides",
+      "ok": true,
+      "value": "36/36 打、中央値 0.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 stomps",
+      "ok": true,
+      "value": "54/54 打、中央値 0.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 arrival",
+      "ok": true,
+      "value": "6/6 打、中央値 0.5 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "拍の格子から外れた音",
+      "ok": true,
+      "value": "0 個"
+    },
+    {
+      "name": "半音のぶつかり",
+      "ok": true,
+      "value": "0 組（許可済み 0）"
+    },
+    {
+      "name": "帯域の釣り合い（chorus3）",
+      "ok": true,
+      "value": "sub -4.4、bass -5.5、lowMid -9.8、mid -8.5、highMid -12.7、presence -15.0、air -16.5"
+    },
+    {
+      "name": "100 Hz 以下の広がり",
+      "ok": true,
+      "value": "-32.3 dB"
+    },
+    {
+      "name": "左右の相関",
+      "ok": true,
+      "value": "0.90"
+    },
+    {
+      "name": "発音時刻から離れた鋭い段差",
+      "ok": true,
+      "value": "0 か所"
+    },
+    {
+      "name": "癖 ほどけるフィル",
+      "ok": true,
+      "value": "18 か所のうち、聞こえるのは 18 か所（3か所以上で、8割以上）"
+    },
+    {
+      "name": "癖 ノックと待ち",
+      "ok": true,
+      "value": "43 小節目の 2 個前 差 23 dB、99 小節目の 2 個前 差 22 dB、140 小節目の 2 個前 差 21 dB、161 小節目の 2 個前 差 18 dB（この曲の待ちは 2、差は 6 dB 以上）"
+    },
+    {
+      "name": "癖 一撃のあとの静止",
+      "ok": true,
+      "value": "43 小節目 15 dB、99 小節目 16 dB、140 小節目 16 dB、161 小節目 9 dB（8 dB 以上下がる）"
+    },
+    {
+      "name": "落ちで大きくなる",
+      "ok": true,
+      "value": "43 小節目 +6.3 LU、99 小節目 +6.9 LU、140 小節目 +5.4 LU、161 小節目 +3.1 LU（直前の8小節より 2 LU 以上大きい）"
+    },
+    {
+      "name": "癖 四音の問い",
+      "ok": true,
+      "value": "3 回、最後は 253.2 秒、譜面の高さが周りより 28 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）"
+    },
+    {
+      "name": "癖 揺れてから止まる音",
+      "ok": true,
+      "value": "47 個（8個以上）"
+    },
+    {
+      "name": "癖 針の音",
+      "ok": true,
+      "value": "落ちの穴で 43 小節目 -13 dB、99 小節目 -9 dB、140 小節目 -13 dB、161 小節目 -6 dB（落ちの高域と比べて -18 dB 以上）"
+    }
+  ],
+  "loudness": {
+    "integrated": -10.01,
+    "shortTermMax": -6.06,
+    "momentaryMax": -5.08,
+    "truePeakDb": -1.1,
+    "masterGainDb": 5.42
+  },
+  "stemTrimDb": 0,
+  "sections": [
+    {
+      "name": "intro",
+      "sec": 0,
+      "lufs": -13.8,
+      "bands": {
+        "sub": -5,
+        "bass": -6.1,
+        "lowMid": -8.9,
+        "mid": -7,
+        "highMid": -12.3,
+        "presence": -15.2,
+        "air": -16.9
+      }
+    },
+    {
+      "name": "verse1",
+      "sec": 19.76,
+      "lufs": -11.3,
+      "bands": {
+        "sub": -4.9,
+        "bass": -6,
+        "lowMid": -10.2,
+        "mid": -6.1,
+        "highMid": -14,
+        "presence": -16.3,
+        "air": -17.3
+      }
+    },
+    {
+      "name": "pre1",
+      "sec": 49.41,
+      "lufs": -14.7,
+      "bands": {
+        "sub": -28.2,
+        "bass": -24.4,
+        "lowMid": -8.4,
+        "mid": -1.3,
+        "highMid": -11.3,
+        "presence": -16.8,
+        "air": -17.6
+      }
+    },
+    {
+      "name": "chorus1",
+      "sec": 60.71,
+      "lufs": -8.3,
+      "bands": {
+        "sub": -2.7,
+        "bass": -7.5,
+        "lowMid": -10.1,
+        "mid": -9.5,
+        "highMid": -14.5,
+        "presence": -16.1,
+        "air": -18.2
+      }
+    },
+    {
+      "name": "roll1",
+      "sec": 83.29,
+      "lufs": -8.2,
+      "bands": {
+        "sub": -4.2,
+        "bass": -4.8,
+        "lowMid": -9.8,
+        "mid": -11.2,
+        "highMid": -16.3,
+        "presence": -12.9,
+        "air": -14.8
+      }
+    },
+    {
+      "name": "verse2",
+      "sec": 105.88,
+      "lufs": -11.2,
+      "bands": {
+        "sub": -5.3,
+        "bass": -5.5,
+        "lowMid": -7.7,
+        "mid": -6.7,
+        "highMid": -17.2,
+        "presence": -19.8,
+        "air": -21.6
+      }
+    },
+    {
+      "name": "pre2",
+      "sec": 128.47,
+      "lufs": -14.9,
+      "bands": {
+        "sub": -35,
+        "bass": -22.8,
+        "lowMid": -6.3,
+        "mid": -2.5,
+        "highMid": -8.1,
+        "presence": -16.6,
+        "air": -16.2
+      }
+    },
+    {
+      "name": "chorus2",
+      "sec": 139.76,
+      "lufs": -8,
+      "bands": {
+        "sub": -2.7,
+        "bass": -7.5,
+        "lowMid": -10.4,
+        "mid": -9.3,
+        "highMid": -14.3,
+        "presence": -15.7,
+        "air": -17.2
+      }
+    },
+    {
+      "name": "bridge",
+      "sec": 162.35,
+      "lufs": -15.9,
+      "bands": {
+        "sub": -18.4,
+        "bass": -15.2,
+        "lowMid": -11,
+        "mid": -1.2,
+        "highMid": -10.3,
+        "presence": -16.7,
+        "air": -20.8
+      }
+    },
+    {
+      "name": "steps",
+      "sec": 184.94,
+      "lufs": -12.6,
+      "bands": {
+        "sub": -2.6,
+        "bass": -8.1,
+        "lowMid": -13.8,
+        "mid": -7.6,
+        "highMid": -12,
+        "presence": -20.1,
+        "air": -21.8
+      }
+    },
+    {
+      "name": "silence",
+      "sec": 196.24,
+      "lufs": -15.5,
+      "bands": {
+        "sub": -42.1,
+        "bass": -25.9,
+        "lowMid": -8.7,
+        "mid": -2,
+        "highMid": -6.5,
+        "presence": -28.2,
+        "air": -44.1
+      }
+    },
+    {
+      "name": "chorus3",
+      "sec": 197.65,
+      "lufs": -7.4,
+      "bands": {
+        "sub": -4.4,
+        "bass": -5.5,
+        "lowMid": -9.8,
+        "mid": -8.5,
+        "highMid": -12.7,
+        "presence": -15,
+        "air": -16.5
+      }
+    },
+    {
+      "name": "chant",
+      "sec": 220.24,
+      "lufs": -12.7,
+      "bands": {
+        "sub": -2.1,
+        "bass": -12.7,
+        "lowMid": -15,
+        "mid": -6.5,
+        "highMid": -12.7,
+        "presence": -20.4,
+        "air": -22
+      }
+    },
+    {
+      "name": "week1",
+      "sec": 227.29,
+      "lufs": -7.9,
+      "bands": {
+        "sub": -6,
+        "bass": -5.3,
+        "lowMid": -9.1,
+        "mid": -7.1,
+        "highMid": -11.7,
+        "presence": -14.1,
+        "air": -15.4
+      }
+    },
+    {
+      "name": "week2",
+      "sec": 237.18,
+      "lufs": -8,
+      "bands": {
+        "sub": -6.1,
+        "bass": -5.3,
+        "lowMid": -9.1,
+        "mid": -6.8,
+        "highMid": -12.6,
+        "presence": -14.1,
+        "air": -15.8
+      }
+    },
+    {
+      "name": "lastweek",
+      "sec": 247.06,
+      "lufs": -11.9,
+      "bands": {
+        "sub": -6.2,
+        "bass": -4.5,
+        "lowMid": -10.2,
+        "mid": -6.1,
+        "highMid": -14,
+        "presence": -18,
+        "air": -19.9
+      }
+    }
+  ],
+  "timing": [
+    {
+      "part": "street-kick",
+      "hits": 53,
+      "found": 53,
+      "medianMs": 3.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "street-snare",
+      "hits": 41,
+      "found": 41,
+      "medianMs": 8,
+      "jitterMs": 0
+    },
+    {
+      "part": "street-ghost",
+      "hits": 48,
+      "found": 48,
+      "medianMs": 4.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "street-hat",
+      "hits": 161,
+      "found": 161,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "street-open",
+      "hits": 4,
+      "found": 4,
+      "medianMs": 0,
+      "jitterMs": 0.5
+    },
+    {
+      "part": "weekend-side",
+      "hits": 8,
+      "found": 8,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "walkers",
+      "hits": 112,
+      "found": 112,
+      "medianMs": 0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "climb",
+      "hits": 7,
+      "found": 7,
+      "medianMs": 0,
+      "jitterMs": 0
+    },
+    {
+      "part": "running",
+      "hits": 12,
+      "found": 12,
+      "medianMs": 0,
+      "jitterMs": 0
+    },
+    {
+      "part": "kick",
+      "hits": 173,
+      "found": 173,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "snare",
+      "hits": 123,
+      "found": 123,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "ghost",
+      "hits": 183,
+      "found": 183,
+      "medianMs": 1.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "break-kick",
+      "hits": 71,
+      "found": 71,
+      "medianMs": 3.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "break-snare",
+      "hits": 99,
+      "found": 99,
+      "medianMs": 8,
+      "jitterMs": 0
+    },
+    {
+      "part": "hat",
+      "hits": 220,
+      "found": 220,
+      "medianMs": 2.5,
+      "jitterMs": 0.5
+    },
+    {
+      "part": "salt-shaker",
+      "hits": 896,
+      "found": 896,
+      "medianMs": 1.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "open-hat",
+      "hits": 147,
+      "found": 147,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "ride",
+      "hits": 196,
+      "found": 196,
+      "medianMs": -0.5,
+      "jitterMs": 1
+    },
+    {
+      "part": "crash",
+      "hits": 14,
+      "found": 14,
+      "medianMs": 0,
+      "jitterMs": 0
+    },
+    {
+      "part": "claps",
+      "hits": 63,
+      "found": 63,
+      "medianMs": 0,
+      "jitterMs": 0.5
+    },
+    {
+      "part": "footsteps",
+      "hits": 21,
+      "found": 21,
+      "medianMs": 0.5,
+      "jitterMs": 0.5
+    },
+    {
+      "part": "ceiling",
+      "hits": 35,
+      "found": 35,
+      "medianMs": 1.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "children",
+      "hits": 12,
+      "found": 12,
+      "medianMs": 1.5,
+      "jitterMs": 1.5
+    },
+    {
+      "part": "cupboard",
+      "hits": 7,
+      "found": 7,
+      "medianMs": 1.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "drawer",
+      "hits": 14,
+      "found": 14,
+      "medianMs": 1.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "drawer-ghost",
+      "hits": 17,
+      "found": 17,
+      "medianMs": 0,
+      "jitterMs": 0
+    },
+    {
+      "part": "clock",
+      "hits": 256,
+      "found": 256,
+      "medianMs": 1.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "spoons",
+      "hits": 154,
+      "found": 154,
+      "medianMs": 0,
+      "jitterMs": 0.5
+    },
+    {
+      "part": "march",
+      "hits": 133,
+      "found": 133,
+      "medianMs": 0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "knock",
+      "hits": 4,
+      "found": 4,
+      "medianMs": 4.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "door",
+      "hits": 2,
+      "found": 2,
+      "medianMs": 4.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "strides",
+      "hits": 36,
+      "found": 36,
+      "medianMs": 0,
+      "jitterMs": 0
+    },
+    {
+      "part": "stomps",
+      "hits": 54,
+      "found": 54,
+      "medianMs": 0,
+      "jitterMs": 0
+    },
+    {
+      "part": "arrival",
+      "hits": 6,
+      "found": 6,
+      "medianMs": 0.5,
+      "jitterMs": 0.5
+    }
+  ],
+  "clashes": [],
+  "offGrid": [],
+  "lines": [
+    "",
+    "11 Every Day Sunday  合格",
+    "  ✓ 音割れ: 0 サンプル",
+    "  ✓ トゥルーピーク: -1.10 dBTP（上限 -1.0）",
+    "  ✓ 直流の偏り: -72 dB",
+    "  ✓ 統合ラウドネス: -10.01 LUFS（目標 -10.0）",
+    "  ✓ MP3 の音量: WAV との差 -0.00 LU、トゥルーピーク -0.39 dBTP（跳ねた所だけ最大 0.1 dB 下げた）",
+    "  ✓ 打点 street-kick: 53/53 打、中央値 3.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 street-snare: 41/41 打、中央値 8.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 street-ghost: 48/48 打、中央値 4.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 street-hat: 161/161 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 street-open: 4/4 打、中央値 0.0 ms、ばらつき 0.5 ms",
+    "  ✓ 打点 weekend-side: 8/8 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 walkers: 112/112 打、中央値 0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 climb: 7/7 打、中央値 0.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 running: 12/12 打、中央値 0.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 kick: 173/173 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 snare: 123/123 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 ghost: 183/183 打、中央値 1.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 break-kick: 71/71 打、中央値 3.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 break-snare: 99/99 打、中央値 8.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 hat: 220/220 打、中央値 2.5 ms、ばらつき 0.5 ms",
+    "  ✓ 打点 salt-shaker: 896/896 打、中央値 1.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 open-hat: 147/147 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 ride: 196/196 打、中央値 -0.5 ms、ばらつき 1.0 ms",
+    "  ✓ 打点 crash: 14/14 打、中央値 0.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 claps: 63/63 打、中央値 0.0 ms、ばらつき 0.5 ms",
+    "  ✓ 打点 footsteps: 21/21 打、中央値 0.5 ms、ばらつき 0.5 ms",
+    "  ✓ 打点 ceiling: 35/35 打、中央値 1.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 children: 12/12 打、中央値 1.5 ms、ばらつき 1.5 ms",
+    "  ✓ 打点 cupboard: 7/7 打、中央値 1.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 drawer: 14/14 打、中央値 1.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 drawer-ghost: 17/17 打、中央値 0.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 clock: 256/256 打、中央値 1.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 spoons: 154/154 打、中央値 0.0 ms、ばらつき 0.5 ms",
+    "  ✓ 打点 march: 133/133 打、中央値 0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 knock: 4/4 打、中央値 4.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 door: 2/2 打、中央値 4.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 strides: 36/36 打、中央値 0.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 stomps: 54/54 打、中央値 0.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 arrival: 6/6 打、中央値 0.5 ms、ばらつき 0.5 ms",
+    "  ✓ 拍の格子から外れた音: 0 個",
+    "  ✓ 半音のぶつかり: 0 組（許可済み 0）",
+    "  ✓ 帯域の釣り合い（chorus3）: sub -4.4、bass -5.5、lowMid -9.8、mid -8.5、highMid -12.7、presence -15.0、air -16.5",
+    "  ✓ 100 Hz 以下の広がり: -32.3 dB",
+    "  ✓ 左右の相関: 0.90",
+    "  ✓ 発音時刻から離れた鋭い段差: 0 か所",
+    "  ✓ 癖 ほどけるフィル: 18 か所のうち、聞こえるのは 18 か所（3か所以上で、8割以上）",
+    "  ✓ 癖 ノックと待ち: 43 小節目の 2 個前 差 23 dB、99 小節目の 2 個前 差 22 dB、140 小節目の 2 個前 差 21 dB、161 小節目の 2 個前 差 18 dB（この曲の待ちは 2、差は 6 dB 以上）",
+    "  ✓ 癖 一撃のあとの静止: 43 小節目 15 dB、99 小節目 16 dB、140 小節目 16 dB、161 小節目 9 dB（8 dB 以上下がる）",
+    "  ✓ 落ちで大きくなる: 43 小節目 +6.3 LU、99 小節目 +6.9 LU、140 小節目 +5.4 LU、161 小節目 +3.1 LU（直前の8小節より 2 LU 以上大きい）",
+    "  ✓ 癖 四音の問い: 3 回、最後は 253.2 秒、譜面の高さが周りより 28 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）",
+    "  ✓ 癖 揺れてから止まる音: 47 個（8個以上）",
+    "  ✓ 癖 針の音: 落ちの穴で 43 小節目 -13 dB、99 小節目 -9 dB、140 小節目 -13 dB、161 小節目 -6 dB（落ちの高域と比べて -18 dB 以上）",
+    "  区間ごとの音量: intro -13.8、verse1 -11.3、pre1 -14.7、chorus1 -8.3、roll1 -8.2、verse2 -11.2、pre2 -14.9、chorus2 -8.0、bridge -15.9、steps -12.6、silence -15.5、chorus3 -7.4、chant -12.7、week1 -7.9、week2 -8.0、lastweek -11.9",
+    "  マスターへの押し込み 5.4 dB、パート別の音声の調整 0.00 dB（全部同じ量）"
+  ]
+}
