@@ -53,7 +53,7 @@ export const flashesOf = (grids: Uint8Array[], fps: number, wide: number, high: 
   });
 };
 
-const spansOf = (list: number[], fps: number, gap = 0.4) => {
+const spansOf = (list: number[], fps: number, start: number, gap = 0.4) => {
   const spans: Array<{ from: number; to: number; most: number }> = [];
   list.forEach((value, index) => {
     if (!value) return;
@@ -61,10 +61,10 @@ const spansOf = (list: number[], fps: number, gap = 0.4) => {
     if (span && index / fps - span.to < gap) Object.assign(span, { to: index / fps, most: Math.max(span.most, value) });
     else spans.push({ from: index / fps, to: index / fps, most: value });
   });
-  return spans.map(({ from, to, most }) => from.toFixed(1) + "-" + to.toFixed(1) + " (" + most + ")").join(", ") || "never";
+  return spans.map(({ from, to, most }) => (start + from).toFixed(1) + "-" + (start + to).toFixed(1) + " (" + most + ")").join(", ") || "never";
 };
 
-export const tellOf = (found: Flash[], fps: number) => [
-  "a quarter of the field flashes as one at most " + Math.max(...found.map((one) => one.together)) + " times a second; more than " + MOST + ": " + spansOf(found.map((one) => (one.together > MOST ? one.together : 0)), fps),
+export const tellOf = (found: Flash[], fps: number, start = 0) => [
+  "a quarter of the field flashes as one at most " + Math.max(...found.map((one) => one.together)) + " times a second; more than " + MOST + ": " + spansOf(found.map((one) => (one.together > MOST ? one.together : 0)), fps, start),
   "strokes pass one spot more than " + MOST + " times a second in at most " + Math.round(Math.max(...found.map((one) => one.busy)) * 100) + "% of the picture",
 ];

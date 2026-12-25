@@ -7,7 +7,7 @@ import { SIZE, type Path } from "./sheet.ts";
 
 export type Cue = { sec: number; strong: boolean };
 export type Shot = { sec: number; strike: number; line: number; pose: Pose; prop?: Prop; x: number; y: number; flip: number; size: number; bold: number; thin: number; body: number; shade: number; trail: boolean };
-export type Desk = { score: Score; row: Row; line: number; path: Pick<Path, "far" | "spot">; moves: Moves; more?: string[]; flowing?: boolean };
+export type Desk = { score: Score; row: Row; line: number; path: Pick<Path, "far" | "spot">; moves: Moves; more?: string[]; flowing?: boolean; struck?: Cue[] };
 
 type Look = { bold?: number; thin?: number; body?: number; shade?: number; size?: number; flip?: number; subs?: number; ahead?: number; up?: number; still?: { x: number; y: number } };
 export type Choice = (sec: number, index: number) => { pose: Pose; prop?: Prop; lean?: number };
@@ -19,7 +19,8 @@ const BEAT = new Set(["kick", "snare", "claps", "halt", "impact"]);
 export const beatOf = (row: Row, sec: number) => (sec - row.drop) / (row.step * 4);
 export const through = (row: Row, sec: number) => clamp((sec - row.drop) / (row.end - row.drop));
 
-export const cues = ({ score, row, more = [] }: Desk, parts: string[], options: { from?: number; to?: number; gap?: number; strong?: string[] } = {}): Cue[] => {
+export const cues = ({ score, row, more = [], struck }: Desk, parts: string[], options: { from?: number; to?: number; gap?: number; strong?: string[] } = {}): Cue[] => {
+  if (struck) return struck;
   const { from = row.drop - 0.02, to = row.end + 0.02, gap = 0.03 } = options;
   const strong = options.strong ? new Set(options.strong) : BEAT;
   const all = [...new Set([...parts, ...more])].flatMap((part) => score.hits(row, [part], { from, to }).map((hit) => ({ sec: hit.sec, strong: strong.has(part) }))).sort((a, b) => a.sec - b.sec);
@@ -109,6 +110,7 @@ const walking = (desk: Desk) => {
   const { moves, path, row } = desk;
   const beats = cues(desk, ["kick", "snare"]);
   const pick: Choice = (sec) => stepped(moves, "walker", path.far(sec));
+  if (desk.struck) return expose(desk, beats, pick);
   const frames = film(desk, 30, row.drop + (desk.flowing ? 0 : row.step * 4), beats);
   return [
     ...(desk.flowing ? [] : expose(desk, beats.slice(0, 1), pick)),
@@ -127,7 +129,7 @@ const waking = (desk: Desk) => {
   let last = -Infinity;
   const kept = cues(desk, ["box", "snare", "kick"], { gap: 0.05 }).filter(({ sec }) => {
     const far = path.far(sec);
-    if (far - last < (clock(sec) < 3 ? 400 : 190) && sec < row.end - 0.05) return false;
+    if (!desk.struck && far - last < (clock(sec) < 3 ? 400 : 190) && sec < row.end - 0.05) return false;
     last = far;
     return true;
   });
@@ -193,7 +195,7 @@ const WEEK: Array<[Name, number]> = [
 const homely = (desk: Desk) => {
   const { moves, row } = desk;
   const days = cues(desk, ["lead", "harmony"], { gap: 0.1, strong: ["lead"] });
-  if (!days.some((cue) => Math.abs(cue.sec - row.end) < 0.05)) days.push({ sec: row.end, strong: true });
+  if (!desk.struck && !days.some((cue) => Math.abs(cue.sec - row.end) < 0.05)) days.push({ sec: row.end, strong: true });
   return days.flatMap((cue, index) => {
     const [name, start] = WEEK[index % WEEK.length]!;
     const loop = clipOf(moves, PEOPLE[name].clip).loop;

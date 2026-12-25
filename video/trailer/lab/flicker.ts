@@ -9,7 +9,6 @@ const address = "http://127.0.0.1:5299" + given.text("page", "/trailer/lab/film.
 const shape = given.text("shape", "wide");
 const fps = given.number("fps", 30);
 const workers = given.number("workers", 3);
-const least = given.number("least", 0);
 const close = given.number("close", 0);
 const terse = given.on("terse");
 const [w, h] = shape === "wide" ? [768, 432] : [432, 768];
@@ -18,16 +17,16 @@ const [across, high] = [w / SIDE, h / SIDE];
 type Shared = { paint: (sec: number, w: number, h: number) => void; film: { camera: { cutTimes: number[]; shot: (now: number, layout: object) => { zoom: number } }; closing: { dark: number } } };
 type Span = { from: number; to: number };
 
-const browser = await launch();
 const open = async () => {
+  const browser = await launch();
   const page = await browser.newPage({ viewport: { width: 200, height: 200 } });
   page.on("pageerror", (error) => console.log("ERROR", error.message));
   await page.goto(address);
-  await page.waitForFunction(() => (window as unknown as { done?: boolean }).done === true, null, { timeout: 90000 });
-  return page;
+  await page.waitForFunction(() => (window as unknown as { done?: boolean }).done === true, null, { timeout: 180000 });
+  return { page, shut: () => browser.close() };
 };
 const first = await open();
-const { times, zooms } = await first.evaluate(
+const { times, zooms } = await first.page.evaluate(
     ([w, h]) => {
       const { film } = window as unknown as Shared;
       const times = [0.12, ...film.camera.cutTimes, film.closing.dark];
@@ -41,10 +40,12 @@ const spans: Span[] = given.rest.length
       const [from, to] = arg.split("-").map(Number) as [number, number];
       return { from, to };
     })
-  : times.slice(0, -1).flatMap((from, index) => {
-      const to = Math.min(times[index + 1]!, times.at(-1)!);
-      return to - from > least && zooms[index]! >= close ? [{ from: Math.max(0, Math.max(from, to - 1.2)), to }] : [];
-    });
+  : close
+    ? times.slice(0, -1).flatMap((from, index) => {
+        const to = Math.min(times[index + 1]!, times.at(-1)!);
+        return to > from && zooms[index]! >= close ? [{ from: Math.max(0, from), to }] : [];
+      })
+    : [{ from: times[0]!, to: times.at(-1)! }];
 
 const grids = spans.map(() => [] as Uint8Array[]);
 const queue = spans.flatMap(({ from, to }, span) => {
@@ -53,7 +54,7 @@ const queue = spans.flatMap(({ from, to }, span) => {
 });
 await Promise.all(
   Array.from({ length: Math.min(workers, queue.length) }, async (_, index) => {
-    const page = index ? await open() : first;
+    const { page, shut } = index ? await open() : first;
     for (let job = queue.shift(); job; job = queue.shift()) {
       const coded = await page.evaluate(
         ([times, w, h, side, light]) => {
@@ -86,10 +87,9 @@ await Promise.all(
       const made = Buffer.from(coded, "base64");
       job.times.forEach((_, frame) => (grids[job.span]![job.first + frame] = new Uint8Array(made.subarray(frame * across * high, (frame + 1) * across * high))));
     }
-    await page.close();
+    await shut();
   }),
 );
-await browser.close();
 
 const found = grids.map((frames) => flashesOf(frames, fps, across, high));
 const worst = (flashes: Flash[]) => ({ together: Math.max(...flashes.map((one) => one.together)), busy: Math.max(...flashes.map((one) => one.busy)) });
@@ -101,7 +101,7 @@ found.forEach((flashes, index) => {
   bad += Number(over);
   if (!over && terse) return;
   console.log(shape, from.toFixed(2) + "-" + to.toFixed(2), "together " + together, "busy " + Math.round(busy * 100) + "%", over ? "OVER" : "");
-  if (given.rest.length) for (const line of tellOf(flashes, fps)) console.log("  " + line);
+  for (const line of tellOf(flashes, fps, from)) console.log("  " + line);
 });
 const all = worst(found.flat());
 console.log(address.split("/").slice(3).join("/"), shape, spans.length + " spans,", bad + " over the limit; most together " + all.together + ", most busy " + Math.round(all.busy * 100) + "%");

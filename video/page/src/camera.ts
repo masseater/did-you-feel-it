@@ -150,7 +150,7 @@ export class SongCamera {
       if (!waits.some(([knock, drop]) => sec >= knock && sec < drop)) all.push({ sec, wide: line === 6 ? BELOW : SPEAK.wide, tall: SPEAK.tall, said: true });
     }
     for (const [knock, drop] of waits) if (drop > knock + 0.05) all.push({ sec: knock, ...(said.some(({ words, silent }) => silent && words[0]![1] >= knock - 0.05 && words[0]![1] < drop) ? ASKING : HOLD) });
-    const fit = (across: number, room: number) => Math.min(0.9, Math.max(0.24, (across * room) / (NEAR * (wide + 420))));
+    const fit = (across: number, room: number) => Math.max(0.24, (across * room) / (NEAR * (wide + 420 + path.far(READ) - path.far(0))));
     all.push({ sec: -10, wide: [fit(0.76, 1920), 0.76, 0.34], tall: [fit(0.84, 1080), 0.84, 0.36] });
     all.push({ sec: score.seconds - bar * 3, ...LAST });
     all.sort((a, b) => a.sec - b.sec);
@@ -236,7 +236,8 @@ export class SongCamera {
       return last === undefined ? Infinity : path.far(now) - path.far(last);
     }).sort((a, b) => a - b);
     const fit = ([zoom, x, y]: Frame, width: number): Frame => {
-      const room = behind[Math.floor(SAMPLES * (faced(y, cut.over) ? ALL : SHARE))]! + BODY;
+      const face = faced(y, cut.over);
+      const room = (behind[Math.floor(SAMPLES * (face ? ALL : SHARE))]! + BODY) * (face ? NEAR : 1);
       return [Math.min(zoom, Math.max(Math.min(zoom, FAR), (width * x) / room)), x, y];
     };
     return { ...cut, sec, wide: upright(fit(cut.wide, 1920), 1080, cut.over), tall: upright(fit(cut.tall, 1080), 1920, cut.over) };

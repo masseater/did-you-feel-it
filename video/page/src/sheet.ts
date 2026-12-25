@@ -5,6 +5,7 @@ import { DROP, END, PITCH, SEAM, type Spot } from "../../trailer/src/sheet.ts";
 
 export const BAR = 940;
 const INSET = 150;
+const STRUCK = 230;
 const PHRASE = 4;
 
 export type Said = { words: Array<[string, number]>; silent?: true; until?: number };
@@ -92,7 +93,7 @@ export class SongPath {
   constructor(tune: Tune) {
     this.round = tune.turn * BAR;
     this.wide = this.round - SEAM;
-    this.start = this.round - tune.seam * BAR + INSET;
+    this.start = this.round - tune.seam * BAR + (tune.seam ? INSET : STRUCK);
     this.pace = BAR / tune.bar;
     this.lift = riseOf(tune);
     this.lines = this.lineOf(this.far(tune.score.seconds)) + 1;

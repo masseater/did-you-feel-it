@@ -7,6 +7,7 @@ import type { Card } from "../src/card.ts";
 const LEAST = 4;
 const LINE = 16;
 const LEAD = 2;
+const PULSE = 19;
 
 export const barOf = (song: Song) => 240 / song.bpm;
 
@@ -47,10 +48,11 @@ export const dropsOf = (song: Song) => {
   return waitsOf(song).filter(([, sec]) => starts.some((start) => Math.abs(start - sec) < 0.03));
 };
 
-export const turnOf = (song: Song) => (song.sections.every(({ bars }) => bars % 12 === 0) ? 12 : LINE);
+export const turnOf = (song: Song) => (Number(song.track) === 1 ? PULSE : song.sections.every(({ bars }) => bars % 12 === 0) ? 12 : LINE);
 
 export const seamOf = (song: Song, listed: number) => {
   const turn = turnOf(song);
+  if (turn === PULSE) return 0;
   const bars = dropsOf(song).map(([, sec]) => Math.round(sec / barOf(song)));
   const first = bars.find((bar) => bar >= listed) ?? listed;
   const into = (bar: number, seam: number) => (((bar - seam) % turn) + turn) % turn;
