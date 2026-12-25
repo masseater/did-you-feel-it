@@ -1,0 +1,14 @@
+{
+  "name": "thirty-a-second",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "fetch": "node src/fetch/redoubt.ts && node src/fetch/samples.ts && node ../../common/samples/fetch.ts dnb-essentials",
+    "build": "node src/song.ts && node src/curves.ts"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "3.8.1",
+    "seisplotjs": "3.3.1"
+  }
+}

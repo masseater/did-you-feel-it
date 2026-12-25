@@ -1,0 +1,10 @@
+{
+  "name": "ten-kilometre-clarinet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "node ../../common/samples/fetch.ts dnb-essentials && node src/prepare.ts",
+    "draft": "node src/song.ts --draft",
+    "build": "node src/song.ts"
+  }
+}

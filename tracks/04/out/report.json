@@ -1,0 +1,448 @@
+{
+  "track": 4,
+  "title": "Fourteen Months",
+  "pass": true,
+  "items": [
+    {
+      "name": "音割れ",
+      "ok": true,
+      "value": "0 サンプル"
+    },
+    {
+      "name": "トゥルーピーク",
+      "ok": true,
+      "value": "-1.10 dBTP（上限 -1.0）"
+    },
+    {
+      "name": "直流の偏り",
+      "ok": true,
+      "value": "-91 dB"
+    },
+    {
+      "name": "統合ラウドネス",
+      "ok": true,
+      "value": "-10.01 LUFS（目標 -10.0）"
+    },
+    {
+      "name": "打点 kick",
+      "ok": true,
+      "value": "291/291 打、中央値 -1.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 snare",
+      "ok": true,
+      "value": "214/214 打、中央値 -1.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 ghost",
+      "ok": true,
+      "value": "470/470 打、中央値 5.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 brush",
+      "ok": true,
+      "value": "692/692 打、中央値 -1.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 stick",
+      "ok": true,
+      "value": "395/395 打、中央値 0.0 ms、ばらつき 1.5 ms"
+    },
+    {
+      "name": "打点 fill",
+      "ok": true,
+      "value": "72/72 打、中央値 5.0 ms、ばらつき 1.0 ms"
+    },
+    {
+      "name": "打点 loopA",
+      "ok": true,
+      "value": "417/417 打、中央値 1.0 ms、ばらつき 1.0 ms"
+    },
+    {
+      "name": "打点 loopB",
+      "ok": true,
+      "value": "671/671 打、中央値 -1.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 loopSide",
+      "ok": true,
+      "value": "56/56 打、中央値 -0.5 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "打点 hat",
+      "ok": true,
+      "value": "1526/1526 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 openHat",
+      "ok": true,
+      "value": "117/117 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 shaker",
+      "ok": true,
+      "value": "1870/1870 打、中央値 1.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 ride",
+      "ok": true,
+      "value": "210/210 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 crash",
+      "ok": true,
+      "value": "8/8 打、中央値 1.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 snap",
+      "ok": true,
+      "value": "76/76 打、中央値 1.0 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 knock",
+      "ok": true,
+      "value": "2/2 打、中央値 2.5 ms、ばらつき 1.0 ms"
+    },
+    {
+      "name": "拍の格子から外れた音",
+      "ok": true,
+      "value": "0 個"
+    },
+    {
+      "name": "半音のぶつかり",
+      "ok": true,
+      "value": "0 組（許可済み 0）"
+    },
+    {
+      "name": "帯域の釣り合い（ascent）",
+      "ok": true,
+      "value": "sub -5.6、bass -5.0、lowMid -8.4、mid -8.9、highMid -12.4、presence -14.2、air -13.8"
+    },
+    {
+      "name": "100 Hz 以下の広がり",
+      "ok": true,
+      "value": "-33.4 dB"
+    },
+    {
+      "name": "左右の相関",
+      "ok": true,
+      "value": "0.89"
+    },
+    {
+      "name": "発音時刻から離れた鋭い段差",
+      "ok": true,
+      "value": "0 か所"
+    },
+    {
+      "name": "癖 ほどけるフィル",
+      "ok": true,
+      "value": "12 か所のうち、聞こえるのは 12 か所（3か所以上）"
+    },
+    {
+      "name": "癖 ノックと待ち",
+      "ok": true,
+      "value": "32 小節目の 10 個前 差 34 dB、112 小節目の 10 個前 差 27 dB（この曲の待ちは 10、差は 6 dB 以上）"
+    },
+    {
+      "name": "癖 一撃のあとの静止",
+      "ok": true,
+      "value": "32 小節目 22 dB、112 小節目 19 dB（8 dB 以上下がる）"
+    },
+    {
+      "name": "落ちで大きくなる",
+      "ok": true,
+      "value": "32 小節目 +4.1 LU、112 小節目 +3.8 LU（直前の8小節より 2 LU 以上大きい）"
+    },
+    {
+      "name": "癖 四音の問い",
+      "ok": true,
+      "value": "3 回、最後は 262.6 秒、譜面の高さが周りより 32 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）"
+    },
+    {
+      "name": "癖 揺れてから止まる音",
+      "ok": true,
+      "value": "188 個（8個以上）"
+    },
+    {
+      "name": "癖 針の音",
+      "ok": true,
+      "value": "落ちの穴で 32 小節目 -15 dB、112 小節目 -7 dB（落ちの高域と比べて -18 dB 以上）"
+    }
+  ],
+  "loudness": {
+    "integrated": -10.01,
+    "shortTermMax": -7.86,
+    "momentaryMax": -6.58,
+    "truePeakDb": -1.1,
+    "masterGainDb": 3.93
+  },
+  "sections": [
+    {
+      "name": "afterslip",
+      "sec": 0,
+      "lufs": -15.8,
+      "bands": {
+        "sub": -48.2,
+        "bass": -45.5,
+        "lowMid": -9.1,
+        "mid": -1,
+        "highMid": -12.1,
+        "presence": -17.3,
+        "air": -24
+      }
+    },
+    {
+      "name": "drowsing",
+      "sec": 22.07,
+      "lufs": -12.3,
+      "bands": {
+        "sub": -13,
+        "bass": -9.4,
+        "lowMid": -5.1,
+        "mid": -3.7,
+        "highMid": -12,
+        "presence": -15.7,
+        "air": -18.6
+      }
+    },
+    {
+      "name": "drop1",
+      "sec": 44.14,
+      "lufs": -8.5,
+      "bands": {
+        "sub": -5.4,
+        "bass": -5,
+        "lowMid": -8.9,
+        "mid": -8.7,
+        "highMid": -13.3,
+        "presence": -13.4,
+        "air": -13.6
+      }
+    },
+    {
+      "name": "strain",
+      "sec": 88.28,
+      "lufs": -9.9,
+      "bands": {
+        "sub": -5.6,
+        "bass": -5,
+        "lowMid": -8.7,
+        "mid": -8,
+        "highMid": -13.9,
+        "presence": -13.6,
+        "air": -15.3
+      }
+    },
+    {
+      "name": "tremor",
+      "sec": 110.34,
+      "lufs": -13.3,
+      "bands": {
+        "sub": -9,
+        "bass": -8.7,
+        "lowMid": -7.8,
+        "mid": -3.5,
+        "highMid": -10.5,
+        "presence": -16.7,
+        "air": -19.7
+      }
+    },
+    {
+      "name": "drop2",
+      "sec": 154.48,
+      "lufs": -9,
+      "bands": {
+        "sub": -5.6,
+        "bass": -5.2,
+        "lowMid": -8.2,
+        "mid": -8.3,
+        "highMid": -13.5,
+        "presence": -13.9,
+        "air": -14
+      }
+    },
+    {
+      "name": "ascent",
+      "sec": 198.62,
+      "lufs": -8.4,
+      "bands": {
+        "sub": -5.6,
+        "bass": -5,
+        "lowMid": -8.4,
+        "mid": -8.9,
+        "highMid": -12.4,
+        "presence": -14.2,
+        "air": -13.8
+      }
+    },
+    {
+      "name": "waking",
+      "sec": 242.76,
+      "lufs": -11.4,
+      "bands": {
+        "sub": -5.5,
+        "bass": -5.8,
+        "lowMid": -8.4,
+        "mid": -6.8,
+        "highMid": -14.4,
+        "presence": -14.5,
+        "air": -15.8
+      }
+    }
+  ],
+  "timing": [
+    {
+      "part": "kick",
+      "hits": 291,
+      "found": 291,
+      "medianMs": -1,
+      "jitterMs": 0
+    },
+    {
+      "part": "snare",
+      "hits": 214,
+      "found": 214,
+      "medianMs": -1,
+      "jitterMs": 0
+    },
+    {
+      "part": "ghost",
+      "hits": 470,
+      "found": 470,
+      "medianMs": 5,
+      "jitterMs": 0
+    },
+    {
+      "part": "brush",
+      "hits": 692,
+      "found": 692,
+      "medianMs": -1,
+      "jitterMs": 0
+    },
+    {
+      "part": "stick",
+      "hits": 395,
+      "found": 395,
+      "medianMs": 0,
+      "jitterMs": 1.5
+    },
+    {
+      "part": "fill",
+      "hits": 72,
+      "found": 72,
+      "medianMs": 5,
+      "jitterMs": 1
+    },
+    {
+      "part": "loopA",
+      "hits": 417,
+      "found": 417,
+      "medianMs": 1,
+      "jitterMs": 1
+    },
+    {
+      "part": "loopB",
+      "hits": 671,
+      "found": 671,
+      "medianMs": -1,
+      "jitterMs": 0
+    },
+    {
+      "part": "loopSide",
+      "hits": 56,
+      "found": 56,
+      "medianMs": -0.5,
+      "jitterMs": 0.5
+    },
+    {
+      "part": "hat",
+      "hits": 1526,
+      "found": 1526,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "openHat",
+      "hits": 117,
+      "found": 117,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "shaker",
+      "hits": 1870,
+      "found": 1870,
+      "medianMs": 1,
+      "jitterMs": 0
+    },
+    {
+      "part": "ride",
+      "hits": 210,
+      "found": 210,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "crash",
+      "hits": 8,
+      "found": 8,
+      "medianMs": 1,
+      "jitterMs": 0
+    },
+    {
+      "part": "snap",
+      "hits": 76,
+      "found": 76,
+      "medianMs": 1,
+      "jitterMs": 0
+    },
+    {
+      "part": "knock",
+      "hits": 2,
+      "found": 2,
+      "medianMs": 2.5,
+      "jitterMs": 1
+    }
+  ],
+  "clashes": [],
+  "offGrid": [],
+  "lines": [
+    "",
+    "04 Fourteen Months  合格",
+    "  ✓ 音割れ: 0 サンプル",
+    "  ✓ トゥルーピーク: -1.10 dBTP（上限 -1.0）",
+    "  ✓ 直流の偏り: -91 dB",
+    "  ✓ 統合ラウドネス: -10.01 LUFS（目標 -10.0）",
+    "  ✓ 打点 kick: 291/291 打、中央値 -1.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 snare: 214/214 打、中央値 -1.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 ghost: 470/470 打、中央値 5.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 brush: 692/692 打、中央値 -1.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 stick: 395/395 打、中央値 0.0 ms、ばらつき 1.5 ms",
+    "  ✓ 打点 fill: 72/72 打、中央値 5.0 ms、ばらつき 1.0 ms",
+    "  ✓ 打点 loopA: 417/417 打、中央値 1.0 ms、ばらつき 1.0 ms",
+    "  ✓ 打点 loopB: 671/671 打、中央値 -1.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 loopSide: 56/56 打、中央値 -0.5 ms、ばらつき 0.5 ms",
+    "  ✓ 打点 hat: 1526/1526 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 openHat: 117/117 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 shaker: 1870/1870 打、中央値 1.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 ride: 210/210 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 crash: 8/8 打、中央値 1.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 snap: 76/76 打、中央値 1.0 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 knock: 2/2 打、中央値 2.5 ms、ばらつき 1.0 ms",
+    "  ✓ 拍の格子から外れた音: 0 個",
+    "  ✓ 半音のぶつかり: 0 組（許可済み 0）",
+    "  ✓ 帯域の釣り合い（ascent）: sub -5.6、bass -5.0、lowMid -8.4、mid -8.9、highMid -12.4、presence -14.2、air -13.8",
+    "  ✓ 100 Hz 以下の広がり: -33.4 dB",
+    "  ✓ 左右の相関: 0.89",
+    "  ✓ 発音時刻から離れた鋭い段差: 0 か所",
+    "  ✓ 癖 ほどけるフィル: 12 か所のうち、聞こえるのは 12 か所（3か所以上）",
+    "  ✓ 癖 ノックと待ち: 32 小節目の 10 個前 差 34 dB、112 小節目の 10 個前 差 27 dB（この曲の待ちは 10、差は 6 dB 以上）",
+    "  ✓ 癖 一撃のあとの静止: 32 小節目 22 dB、112 小節目 19 dB（8 dB 以上下がる）",
+    "  ✓ 落ちで大きくなる: 32 小節目 +4.1 LU、112 小節目 +3.8 LU（直前の8小節より 2 LU 以上大きい）",
+    "  ✓ 癖 四音の問い: 3 回、最後は 262.6 秒、譜面の高さが周りより 32 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）",
+    "  ✓ 癖 揺れてから止まる音: 188 個（8個以上）",
+    "  ✓ 癖 針の音: 落ちの穴で 32 小節目 -15 dB、112 小節目 -7 dB（落ちの高域と比べて -18 dB 以上）",
+    "  区間ごとの音量: afterslip -15.8、drowsing -12.3、drop1 -8.5、strain -9.9、tremor -13.3、drop2 -9.0、ascent -8.4、waking -11.4",
+    "  マスターへの押し込み 3.9 dB、MP3 の調整 -1.41 dB"
+  ]
+}
