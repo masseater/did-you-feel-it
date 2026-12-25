@@ -110,7 +110,7 @@ export class Film {
       soft: 34,
       sides: [0, WIDE],
       ash: 0,
-      gain: shot.flat ? mix(gainOf(scale), 0.42, smooth(0.35, 0.14, scale)) : Math.max(0.56, gainOf(scale)),
+      gain: shot.flat ? mix(gainOf(scale), 0.34, smooth(0.35, 0.14, scale)) : Math.max(0.56, gainOf(scale)),
       lamp: LAMP,
       needle: this.needle(now, layout, scale, shot),
       ...(shot.flat && now > closing.sea ? { glaze: { x: mix(WIDE + 3600, -5200, smooth(closing.sea + 1.5, closing.dark - 0.9, now)), show: GLAZE, far: 1 } } : {}),

@@ -37,21 +37,17 @@ const WORDS: Record<Page, (tall: boolean) => { above: Line[]; below: Line[] }> =
     ],
     below: [
       { text: "the album", size: tall ? 48 : 36, before: 0, link: "album" },
-      { text: "Thirty a Second, the film", size: tall ? 48 : 36, before: tall ? 34 : 16, link: "video" },
+      { text: "Thirty a Second,\nthe film", size: tall ? 48 : 36, before: tall ? 34 : 16, link: "video" },
       { text: MOTION, size: tall ? 25 : 19, before: tall ? 60 : 34 },
     ],
   }),
 };
 
-const even = (words: string, scale: number, room: number, seed: number) => {
-  let text = lay(words, scale, room, seed);
-  if (text.rows === 1) return text;
-  for (let narrow = room * 0.97; narrow > room * 0.4; narrow *= 0.97) {
-    const next = lay(words, scale, narrow, seed);
-    if (next.rows > text.rows) break;
-    text = next;
-  }
-  return text;
+const wrapped = (words: string, scale: number, room: number, seed: number): Text => {
+  const text = lay(words.replaceAll("\n", " "), scale, room, seed);
+  const parts = words.split("\n");
+  if (text.rows === 1 || parts.length === 1) return text;
+  return parts.map((part, index) => lay(part, scale, room, seed + index * 17)).reduce((above, below) => ({ ...above, words: [...above.words, ...below.words.map((word) => ({ ...word, row: word.row + above.rows }))], rows: above.rows + below.rows, wide: Math.max(above.wide, below.wide) }));
 };
 
 const column = (lines: Line[], room: number, share: number) => {
@@ -60,7 +56,7 @@ const column = (lines: Line[], room: number, share: number) => {
   lines.forEach(({ text: words, size, before, link }, index) => {
     const scale = size * share;
     const step = scale * 2.95;
-    const text = even(words, scale, room, 4 + index * 3);
+    const text = wrapped(words, scale, room, 4 + index * 3);
     y += (index ? before * share : 0) + scale * 2;
     rows.push({ text, y, step, ...(link ? { link } : {}) });
     y += (text.rows - 1) * step + scale * 0.95;
