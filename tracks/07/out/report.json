@@ -196,6 +196,7 @@
     "truePeakDb": -1.1,
     "masterGainDb": 7.65
   },
+  "stemTrimDb": -0.7,
   "sections": [
     {
       "name": "epicentre",
@@ -551,6 +552,6 @@
     "  ✓ 癖 揺れてから止まる音: 66 個（8個以上）",
     "  ✓ 癖 針の音: 落ちの穴で 32 小節目 -11 dB、144 小節目 -14 dB（落ちの高域と比べて -18 dB 以上）",
     "  区間ごとの音量: epicentre -14.8、approach -13.6、drop 1 -7.8、echo closing -7.8、diffraction -9.0、shadow -17.0、cards -14.4、inner core -13.0、drop 2 caustic -7.3、drop 2 branches -7.0、antipode -7.8、return -17.8",
-    "  マスターへの押し込み 7.7 dB、MP3 の調整 -0.87 dB"
+    "  マスターへの押し込み 7.7 dB、MP3 の調整 -0.87 dB、パート別の音声の調整 -0.70 dB（全部同じ量）"
   ]
 }

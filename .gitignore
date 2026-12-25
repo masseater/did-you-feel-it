@@ -13,3 +13,4 @@ packs/
 *.webm
 /release/
 /common/example/out/
+/tracks/*/assets/**/*.json

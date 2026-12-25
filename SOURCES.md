@@ -18,7 +18,10 @@
 
 | 曲 | 録音と記録 |
 | --- | --- |
+| [01 Ten-Kilometre Clarinet](tracks/01/concept.md#素材) | VSCO 2 CE、Virtuosity Drums、VCSL（すべて CC0）、FSD50K のクラリネット（insinger と loofa。CC BY-NC 3.0）と息（otherthings と mariiao2。CC0）、[clean-breaks](https://github.com/yaxu/clean-breaks) のブレイク4本（既存曲「Amen, Brother」「Think」「Funky Drummer」「Eel Oil」の録音）、カメルーンとアルジェリアの地震計の記録 |
+| [02 Thirty a Second](tracks/02/concept.md#素材) | Virtuosity Drums、VCSL、Sonic Pi、VSCO 2 CE（すべて CC0）、[Dirt-Samples](https://github.com/tidalcycles/Dirt-Samples)（条件の記載なし）、[リダウト火山の地震計の記録](https://doi.org/10.7914/SN/AV)（アラスカ火山観測所） |
 | [03 Saturated](tracks/03/concept.md#素材) | Virtuosity Drums、Frankensnare、Unruly Drums、VCSL、VSCO 2 CE（すべて CC0）、[Stephen P. McGreevy の自然電波の録音](https://space.physics.uiowa.edu/plasma-wave/mcgreevy/)（条件の記載なし）、NCEDC の磁力計の記録 |
+| [04 Fourteen Months](tracks/04/assets/SOURCES.md) | Black And Green Guitars、Sneaky Bass、Legato Vocal Tutorial、Swirly Drums、Virtuosity Drums、Frankensnare、Big Rusty Drums、Body Percussion、VCSL、VSCO 2 CE（すべて CC0）、[jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d)（CC BY 4.0）、Freesound の寝息（CC0）、[PNSN の微動の目録](https://pnsn.org/tremor)と、地中の地震計の記録 |
 | [06 Nine Days](tracks/06/src/material/sources.ts) | VCSL、D. Smolken のコントラバス、Big Rusty Drums、Frankensnare（すべて CC0）、Karoryfer War Tuba（ロイヤリティフリー）、[NOAA PMEL の氷山の唸り](https://www.pmel.noaa.gov/acoustics/sounds.html)（米国政府の著作物）、Freesound の10本（CC0。dheming と jeo の2本は CC BY 4.0）、グリーンランドの地滑りの地震計の記録 |
 | [07 P′](tracks/07/assets/samples/SOURCES.md) | Freesound の録音（CC0 と CC BY 3.0。quartertone、eardeer、sandyrb、VEXST、InspectorJ ほか）、VCSL（CC0）、35年分の地震計の記録 |
 | [08 Caused by Dancing](tracks/08/assets/SOURCES.md) | [アイオワ大学の楽器の録音](https://theremin.music.uiowa.edu/MIS.html)（制限なし）、VSCO 2 CE（CC0）、[EGFxSet](https://zenodo.org/record/7044411)（CC BY 4.0）、Debian の hydrogen-drumkits（GPL-2、CC0、CC BY-SA 3.0 US）、Sonic Pi（CC0）、Freesound（CC0 と CC BY 3.0）、[Piper](https://github.com/rhasspy/piper) の VCTK の声（CC BY 4.0） |
