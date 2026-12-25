@@ -149,7 +149,7 @@ export const renderGround = (): Stereo => {
   };
   place(BAR.cold, BAR.build1, -8);
   place(BAR.break, BAR.build2, 0);
-  place(164, BAR.end, -4);
+  place(164, 169.25, -4);
   return out;
 };
 

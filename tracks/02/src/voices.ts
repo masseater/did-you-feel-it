@@ -228,12 +228,13 @@ export const renderStab = (list: readonly Note[]): Stereo =>
   placeNotes(
     list,
     0.16,
-    () => "stab",
+    (note) => (note.step >= 960 && note.step < 1088 ? "lifted" : "stab"),
     (note, heldSec, length) => {
+      const lifted = note.step >= 960 && note.step < 1088;
       const saw = unison(SAW, pitch(note.midi), length, { voices: 6, cents: 13, spread: 1, seed: "stab" + String(note.midi) });
-      const cutoff = line(length, (sec) => 700 + 5200 * Math.exp(-sec / 0.075));
+      const cutoff = line(length, (sec) => (lifted ? 1600 + 8000 * Math.exp(-sec / 0.11) : 700 + 5200 * Math.exp(-sec / 0.075)));
       const filtered = ladder(saw, cutoff, { resonance: 0.22, drive: 1.2 });
-      return scale(highpass(filtered, 210, 12), gateShape(length, heldSec, 0.002, 0.15));
+      return scale(scale(highpass(filtered, 210, 12), gateShape(length, heldSec, 0.002, 0.15)), lifted ? 10 ** (7 / 20) : 1);
     },
   );
 

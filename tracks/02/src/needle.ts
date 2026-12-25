@@ -1,4 +1,4 @@
-import { at, byTime, fade, mixInto, needle, readWav, seated, seconds, stereo, type Hit, type Stereo } from "../../../common/src/index.ts";
+import { at, byTime, db, fade, mixInto, needle, readWav, scale, seated, seconds, stereo, type Hit, type Stereo } from "../../../common/src/index.ts";
 import { askStrokes } from "./music.ts";
 import { ASSETS, BAR, grid, HOLES } from "./plan.ts";
 
@@ -25,7 +25,9 @@ export const renderNeedle = (): Stereo => {
     const path = isTrace ? fading : hit.step > at(BAR.drop2a) && hit.step < at(BAR.drop2a, 4) ? eruption : shock;
     const length = seconds(isTrace ? 5.4 : hit.tag === "ask" ? 0.42 : 0.2);
     const scratch = needle(path, length, { seed: "needle" + String(index), exponent: isTrace ? 0.7 : 0.45, floor: isTrace ? 0.05 : 0.2 });
-    mixInto(out, seated(fade(scratch, 0.001, isTrace ? 1.6 : 0.03)), grid.sample(hit.step), { gain: hit.vel });
+    const power = Math.sqrt(scratch.reduce((total, value) => total + value * value, 0) / scratch.length);
+    const even = hit.tag === "hole" ? scale(scratch, db(-24) / power) : scratch;
+    mixInto(out, seated(fade(even, 0.001, isTrace ? 1.6 : 0.03)), grid.sample(hit.step), { gain: hit.vel });
   }
   return out;
 };

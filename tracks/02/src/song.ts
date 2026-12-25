@@ -73,7 +73,7 @@ const renderBreak = (): Stereo => {
 };
 
 const renderKick = (): Stereo => {
-  const full = level(buildKick(), -1.5);
+  const full = eq(level(buildKick(), -1.5), [{ kind: "bell", hz: 900, db: 5, q: 0.8 }]);
   const lean = eq(full, [{ kind: "lowShelf", hz: 120, db: -2 }]);
   const steady = ({ step }: Hit): boolean => step >= at(BAR.drop2a, 1) && step < at(BAR.drop2b);
   return sum(strike(grid, kick.filter((hit) => !steady(hit)), full), strike(grid, kick.filter(steady), lean));
@@ -93,7 +93,7 @@ const renderShuffle = (): Stereo => {
 const muffled = (audio: Stereo): Stereo => {
   const cutoff = Float32Array.from({ length: grid.length }, (_, index) => {
     const bar = grid.stepOf(index / SR) / 16;
-    if (bar < BAR.build1) return 380 * (1100 / 380) ** Math.max(0, (bar - BAR.intro) / 16);
+    if (bar < BAR.build1) return 700 * (4000 / 700) ** Math.max(0, (bar - BAR.intro) / 16);
     return 2600 * (320 / 2600) ** Math.min(1, Math.max(0, (bar - BAR.outro) / 12));
   });
   return lowpass(audio, cutoff, 24);
@@ -203,12 +203,13 @@ const pocketed = (audio: Stereo): Stereo => giveWay(audio, singing(), { kind: "b
 const softer = once(() => automate(grid, [[0, db(-1.8)], [at(BAR.drop1a - 1), db(-1.8)], [at(BAR.drop1a) - 0.1, db(-1.8)], [at(BAR.drop1a), 1]]));
 
 const opening = (audio: Stereo): Stereo => {
+  const since = grid.sample(at(BAR.build1));
   const until = grid.sample(at(BAR.drop1a - 1));
   const sweep = Float32Array.from({ length: grid.length }, (_, index) => 620 * (15000 / 620) ** Math.min(1, Math.max(0, (grid.stepOf(index / SR) / 16 - BAR.build1) / 14)) );
   const filtered = lowpass(audio, sweep, 24);
   const out = { left: audio.left.slice(), right: audio.right.slice() };
-  out.left.set(filtered.left.subarray(0, until));
-  out.right.set(filtered.right.subarray(0, until));
+  out.left.set(filtered.left.subarray(since, until), since);
+  out.right.set(filtered.right.subarray(since, until), since);
   return scale(out, softer());
 };
 
@@ -238,7 +239,7 @@ export default defineSong({
       kind: "drum",
       events: snare,
       render: () =>
-        scale(strike(grid, snare, together(([1, 2, 3] as const).map((take) => cored(buildSnare(take), { hz: 186, mixDb: -8, take })))), unveiled(-8)),
+        scale(eq(strike(grid, snare, together(([1, 2, 3] as const).map((take) => cored(buildSnare(take), { hz: 186, mixDb: -8, take })))), [{ kind: "bell", hz: 1500, db: 3, q: 0.6 }]), unveiled(-8)),
     },
     ghost: { stem: "drums", kind: "drum", events: ghost, render: () => level(strike(grid, ghost, buildGhosts(), { velocityDb: 20 }), -9) },
     hat: {
@@ -270,7 +271,7 @@ export default defineSong({
 
     lead: { stem: "lead", kind: "note", events: lead, render: () => level(renderLead(lead), 1) },
     counter: { stem: "lead", kind: "note", events: counter, render: () => level(renderLead(counter), -8) },
-    buried: { stem: "lead", kind: "note", events: buried, render: () => level(muffled(renderLead(buried)), -5) },
+    buried: { stem: "lead", kind: "note", events: buried, render: () => level(muffled(renderLead(buried)), -4) },
 
     stabs: { stem: "music", kind: "note", events: stabs, render: () => level(renderStab(stabs), -11) },
     pads: { stem: "music", kind: "note", events: pads, render: () => level(renderPad(pads, openHz), -18) },
