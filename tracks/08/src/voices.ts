@@ -21,10 +21,10 @@ const LINES = {
 const ALONE = { alone: "kˈɔːzd bˈaɪ dˈɑːnsɪŋ!" } as const;
 export type Spoken = keyof typeof LINES | keyof typeof ALONE;
 
-type Cast = { model: string; every: number; slow: readonly [number, number]; noise: readonly [number, number]; lines: Readonly<Partial<Record<Spoken, string>>> };
+type Cast = { model: string; seed: number; every: number; slow: readonly [number, number]; noise: readonly [number, number]; lines: Readonly<Partial<Record<Spoken, string>>> };
 const CASTS: readonly Cast[] = [
-  { model: "en_GB-vctk-medium", every: 1, slow: [0.92, 1.12], noise: [0.8, 0.7], lines: LINES },
-  { model: "en_US-libritts_r-medium", every: 8, slow: [0.95, 1.15], noise: [0.5, 0.5], lines: ALONE },
+  { model: "en_GB-vctk-medium", seed: 103, every: 1, slow: [0.92, 1.12], noise: [0.8, 0.7], lines: LINES },
+  { model: "en_US-libritts_r-medium", seed: 1, every: 8, slow: [0.95, 1.15], noise: [0.5, 0.5], lines: ALONE },
 ];
 
 type Take = { speaker: number; from: number; to: number; spans: Span[] };
@@ -67,6 +67,7 @@ const lengthPrefix = (value: number): number[] => (value < 128 ? [value] : [(val
 const GRAPH = 58;
 const NODE = 10;
 const NODE_OUTPUT = 18;
+const NODE_ATTRIBUTE = 42;
 const NODE_TYPE = 34;
 const GRAPH_OUTPUT = 98;
 
@@ -97,6 +98,32 @@ const withDurations = (model: Uint8Array): { model: Uint8Array; output: string }
   };
 };
 
+const withSeeds = (model: Uint8Array, seed: number): Uint8Array => {
+  const text = new TextDecoder();
+  const graph = [...fieldsOf(model, 0, model.length)].find((field) => field.tag === GRAPH);
+  if (graph === undefined) throw new Error("モデルにグラフがありません");
+  const pieces: Uint8Array[] = [];
+  let kept = graph.from;
+  let turn = 0;
+  for (const node of fieldsOf(model, graph.from, graph.to)) {
+    if (node.tag !== NODE) continue;
+    const type = [...fieldsOf(model, node.from, node.to)].find((part) => part.tag === NODE_TYPE);
+    if (type === undefined || text.decode(model.subarray(type.from, type.to)) !== "RandomNormalLike") continue;
+    const attribute = [10, 4, ...new TextEncoder().encode("seed"), 21, ...new Uint8Array(Float32Array.of(seed + turn).buffer), 160, 1, 1];
+    pieces.push(
+      model.subarray(kept, node.start),
+      Uint8Array.from([NODE, ...lengthPrefix(node.to - node.from + attribute.length + 2)]),
+      model.subarray(node.from, node.to),
+      Uint8Array.from([NODE_ATTRIBUTE, attribute.length, ...attribute]),
+    );
+    kept = node.to;
+    turn += 1;
+  }
+  if (turn === 0) throw new Error("モデルに乱数がありません");
+  const body = Buffer.concat([...pieces, model.subarray(kept, graph.to)]);
+  return Buffer.concat([model.subarray(0, graph.start), Uint8Array.from([GRAPH, ...lengthPrefix(body.length)]), body, model.subarray(graph.to)]);
+};
+
 const symbolsOf = (line: string, table: Record<string, number[]>): string[] => {
   const letters = [...line];
   const out: string[] = [];
@@ -114,8 +141,8 @@ const symbolsOf = (line: string, table: Record<string, number[]>): string[] => {
 
 const speakWith = async (cast: Cast, modelPath: string, folder: string): Promise<Partial<Index>> => {
   const table = (JSON.parse(readFileSync(modelPath + ".json", "utf8")) as { phoneme_id_map: Record<string, number[]> }).phoneme_id_map;
-  const patched = withDurations(readFileSync(modelPath));
-  const session = await InferenceSession.create(patched.model);
+  const patched = withDurations(withSeeds(readFileSync(modelPath), cast.seed));
+  const session = await InferenceSession.create(patched.model, { intraOpNumThreads: 1 });
   const dice = random("voices");
   const index: Partial<Index> = {};
   for (const [name, line] of Object.entries(cast.lines) as Array<[Spoken, string]>) {

@@ -151,7 +151,7 @@ const KIT = {
 export type Piece = keyof typeof KIT;
 
 export const piece = (name: Piece, layerIndex: number): Stereo =>
-  once(name + String(layerIndex), () => {
+  once("kit/" + name + String(layerIndex), () => {
     const voicing: Voicing = KIT[name];
     let audio = get(voicing.path + "-" + String(layerIndex));
     if (voicing.sec !== undefined) audio = cut(audio, voicing.sec, 0.5);

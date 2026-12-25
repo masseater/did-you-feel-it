@@ -10,6 +10,7 @@ const STRUCK = byTime(...[55, 119, 135, 167].map((bar) => skank(bar, ["D"], { pl
 export const lead = hollow(byTime(first.lead, second.lead));
 export const alto = hollow(byTime(first.second, second.second));
 export const trombone = hollow(byTime(first.third, second.third));
+export const answer = { lead: hollow(second.answer("lead")), alto: hollow(second.answer("second")), trombone: hollow(second.answer("third")) };
 export const guitar = cleared(hollow(byTime(first.guitar, second.guitar, STRUCK)));
 export const piano = cleared(hollow(byTime(first.piano, second.piano, STRUCK)));
 export const organ = cleared(hollow(byTime(first.organ, second.organ, STRUCK)));
@@ -34,4 +35,4 @@ export const towers = hollow(second.towers);
 export const stairs = hollow(second.stairs);
 
 export { flats } from "./first.ts";
-export { bursts, doubt, dubBass, dubSkank, fax, leaving, phrases, solo, talk, teacups, wallChords, wallHorns } from "./second.ts";
+export { bursts, doubt, dubBass, dubSkank, fax, leaving, phrases, returnCrash, returned, solo, talk, teacups, wallChords, wallHorns } from "./second.ts";

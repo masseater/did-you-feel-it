@@ -13,6 +13,7 @@ import {
   echo,
   eq,
   highpass,
+  limit,
   lowpass,
   midi,
   mixInto,
@@ -155,7 +156,8 @@ const staged = (audio: Stereo, grid: Grid): Stereo => scale(audio, automate(grid
 
 const CROWDED: ReadonlyArray<readonly [number, number]> = [
   [0, 0], [at(16), 0], [at(16), -2], [at(24), -2], [at(24), 0], [at(48), 0], [at(48), -4], [at(56), -4], [at(56), -3.2], [at(INDOORS), -3.2], [at(INDOORS), 0], [at(112), 0], [at(112), 1.5], [at(120), 1.5], [at(120), 2.2], [at(124), 2.2], [at(124), 0], [at(SUNG_ALONE, -CONSONANT), 0], [at(SUNG_ALONE, -CONSONANT), 8], [at(SUNG_ALONE + 1) - 0.2, 8], [at(SUNG_ALONE + 1), -4.5], [at(136), -4.5], [at(136), -3.5], [at(144), -3.5], [at(144), 0],
-  [at(152), 0], [at(152), 4.5], [at(159), 4.5], [at(159), 0], [at(160), 0], [at(160), -4.5], [at(END), -4.5], [at(END), 0],
+  [at(152, -CONSONANT), 0], [at(152, -CONSONANT), 7], [at(154, -CONSONANT), 7], [at(154, -CONSONANT), 10.5], [at(156, -CONSONANT), 10.5], [at(156, -CONSONANT), 7], [at(158, -CONSONANT), 7], [at(158, -CONSONANT), 4.5], [at(159), 4.5], [at(159), 0],
+  [at(160), 0], [at(160), -4.5], [at(END), -4.5], [at(END), 0],
 ];
 
 const airborne = (grid: Grid, bars: readonly number[]): Float32Array =>
@@ -319,7 +321,9 @@ export default defineSong({
     hat: drumPart("hats", score.hat, (grid, events) => scale(oneShots(grid, events, tightHat(), { rangeDb: 20, drift: 0.4 }), db(-9))),
     openhat: drumPart("hats", score.open, (grid, events) => scale(oneShots(grid, events, openHat(), { rangeDb: 14 }), db(-9))),
     ride: drumPart("hats", score.ride, (grid, events) => scale(oneShots(grid, events, rideHit(), { rangeDb: 16, drift: 0.12 }), stepped(grid, RIDDEN))),
-    crash: drumPart("hats", score.crash, (grid, events) => scale(oneShots(grid, events, crashHit(), { rangeDb: 14 }), db(-7))),
+    crash: drumPart("hats", byTime(score.crash, score.returnCrash), (grid) =>
+      scale(sum(oneShots(grid, score.crash, crashHit(), { rangeDb: 14 }), oneShots(grid, score.returnCrash, crashHit(), { rangeDb: 14 })), db(-7)),
+    ),
     clap: drumPart("clap", score.clap, (grid, events) =>
       sum(
         scale(oneShots(grid, without(events, 24, 29), clapHit(), { rangeDb: 16 }), db(-6)),
@@ -339,13 +343,18 @@ export default defineSong({
     foghorn: { stem: "foghorn", kind: "note", events: score.foghorn, render: ({ grid }) => brassy(foghorn(grid, score.foghorn)) },
     speech: { stem: "speech", kind: "note", events: score.talk, render: ({ grid }) => eq(brassy(speak(grid, score.phrases, TUNES)), SPOKEN_CLEARLY) },
     upright: { stem: "upright", kind: "note", events: score.upright, render: ({ grid }) => pluck(grid, score.upright) },
-    trumpet: { stem: "horns", kind: "note", events: score.lead, render: ({ grid }) => blow(grid, score.lead, trumpets) },
-    alto: { stem: "horns", kind: "note", events: score.alto, render: ({ grid }) => scale(blow(grid, score.alto, altos), db(-2)) },
-    trombone: { stem: "horns", kind: "note", events: score.trombone, render: ({ grid }) => blow(grid, score.trombone, trombones) },
+    trumpet: { stem: "horns", kind: "note", events: byTime(score.lead, score.answer.lead), render: ({ grid }) => sum(blow(grid, score.lead, trumpets), blow(grid, score.answer.lead, trumpets)) },
+    alto: { stem: "horns", kind: "note", events: byTime(score.alto, score.answer.alto), render: ({ grid }) => scale(sum(blow(grid, score.alto, altos), blow(grid, score.answer.alto, altos)), db(-2)) },
+    trombone: { stem: "horns", kind: "note", events: byTime(score.trombone, score.answer.trombone), render: ({ grid }) => sum(blow(grid, score.trombone, trombones), blow(grid, score.answer.trombone, trombones)) },
     guitar: { ...strings, events: score.guitar, render: ({ grid }) => amp(strum(grid, score.guitar, { folder: "guitar", spreadMs: 5, ringMs: 16, pan: -0.42 }), { gainDb: 9 }) },
     piano: { ...strings, events: score.piano, render: ({ grid }) => scale(strum(grid, score.piano, { folder: "piano", spreadMs: 1.5, ringMs: 22, pan: 0.38 }), db(-1)) },
     organ: { ...strings, events: score.organ, render: ({ grid }) => scale(organ(grid, score.organ), db(-7)) },
-    feet: { stem: "feet", kind: "fx", events: outdoors(score.stamps), render: ({ grid }) => stamps(grid, without(score.stamps, INDOORS, REBUILD)) },
+    feet: {
+      stem: "feet",
+      kind: "fx",
+      events: outdoors(byTime(score.stamps, score.returned)),
+      render: ({ grid }) => sum(stamps(grid, without(score.stamps, INDOORS, REBUILD)), stamps(grid, score.returned)),
+    },
     chant: { stem: "crowd", kind: "fx", events: outdoors(score.chants), render: ({ grid }) => sung(grid, without(score.chants, INDOORS, REBUILD)) },
     cheer: { stem: "crowd", kind: "fx", render: ({ grid }) => highpass(cues(grid, CHEERS), 260, 12) },
     swell: { stem: "crowd", kind: "fx", render: ({ grid }) => swell(grid) },
@@ -485,10 +494,10 @@ export default defineSong({
     },
     shelves: { gain: -14, sends: { stairwell: -14 } },
     kitchen: { gain: -11, sends: { stairwell: -9 } },
-    wall: { gain: -4, insert: (audio, { grid }) => scale(audio, airborne(grid, [67, 71])), sends: { stairwell: -24 } },
+    wall: { gain: -4, insert: (audio, { grid }) => limit(scale(audio, airborne(grid, [67, 71])), { ceilingDb: -5.5, lookaheadMs: 3, releaseMs: 60 }), sends: { stairwell: -24 } },
     floors: { gain: -9, insert: (audio) => eq(highpass(audio, 90, 12), [{ kind: "bell", hz: 420, db: -2, q: 0.8 }]), sends: { hall: -9 } },
     stairs: { gain: -9, sends: { stairwell: -8 } },
-    fax: { gain: -19, sends: { stairwell: -12 } },
+    fax: { gain: -21, sends: { stairwell: -12 } },
     dub: {
       gain: -6,
       insert: (audio) => eq(compress(drive(highpass(audio, 180, 12), { shape: "tube", gainDb: 5, trimDb: -3 }), { thresholdDb: -20, ratio: 2.5, attackMs: 10, releaseMs: 120, makeupDb: 3 }), [{ kind: "highCut", hz: 7500, slope: 12 }]),

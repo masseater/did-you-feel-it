@@ -348,7 +348,10 @@ const speaker = (model: string): string => {
   fetchTo(url + ".json", "piper/" + name + ".json");
   return fetchTo(url, "piper/" + name);
 };
-const voices = async (): Promise<void> => speakAll(speaker, ASSETS);
+const voices = async (): Promise<void> => {
+  if (existsSync(join(ASSETS, "voices", "index.json"))) return console.log("assets/voices は残してあるものを使う");
+  await speakAll(speaker, ASSETS);
+};
 
 const jobs: Record<string, () => void | Promise<void>> = {
   horns, strings, piano, bows, drums, people, voices, shouts: sing("shouts"), whoas: sing("whoas"), words: sing("words"), floors: sing("floors"),

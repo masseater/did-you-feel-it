@@ -1,4 +1,4 @@
-import { at, byTime, hits, loosen, midi, type Hit, type Note } from "../../../common/src/index.ts";
+import { at, byTime, hits, loosen, midi, within, type Hit, type Note } from "../../../common/src/index.ts";
 import type { Chant, Stamp } from "./first.ts";
 import { EMPTIED, END, groove, hook, HOOK_CHORDS, line, skank, SUNG_ALONE, tagged, walk, whoa, type Chord } from "./score.ts";
 
@@ -264,6 +264,14 @@ export const third: Note[] = byTime(
   line(END, FINAL.third),
 );
 
+const RISING = [113, 117, 121] as const;
+const LEANING = [115, 119, 123] as const;
+export const answer = (voice: "lead" | "second" | "third"): Note[] =>
+  byTime(
+    ...RISING.map((bar) => within(hook(bar - (bar === 121 && voice === "second" ? 0 : 1), voice, "go"), bar, bar + 1)),
+    ...LEANING.map((bar) => within(hook(bar - 3, voice, "go"), bar, bar + 1)),
+  );
+
 export const solo: Note[] = byTime(
   line(144, join(["0:E4/7.4settle! 8:C#4/3.6 12:E4/3.6", "0:F#4/7.4settle 8:E4/3.6 12:C#4/3.6", "0:E4/7.4settle 8:C#4/3.6 12:B3/3.6", "0:D4/3.6 4:F#4/3.6 8:A4/7settle!"])),
   line(148, join(["0:C#5/7.4settle! 8:B4/3.6 12:A4/3.6", "0:F#4/7.4settle 8:A4/3.6 12:E4/3.6", "0:G4/3.6! 4:A4/3.6 8:E4/6settle"])),
@@ -318,6 +326,7 @@ export const stamps: Stamp[] = [
   { step: at(END), vel: 1, people: 36000 },
 ];
 
+export const returned: Stamp[] = [{ step: at(SUNG_ALONE + 1), vel: 1, people: 36000 }];
 export const marching: Stamp[] = [4, 8, 12].map((step) => ({ step: at(SUNG_ALONE, step), vel: 0.6, people: 6000 }));
 
 const EVERY_BEAT = ["X...X...X...X...", "X...X...X...X.x.", "X...X...X...X...", "X...X..xX...X..x"] as const;
@@ -392,6 +401,8 @@ export const clap: Hit[] = byTime(
   hits("X.x.X.x.X.x.X.x.", { bar: 158 }),
 );
 
+export const returnCrash: Hit[] = hits("X", { bar: SUNG_ALONE + 1 });
+
 const LOOSE = ["..g....o.oo....o", ".o.....o.o.o..og", "..o....o.oo....o", ".o..o..o.o..oxxx"] as const;
 export const band: Hit[] = groove(
   byTime(
@@ -440,9 +451,9 @@ export const chants: Chant[] = [
   { step: at(105, 14), name: "oi-all", vel: 0.85 },
   { step: at(107, 14), name: "oi-all", vel: 0.85 },
   { step: at(109, 14), name: "oi-all", vel: 0.85 },
-  { step: at(113), name: "caused-2", vel: 1 },
+  { step: at(113), name: "caused-reply", vel: 1 },
   { step: at(115), name: "everyone", vel: 1 },
-  { step: at(117), name: "caused-2", vel: 1 },
+  { step: at(117), name: "caused-reply", vel: 1 },
   { step: at(121), name: "everyone", vel: 1 },
   { step: at(123), name: "everyone", vel: 1 },
   ...[128, 132, 136, 140, 168, 172].flatMap((bar) => [

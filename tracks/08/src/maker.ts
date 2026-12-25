@@ -49,7 +49,7 @@ type Line = Hit & { until: number };
 const lines: Line[] = [
   ...HOLES.map((bar): Line => ({ step: at(bar, 1.6), vel: 0.8, tag: "needle", free: true, until: holeEnd(bar) - 0.1 })),
   { ...midway.stroke, until: at(152) - 0.2 },
-  { ...last.stroke, until: at(LAST_QUESTION + 2, 2) },
+  { ...last.stroke, vel: 0.68, until: at(LAST_QUESTION + 2, 2) },
 ];
 export const writing: Hit[] = byTime(lines.map(({ until: _, ...hit }) => hit));
 

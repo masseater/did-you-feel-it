@@ -7,7 +7,7 @@ import { doubt, towers } from "./second.ts";
 import { spokenBy, type Spoken } from "./voices.ts";
 
 const STEP = 15 / BPM;
-const SPEAKER = 9;
+const SPEAKER = 23;
 
 const library = (assets: string): ((line: Spoken) => Speech[]) => {
   const spoken = spokenBy(assets);
@@ -116,6 +116,7 @@ export const makeChants = (assets: string, wanted: Choir): string[] => {
 
   if (wanted === "words") {
     const crowd = { people: 420, lateMs: 11, detune: 0.24, near: 0.8, yell: 8, breath: 1.15 };
+    keep("caused-reply", shout("alone", clearly(["A3", "A3", "E4", "C#4"]), 22, { ...crowd, lateMs: 5, spread: 0.008, seed: "caused-2" }));
     for (const [name, tune] of [
       ["caused-1", ["A3", "A3", "C#4", "A3"]],
       ["caused-2", ["A3", "A3", "E4", "C#4"]],
@@ -125,21 +126,21 @@ export const makeChants = (assets: string, wanted: Choir): string[] => {
     keep("caused-alone", shout("alone", clearly(["A3", "A3", "C#4", "A3"]), 22, { ...crowd, lateMs: 5, spread: 0.008, seed: "third" }));
     keep("everyone", shout("everyone", everyone(["A3", "A3", "A3", "D4", "A3"]), 20, { ...crowd, seed: "everyone" }));
     keep("everyone-3", shout("everyone", everyone(["A3", "A3", "A3", "G4", "E4"]), 20, { ...crowd, seed: "everyone-3" }));
-    keep("caused-60", shout("caused", caused(["A3", "A3", "E4", "C#4"]), 22, { people: 60, seed: "sixty", lateMs: 11, detune: 0.28, near: 1, yell: 6, breath: 1.15 }));
-    keep("caused-600", shout("caused", caused(["A3", "A3", "G4", "E4"]), 22, { people: 240, seed: "hundreds", lateMs: 11, detune: 0.26, near: 0.8, yell: 7, breath: 1.15 }));
+    keep("caused-60", shout("alone", clearly(["A3", "A3", "E4", "C#4"]), 22, { people: 60, seed: "sixty", lateMs: 5, spread: 0.008, detune: 0.28, near: 1, yell: 6, breath: 1.15 }));
+    keep("caused-600", shout("alone", clearly(["A3", "A3", "G4", "E4"]), 22, { people: 240, seed: "hundreds", lateMs: 5, spread: 0.008, detune: 0.26, near: 0.8, yell: 7, breath: 1.15 }));
 
     for (const [name, tune] of [
       ["talk-1", ["A2", "A2", "C#3", "A2"]],
       ["talk-3", ["A2", "A2", "G3", "E3"]],
     ] as const) {
-      const speech = voices("caused").toSorted((first, second) => first.median - second.median)[SPEAKER]!;
+      const speech = voices("caused")[SPEAKER]!;
       const plan = alignTo(speech, caused(tune), STEP);
       const sung = resing(speech, plan.anchors, (sec) => hz(plan.pitchAt(sec)), { breath: 1.5 });
       const out = stereo(Math.round(22 * STEP * SR));
       mixInto(out, sung, Math.round(plan.anchors[0]![1] * SR));
       keep(name, out);
     }
-    keep("caused-6", shout("caused", caused(["A3", "A3", "C#4", "A3"]), 22, { people: 6, seed: "few", lateMs: 14, detune: 0.3, near: 1, yell: 4 }));
+    keep("caused-6", shout("alone", clearly(["A3", "A3", "C#4", "A3"]), 22, { people: 6, seed: "few", lateMs: 5, spread: 0.008, detune: 0.3, near: 1, yell: 4 }));
   }
 
   for (const [name, notes] of wanted === "floors" ? ([["towers", towers], ["doubt", doubt]] as const) : []) {

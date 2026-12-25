@@ -16,17 +16,17 @@
     {
       "name": "直流の偏り",
       "ok": true,
-      "value": "-70 dB"
+      "value": "-79 dB"
     },
     {
       "name": "統合ラウドネス",
       "ok": true,
-      "value": "-8.61 LUFS（目標 -8.6）"
+      "value": "-8.60 LUFS（目標 -8.6）"
     },
     {
       "name": "MP3 の音量",
       "ok": true,
-      "value": "WAV との差 0.00 LU、トゥルーピーク -0.32 dBTP（跳ねた所だけ最大 0.3 dB 下げた）"
+      "value": "WAV との差 0.00 LU、トゥルーピーク -0.31 dBTP（跳ねた所だけ最大 0.4 dB 下げた）"
     },
     {
       "name": "打点 kick",
@@ -56,7 +56,7 @@
     {
       "name": "打点 crash",
       "ok": true,
-      "value": "18/18 打、中央値 3.5 ms、ばらつき 0.0 ms"
+      "value": "19/19 打、中央値 3.5 ms、ばらつき 0.0 ms"
     },
     {
       "name": "打点 clap",
@@ -96,7 +96,7 @@
     {
       "name": "帯域の釣り合い（talk）",
       "ok": true,
-      "value": "sub -4.6、bass -7.7、lowMid -7.4、mid -10.6、highMid -10.5、presence -11.1、air -12.9"
+      "value": "sub -4.7、bass -7.7、lowMid -7.5、mid -10.6、highMid -10.2、presence -11.1、air -12.9"
     },
     {
       "name": "100 Hz 以下の広がり",
@@ -106,7 +106,7 @@
     {
       "name": "左右の相関",
       "ok": true,
-      "value": "0.94"
+      "value": "0.93"
     },
     {
       "name": "発音時刻から離れた鋭い段差",
@@ -131,7 +131,7 @@
     {
       "name": "落ちで大きくなる",
       "ok": true,
-      "value": "32 小節目 +3.5 LU、96 小節目 +3.2 LU、160 小節目 +3.3 LU（直前の8小節より 2 LU 以上大きい）"
+      "value": "32 小節目 +3.5 LU、96 小節目 +4.1 LU、160 小節目 +3.0 LU（直前の8小節より 2 LU 以上大きい）"
     },
     {
       "name": "癖 四音の問い",
@@ -150,18 +150,18 @@
     }
   ],
   "loudness": {
-    "integrated": -8.61,
-    "shortTermMax": -6.9,
-    "momentaryMax": -4.71,
+    "integrated": -8.6,
+    "shortTermMax": -6.7,
+    "momentaryMax": -4.63,
     "truePeakDb": -1.1,
-    "masterGainDb": 8.09
+    "masterGainDb": 8.22
   },
   "stemTrimDb": 0,
   "sections": [
     {
       "name": "park",
       "sec": 0,
-      "lufs": -13.5,
+      "lufs": -13.4,
       "bands": {
         "sub": -12.9,
         "bass": -3.7,
@@ -175,7 +175,7 @@
     {
       "name": "arrive",
       "sec": 10.91,
-      "lufs": -10.4,
+      "lufs": -10.3,
       "bands": {
         "sub": -13.9,
         "bass": -5.2,
@@ -189,11 +189,11 @@
     {
       "name": "whoa",
       "sec": 21.82,
-      "lufs": -9,
+      "lufs": -8.9,
       "bands": {
         "sub": -15.4,
         "bass": -5.8,
-        "lowMid": -6.6,
+        "lowMid": -6.7,
         "mid": -8.2,
         "highMid": -7.4,
         "presence": -9.8,
@@ -203,7 +203,7 @@
     {
       "name": "build",
       "sec": 32.73,
-      "lufs": -11.1,
+      "lufs": -11,
       "bands": {
         "sub": -15,
         "bass": -5,
@@ -217,7 +217,7 @@
     {
       "name": "drop1",
       "sec": 43.64,
-      "lufs": -7.5,
+      "lufs": -7.4,
       "bands": {
         "sub": -3.9,
         "bass": -9.9,
@@ -231,7 +231,7 @@
     {
       "name": "chorus1",
       "sec": 65.45,
-      "lufs": -7.5,
+      "lufs": -7.4,
       "bands": {
         "sub": -3.8,
         "bass": -8.9,
@@ -245,63 +245,63 @@
     {
       "name": "flat",
       "sec": 87.27,
-      "lufs": -10.2,
+      "lufs": -11.4,
       "bands": {
-        "sub": -11.9,
-        "bass": -3,
-        "lowMid": -7.3,
-        "mid": -7.3,
-        "highMid": -12.7,
-        "presence": -22.7,
-        "air": -29.5
+        "sub": -13.1,
+        "bass": -3.4,
+        "lowMid": -7.6,
+        "mid": -6.4,
+        "highMid": -11.2,
+        "presence": -21,
+        "air": -27.5
       }
     },
     {
       "name": "towers",
       "sec": 98.18,
-      "lufs": -10.9,
+      "lufs": -11.9,
       "bands": {
-        "sub": -11.4,
-        "bass": -2.4,
-        "lowMid": -7.3,
-        "mid": -8.9,
-        "highMid": -15.5,
-        "presence": -26.1,
-        "air": -27.8
+        "sub": -12.2,
+        "bass": -2.7,
+        "lowMid": -7.4,
+        "mid": -7.7,
+        "highMid": -14.2,
+        "presence": -24.7,
+        "air": -26.4
       }
     },
     {
       "name": "fax",
       "sec": 109.09,
-      "lufs": -10.2,
+      "lufs": -11.7,
       "bands": {
-        "sub": -11.7,
-        "bass": -2.6,
-        "lowMid": -8.4,
-        "mid": -12.4,
+        "sub": -11.8,
+        "bass": -2.9,
+        "lowMid": -8.1,
+        "mid": -10.7,
         "highMid": -7.4,
-        "presence": -31.7,
-        "air": -56.6
+        "presence": -30,
+        "air": -55.1
       }
     },
     {
       "name": "answer",
       "sec": 120,
-      "lufs": -10.8,
+      "lufs": -11.6,
       "bands": {
-        "sub": -13.5,
-        "bass": -4.4,
-        "lowMid": -6.4,
-        "mid": -7.4,
-        "highMid": -9,
-        "presence": -14.8,
-        "air": -16.4
+        "sub": -16.7,
+        "bass": -5.1,
+        "lowMid": -7.2,
+        "mid": -6.3,
+        "highMid": -7.9,
+        "presence": -13.3,
+        "air": -14.9
       }
     },
     {
       "name": "drop2",
       "sec": 130.91,
-      "lufs": -7.6,
+      "lufs": -7.5,
       "bands": {
         "sub": -5,
         "bass": -7.6,
@@ -315,13 +315,13 @@
     {
       "name": "talk",
       "sec": 152.73,
-      "lufs": -7.4,
+      "lufs": -7.3,
       "bands": {
-        "sub": -4.6,
+        "sub": -4.7,
         "bass": -7.7,
-        "lowMid": -7.4,
+        "lowMid": -7.5,
         "mid": -10.6,
-        "highMid": -10.5,
+        "highMid": -10.2,
         "presence": -11.1,
         "air": -12.9
       }
@@ -329,57 +329,57 @@
     {
       "name": "chorus2",
       "sec": 174.55,
-      "lufs": -7.5,
+      "lufs": -7.3,
       "bands": {
-        "sub": -4.4,
-        "bass": -8.9,
-        "lowMid": -8.1,
+        "sub": -4.5,
+        "bass": -8.8,
+        "lowMid": -8.2,
         "mid": -9.8,
-        "highMid": -9.3,
-        "presence": -11.1,
+        "highMid": -9.4,
+        "presence": -11,
         "air": -12.6
       }
     },
     {
       "name": "dub",
       "sec": 196.36,
-      "lufs": -9.3,
+      "lufs": -9.2,
       "bands": {
-        "sub": -4.5,
+        "sub": -4.6,
         "bass": -4.6,
         "lowMid": -10.7,
-        "mid": -10.9,
-        "highMid": -10.4,
-        "presence": -15.9,
-        "air": -18.5
+        "mid": -10.7,
+        "highMid": -10.3,
+        "presence": -15.5,
+        "air": -18.2
       }
     },
     {
       "name": "finale",
       "sec": 218.18,
-      "lufs": -7.5,
+      "lufs": -7.4,
       "bands": {
         "sub": -4.5,
         "bass": -8.4,
         "lowMid": -8,
         "mid": -9.2,
         "highMid": -9.8,
-        "presence": -11.8,
+        "presence": -11.9,
         "air": -13.1
       }
     },
     {
       "name": "landed",
       "sec": 240,
-      "lufs": -12.8,
+      "lufs": -12.1,
       "bands": {
-        "sub": -17.7,
+        "sub": -17.8,
         "bass": -20.8,
         "lowMid": -12.8,
         "mid": -2.5,
         "highMid": -5.2,
-        "presence": -13.5,
-        "air": -18.9
+        "presence": -13.7,
+        "air": -19.7
       }
     }
   ],
@@ -421,8 +421,8 @@
     },
     {
       "part": "crash",
-      "hits": 18,
-      "found": 18,
+      "hits": 19,
+      "found": 19,
       "medianMs": 3.5,
       "jitterMs": 0
     },
@@ -469,15 +469,15 @@
     "08 Caused by Dancing  合格",
     "  ✓ 音割れ: 0 サンプル",
     "  ✓ トゥルーピーク: -1.10 dBTP（上限 -1.0）",
-    "  ✓ 直流の偏り: -70 dB",
-    "  ✓ 統合ラウドネス: -8.61 LUFS（目標 -8.6）",
-    "  ✓ MP3 の音量: WAV との差 0.00 LU、トゥルーピーク -0.32 dBTP（跳ねた所だけ最大 0.3 dB 下げた）",
+    "  ✓ 直流の偏り: -79 dB",
+    "  ✓ 統合ラウドネス: -8.60 LUFS（目標 -8.6）",
+    "  ✓ MP3 の音量: WAV との差 0.00 LU、トゥルーピーク -0.31 dBTP（跳ねた所だけ最大 0.4 dB 下げた）",
     "  ✓ 打点 kick: 403/403 打、中央値 -0.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 snare: 389/389 打、中央値 -0.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 hat: 1282/1282 打、中央値 -0.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 openhat: 435/435 打、中央値 -0.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 ride: 596/596 打、中央値 -0.5 ms、ばらつき 0.0 ms",
-    "  ✓ 打点 crash: 18/18 打、中央値 3.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 crash: 19/19 打、中央値 3.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 clap: 213/213 打、中央値 3.5 ms、ばらつき 0.5 ms",
     "  ✓ 打点 fill: 36/36 打、中央値 1.0 ms、ばらつき 0.0 ms",
     "  ✓ 打点 knock: 3/3 打、中央値 1.0 ms、ばらつき 0.0 ms",
@@ -485,18 +485,18 @@
     "  ✓ 打点 break: 1390/1390 打、中央値 1.0 ms、ばらつき 1.0 ms",
     "  ✓ 拍の格子から外れた音: 0 個",
     "  ✓ 半音のぶつかり: 0 組（許可済み 0）",
-    "  ✓ 帯域の釣り合い（talk）: sub -4.6、bass -7.7、lowMid -7.4、mid -10.6、highMid -10.5、presence -11.1、air -12.9",
+    "  ✓ 帯域の釣り合い（talk）: sub -4.7、bass -7.7、lowMid -7.5、mid -10.6、highMid -10.2、presence -11.1、air -12.9",
     "  ✓ 100 Hz 以下の広がり: -32.1 dB",
-    "  ✓ 左右の相関: 0.94",
+    "  ✓ 左右の相関: 0.93",
     "  ✓ 発音時刻から離れた鋭い段差: 0 か所",
     "  ✓ 癖 ほどけるフィル: 7 か所のうち、聞こえるのは 7 か所（3か所以上で、8割以上）",
     "  ✓ 癖 ノックと待ち: 32 小節目の 6 個前 差 29 dB、96 小節目の 6 個前 差 35 dB、160 小節目の 6 個前 差 33 dB（この曲の待ちは 6、差は 6 dB 以上）",
     "  ✓ 癖 一撃のあとの静止: 32 小節目 17 dB、96 小節目 16 dB、160 小節目 17 dB（8 dB 以上下がる）",
-    "  ✓ 落ちで大きくなる: 32 小節目 +3.5 LU、96 小節目 +3.2 LU、160 小節目 +3.3 LU（直前の8小節より 2 LU 以上大きい）",
+    "  ✓ 落ちで大きくなる: 32 小節目 +3.5 LU、96 小節目 +4.1 LU、160 小節目 +3.0 LU（直前の8小節より 2 LU 以上大きい）",
     "  ✓ 癖 四音の問い: 2 回、最後は 247.3 秒、譜面の高さが周りより 29 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）",
     "  ✓ 癖 揺れてから止まる音: 43 個（8個以上）",
     "  ✓ 癖 針の音: 落ちの穴で 32 小節目 -11 dB、96 小節目 -11 dB、160 小節目 -12 dB（落ちの高域と比べて -18 dB 以上）",
-    "  区間ごとの音量: park -13.5、arrive -10.4、whoa -9.0、build -11.1、drop1 -7.5、chorus1 -7.5、flat -10.2、towers -10.9、fax -10.2、answer -10.8、drop2 -7.6、talk -7.4、chorus2 -7.5、dub -9.3、finale -7.5、landed -12.8",
-    "  マスターへの押し込み 8.1 dB、パート別の音声の調整 0.00 dB（全部同じ量）"
+    "  区間ごとの音量: park -13.4、arrive -10.3、whoa -8.9、build -11.0、drop1 -7.4、chorus1 -7.4、flat -11.4、towers -11.9、fax -11.7、answer -11.6、drop2 -7.5、talk -7.3、chorus2 -7.3、dub -9.2、finale -7.4、landed -12.1",
+    "  マスターへの押し込み 8.2 dB、パート別の音声の調整 0.00 dB（全部同じ量）"
   ]
 }
