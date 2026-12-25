@@ -37,6 +37,7 @@ const SHARED = "/mnt/project-files/album";
 const HIT_SEC = 0.17;
 const FALL_SEC = 0.26;
 const SEAM_SEC = 0.002;
+const RISE_SEC = 0.03;
 
 const samples = (sec: number): number => Math.round(sec * SR);
 const round = (value: number, digits = 4): number => Number(value.toFixed(digits));
@@ -108,17 +109,17 @@ const layRow = (row: Row, song: Song, at: number) => {
   const stopAt = dropAt + stop - body;
   const cuts: Cut[] = [];
 
-  const lay = (start: number, end: number, sec: number, rise: number, fall: number): void => {
-    put(scale(slice(song.audio, start, end, rise, fall), db(gain)), sec);
+  const lay = (start: number, end: number, sec: number, rise: number, fall: number, early = 0): void => {
+    put(scale(slice(song.audio, start - early, end, rise, fall), db(gain)), sec - early);
     cuts.push({ at: round(sec), from: round(start), to: round(end) });
   };
 
   const ring = row.hit === undefined && halt === undefined;
   const end = halt === undefined ? (ring ? stop + HIT_SEC + FALL_SEC : stop + SEAM_SEC) : stop - 0.01;
   const fall = halt === undefined ? (ring ? FALL_SEC : 2 * SEAM_SEC) : 0.12;
-  if (row.body === undefined) lay(from, end, at, 0.03, fall);
+  if (row.body === undefined) lay(from, end, at, RISE_SEC, fall, RISE_SEC);
   else {
-    lay(from, drop + SEAM_SEC, at, 0.03, 2 * SEAM_SEC);
+    lay(from, drop + SEAM_SEC, at, RISE_SEC, 2 * SEAM_SEC, RISE_SEC);
     lay(body - SEAM_SEC, end, dropAt - SEAM_SEC, 2 * SEAM_SEC, fall);
   }
   const hit = row.hit === undefined ? stop : row.hit * barSec;

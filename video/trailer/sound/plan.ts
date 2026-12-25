@@ -20,7 +20,7 @@ export const ROWS: readonly Row[] = [
   { track: 9, drop: 1, lead: 3, bars: 2 },
   { track: 10, drop: 2, lead: 1.16, bars: 4, halt: true },
   { track: 11, drop: 3, lead: 2, bars: 2, hit: 67 },
-  { track: 12, drop: 2, lead: 4, bars: 4 },
+  { track: 12, drop: 2, lead: 8, bars: 4 },
 ];
 
 export const LEVEL_LUFS = -8.4;
