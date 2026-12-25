@@ -3,14 +3,16 @@ import { mix, smooth } from "../../mv/stage/src/track.ts";
 import type { Trace } from "../../mv/stage/src/trace.ts";
 import { SOLID, WIPED } from "../../trailer/src/records.ts";
 import type { Score } from "../../trailer/src/score.ts";
-import { Scroll, type Bench, type Look, type Pull, type Table } from "../../trailer/src/scroll.ts";
+import { cooled, Scroll, type Bench, type Look, type Pull, type Table } from "../../trailer/src/scroll.ts";
 import { PITCH, SEAM } from "../../trailer/src/sheet.ts";
 import { layoutOf, type Layout } from "../../trailer/src/shots.ts";
 import { SongCamera } from "./camera.ts";
-import { crowdOf, groundOf, knocksOf, titleOf, wordsOf } from "./marks.ts";
+import { crowdOf, groundOf, knocksOf, NOTE, titleOf, wordsOf } from "./marks.ts";
 import { SongPath, Tune } from "./sheet.ts";
 
 const BELOW = 74;
+
+const inked = (scale: number, share: number) => Math.min(5.4, Math.max(2.4, NOTE * scale * share));
 
 export class SongSheet {
   private constructor(
@@ -50,10 +52,10 @@ export class SongSheet {
       shift: 630 - PITCH + BELOW,
       strokes: [
         stroke(trace, (look, table) => ({ width: mix(2.3, 4.2, look.far), bold: 6 * Math.max(1, look.scale) ** 0.7, fade: 1.6, press: 0.28, first: seen(look, table), live: true })),
-        ...(line === SOLID ? [stroke(heavy, (look, table) => ({ width: 6.5, press: 0.1, first: seen(look, table), live: true }))] : []),
+        ...(line === SOLID ? [stroke(heavy, (look, table) => ({ width: 6.5, press: 0.1, first: seen(look, table), live: true, cool: cooled(look.scale) }))] : []),
         stroke(title.trace, ({ far }) => ({ width: mix(5, 6, far), bold: 6.4, fade: 4 })),
-        stroke(spoken, ({ far }) => ({ width: mix(3.1, 5, far), bold: 5, fade: 3 })),
-        stroke(knocksOf(tune, path), ({ far }) => ({ width: mix(6, 8, far), bold: 10, fade: 3, press: 0.28 })),
+        stroke(spoken, ({ scale }) => ({ width: inked(scale, 0.08), bold: inked(scale, 0.11), fade: 3 })),
+        stroke(knocksOf(tune, path, spans), ({ far }) => ({ width: mix(6, 8, far), bold: 10, fade: 3, press: 0.28 })),
       ],
       crowd: made.value,
       whips,
@@ -71,7 +73,7 @@ export class SongSheet {
           }
         : {}),
     });
-    return new SongSheet(tune, path, new SongCamera(tune, path, title.wide, [...made.value.cast.births].sort((a, b) => a - b), spans.map(({ ahead }) => ahead)), scroll);
+    return new SongSheet(tune, path, new SongCamera(tune, path, title.wide, [...made.value.cast.births].sort((a, b) => a - b), spans), scroll);
   }
 
   draw(now: number, layout: Layout, lift = 0) {

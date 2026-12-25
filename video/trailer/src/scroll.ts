@@ -14,7 +14,7 @@ import { REACH, type Layout, type Shot } from "./shots.ts";
 type Piece = { first: number; last: number; from: number; to: number };
 export type Table = { trace: Trace; points: WebGLTexture; pieces: () => Piece[] };
 export type Look = { now: number; scale: number; far: number; thick: number; above: number; shot: Shot };
-export type Pull = { width: number; bold?: number; fade?: number; press?: number; first?: number; last?: number; live?: true };
+export type Pull = { width: number; bold?: number; fade?: number; press?: number; first?: number; last?: number; live?: true; cool?: number };
 export type Whip = { sec: number; vel: number };
 export type Leaf = {
   wide: number;
@@ -38,6 +38,9 @@ const SWAY = 0.34;
 const SIDE = 1.62;
 const WRAPS = Math.PI * 2 - SIDE;
 const LONG = 700;
+const FAINT = 0.24;
+const COOLED = 0.2;
+const COOLING = Array.from({ length: 18 }, (_, step) => 0.05 + step * 0.02);
 
 const piecesOf = (trace: Trace) => {
   const cells = trace["cells"];
@@ -66,6 +69,19 @@ const runsOf = (pieces: Piece[], from: number, to: number, first: number, last: 
   }
   return runs;
 };
+
+const upper = (sorted: number[], value: number) => {
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (sorted[mid]! <= value + 1e-6) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+};
+
+export const cooled = (scale: number) => mix(1, COOLED, smooth(1.2, 2, scale));
 
 export class Bench {
   readonly stage: Stage;
@@ -223,20 +239,37 @@ export class Scroll {
       const wanted = pull(look);
       if (!wanted) continue;
       const { trace, points, pieces } = table;
-      const { width, bold = 0, fade = 1, press = 0.2, live, first = 0, last = live ? Math.min(trace.count, trace.upTo(now) + 1) : trace.count } = wanted;
-      const line = { ...ridge(scale, width * struck, shot.flat ? 0 : bold, fade), swing: 1 + 1.8 * shaken, press, shade: 1 };
-      for (const [from, to] of wraps ? runsOf(pieces(), middle - side, middle + side, first, last) : [[first, last] as const]) stage.trace.draw({ ...shared, points, first: from, last: to, line, soft: live ? 90 : 0, liveSince: live ? now - 0.6 : 1e9 });
+      const { width, bold = 0, fade = 1, press = 0.2, live, cool = 1, first = 0, last = live ? Math.min(trace.count, trace.upTo(now) + 1) : trace.count } = wanted;
+      const line = { ...ridge(scale, width * struck, shot.flat ? 0 : bold, fade), swing: 1 + 1.8 * shaken, press };
+      const runs = wraps ? runsOf(pieces(), middle - side, middle + side, first, last) : [[first, last] as const];
+      const ages = cool < 1 ? [last, ...COOLING.map((age) => trace.upTo(now - age)), 0] : [last, 0];
+      ages.slice(1).forEach((start, step) => {
+        const shade = cool ** (step / Math.max(1, ages.length - 2));
+        for (const [from, to] of runs) stage.trace.draw({ ...shared, points, first: Math.max(from, start), last: Math.min(to, ages[step]!), line: { ...line, shade }, flat: shade < 1, soft: live ? 90 : 0, liveSince: live ? now - 0.6 : 1e9 });
+      });
     }
     const tall = SIZE * 1.75 * shot.zoom;
     const level: Level = tall > 300 ? "near" : tall > 92 ? "far" : "tiny";
     const slack = shot.drum ? shot.drum * 0.12 : 0;
     const up = (layout.h - shot.tip[1]) / shot.zoom + 200 + slack;
     const down = shot.tip[1] / shot.zoom + 200 + slack;
+    const faint = shot.flat ? 1 : mix(1, FAINT, smooth(1.3, 1.9, scale));
+    const weigh = () => {
+      const weights = shot.flat || loud ? new Float32Array(which.length).fill(1) : heft(crowd.cast, which, now, scale, { most: 0.024 });
+      if (faint === 1) return weights;
+      return weights.map((weight, index) => {
+        const place = which[index]!;
+        const run = crowd.cast.run(crowd.cast.groups[place]!);
+        const next = run[upper(run, crowd.cast.strikes[place]!)] ?? Infinity;
+        const rest = mix(1, faint, 0.4 * smooth(0.08, 0.3, now - crowd.cast.births[place]!));
+        return weight * mix(rest, faint, smooth(0, 0.1, now - next));
+      });
+    };
     let prop: Prop | undefined;
     let loud = false;
     let which: number[] = [];
     const flush = () => {
-      if (which.length) stage.cast.draw({ ...shared, poses, mesh: this.bench.mesh(level, prop), which, heft: shot.flat || loud ? undefined : heft(crowd.cast, which, now, scale, { most: 0.024 }), ink: { width: struck * thick * (level === "near" ? 1 : (level === "tiny" ? 1.45 : mix(1.2, 1.32, far)) * (loud ? 0.7 : 1)), veil: 0.9, press: 0.4 }, light: LIGHT });
+      if (which.length) stage.cast.draw({ ...shared, poses, mesh: this.bench.mesh(level, prop), which, heft: weigh(), ink: { width: struck * thick * (level === "near" ? 1 : (level === "tiny" ? 1.45 : mix(1.2, 1.32, far)) * (loud ? 0.7 : 1)), veil: 0.9, press: 0.4 }, light: LIGHT });
       which = [];
     };
     for (let index = 0; index < crowd.cast.count; index++) {

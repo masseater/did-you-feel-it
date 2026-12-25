@@ -15,7 +15,7 @@ const camera = new Camera(score, path, closing);
 const boxes = score.rows.map((row, line) => ({ ...titleOf(line), written: row.from + 0.5, title: row.title }));
 const horizon = Math.acos(1 / REACH);
 const RATE = 60;
-const CROSS = 0.7;
+const CROSS = 0.8;
 
 for (const [w, h] of [[1920, 1080], [1080, 1920]] as const) {
   const layout = layoutOf(w, h);
@@ -27,15 +27,17 @@ for (const [w, h] of [[1920, 1080], [1080, 1920]] as const) {
     boxes.forEach(({ from, to, written, title }, line) => {
       if (now < written - 0.62) return;
       for (const lap of shot.flat ? [0] : [0, 1]) {
+        let faced = 0;
         let seen = 0;
         for (let u = 0; u <= 12; u++) {
           const x = from[0] + ((to[0] - from[0]) * u) / 12 + lap * ROUND;
           if (shot.drum && Math.abs((x - shot.at[0]) / shot.drum + shot.turn) > horizon) continue;
+          faced++;
           const [sx, sy] = project(view, x, (from[1] + to[1]) / 2);
           const inside = shot.over ? sx >= 0 && sx <= w && h - sy <= h && h - sy >= 0 : sx >= 0 && sx <= w && sy >= 0 && sy <= h;
           if (inside) seen++;
         }
-        const share = seen / 13;
+        const share = faced ? seen / faced : 0;
         if (share === 0 || share === 1) continue;
         const span = spans.find((one) => one.title === title && one.lap === lap && now - one.to < 0.06);
         if (span) Object.assign(span, { to: now, least: Math.min(span.least, share), most: Math.max(span.most, share) });

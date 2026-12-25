@@ -8,7 +8,7 @@ import { Closing } from "./closing.ts";
 import { crowdOf, groundLine, knocks, notes, signature, titles } from "./marks.ts";
 import { riseOf, WIPED } from "./records.ts";
 import { Score } from "./score.ts";
-import { Bench, Scroll, type Look, type Pull } from "./scroll.ts";
+import { Bench, cooled, Scroll, type Look, type Pull } from "./scroll.ts";
 import { baseOf, DROP, FOOT, Path, PITCH, ROUND, SEAM, TOP, TOUCH, WIDE } from "./sheet.ts";
 import { Camera, layoutOf, type Layout, type Shot } from "./shots.ts";
 
@@ -41,7 +41,7 @@ export class Film {
       shift: 630 - 2 * PITCH - (baseOf(WIPED) - WIPE.below),
       strokes: [
         stroke(trace, ({ scale, far }) => ({ width: mix(2.3, 4.2, far), bold: 6 * Math.max(1, scale) ** 0.7, fade: 1.6, press: 0.28, live: true })),
-        stroke(heavy, () => ({ width: 6.5, press: 0.1, live: true })),
+        stroke(heavy, ({ scale }) => ({ width: 6.5, press: 0.1, live: true, cool: cooled(scale) })),
         stroke(titles(score), ({ far }) => ({ width: mix(4.4, 5.2, far), bold: 6.4, fade: 4 })),
         stroke(notes(score, path), ({ far }) => ({ width: mix(3.1, 5, far), bold: 5, fade: 3 })),
         stroke(knocks(score), ({ far }) => ({ width: mix(6, 8, far), bold: 10, fade: 3, press: 0.28 })),

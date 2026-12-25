@@ -47,6 +47,15 @@ npm --prefix ../trailer run stills -- --page "/page/lab/song.html?song=8" --out 
 
 `song=8` が曲の番号、`170-180/1` は170秒から180秒まで1秒おきになる。
 
+## 点検する
+
+```sh
+npm run words
+npm --prefix ../trailer run flicker -- --page "/page/lab/song.html?song=3" --shape tall
+```
+
+`words` は、手書きの問いが書き終わったあと、横長と縦長のどちらの画面でも全文が0.9秒以上見えているかを、12曲すべてで確かめる。`flicker` は[明滅の限度](../trailer/README.md#点検する)を測る。どちらも `npm run dev` を動かしたまま使う。
+
 ## 直す
 
 絵の決まりは [look.md](../look.md)、12曲の解説文は [liner-notes.md](../../liner-notes.md)、素材の出どころは [SOURCES.md](../trailer/SOURCES.md) にある。

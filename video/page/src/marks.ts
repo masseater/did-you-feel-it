@@ -7,10 +7,11 @@ import { arriving, cues, expose, hearing, PLAYS, stepped, type Desk, type Shot }
 import { returning, returnOf } from "./return.ts";
 import { inRow, type Phrase, type SongPath, type Tune } from "./sheet.ts";
 
-type Span = { from: number; to: number; line: number; ahead: number };
+export type Span = { from: number; to: number; line: number; y: number; high: number; words: Array<{ sec: number; done: number; end: number }> };
 
 const GAP = 0.62;
-const NOTE = 62;
+export const NOTE = 84;
+const LONGEST = 3300;
 const OVER = 236;
 const AHEAD = 110;
 
@@ -22,21 +23,27 @@ export const wordsOf = (tune: Tune, path: SongPath) => {
     const spot = path.spot(words[0]![1]);
     const units = drawn.reduce((sum, word) => sum + word.end + GAP, -GAP);
     const room = until ?? (silent && tune.waits.find(([knock, drop]) => words[0]![1] >= knock - 0.05 && words[0]![1] < drop)?.[1]);
-    const scale = room ? Math.min(84, (path.spot(room).x - spot.x - (until ? 200 : 70)) / units) : NOTE;
+    const scale = Math.min(NOTE, (room ? path.spot(room).x - spot.x - 200 : LONGEST) / units);
     const long = units * scale;
-    const start = silent ? spot.x : Math.min(spot.x + AHEAD, path.wide - 90 - long);
+    const over = silent ? 0 : Math.max(0, spot.x + AHEAD + long - (path.wide - 90));
+    const next = over > path.round - spot.x;
+    const start = silent ? spot.x : next ? AHEAD : spot.x + AHEAD - over;
+    const line = spot.line + Number(next);
+    const far = line * path.round + start;
+    const rise = [0, 0.25, 0.5, 0.75, 1].reduce((sum, u) => sum + path.rise(path.sec(far + long * u)) / 5, 0);
+    const lift = silent ? 44 : tune.line === 6 ? OVER - 640 : OVER;
+    const level = (x: number) => path.base(line * path.round + x) + rise + lift;
     let free = start;
-    let ahead = 0;
-    const y = spot.y + (silent ? 44 : tune.line === 6 ? OVER - 640 : OVER);
+    const written: Span["words"] = [];
     words.forEach(([, sec], index) => {
       const x = silent ? Math.max(free, Math.min(path.spot(sec).x, start + long - drawn.slice(index).reduce((sum, word) => sum + word.end + GAP, -GAP) * scale)) : free;
       free = x + (drawn[index]!.end + GAP) * scale;
       const next = words[index + 1]?.[1];
       const pace = until ? (next ?? sec + (until - sec) * 0.7) - sec : Math.min(0.3, (next ?? sec + 0.34) - sec);
-      ahead = Math.max(ahead, x + drawn[index]!.end * scale - spot.x - path.far(sec + pace) + path.far(words[0]![1]));
-      ink(trace, drawn[index]!, x, y, scale, (u) => sec + u * pace);
+      written.push({ sec, done: sec + pace, end: x + drawn[index]!.end * scale });
+      ink(trace, drawn[index]!, x, level(x + (drawn[index]!.end * scale) / 2), scale, (u) => sec + u * pace);
     });
-    spans.push({ from: start - 90, to: start + long + (silent ? 0 : 60), line: spot.line, ahead });
+    spans.push({ from: start - 90, to: room ? path.spot(room).x - 20 : start + long + 140, line, y: level(start + long / 2), high: scale, words: written });
   });
   return { trace, spans };
 };
@@ -138,11 +145,12 @@ export const groundOf = (tune: Tune, path: SongPath) => {
   return { trace, heavy };
 };
 
-export const knocksOf = (tune: Tune, path: SongPath) => {
+export const knocksOf = (tune: Tune, path: SongPath, spans: Span[]) => {
   const trace = new Trace();
   for (const [sec] of tune.waits) {
-    const { x, y } = path.spot(sec);
-    knock(trace, x, y, sec, tune.line === 6 ? -1 : 1);
+    const { x, y, line } = path.spot(sec);
+    const under = spans.some((span) => span.line === line && x > span.from && x < span.to);
+    knock(trace, x, y, sec, (tune.line === 6 ? -1 : 1) * (under ? -1 : 1));
   }
   return trace;
 };

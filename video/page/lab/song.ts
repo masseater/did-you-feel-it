@@ -1,6 +1,9 @@
 import { readMoves } from "../../mv/stage/src/pose.ts";
 import { Score } from "../../trailer/src/score.ts";
 import { Bench } from "../../trailer/src/scroll.ts";
+import { project } from "../../mv/stage/src/view.ts";
+import { layoutOf, REACH, type Layout } from "../../trailer/src/shots.ts";
+import { wordsOf } from "../src/marks.ts";
 import { SongSheet } from "../src/song.ts";
 
 const track = Number(new URLSearchParams(location.search).get("song") ?? 1);
@@ -21,10 +24,35 @@ const sheet = made.value;
 const small = document.createElement("canvas");
 const pen = small.getContext("2d")!;
 const last = score.seconds - 0.05;
+const READ = 6;
+
+const readable = (w: number, h: number) => {
+  const layout = layoutOf(w, h);
+  return wordsOf(sheet.tune, sheet.path).spans.map(({ from, y, high, words, line }, index) => {
+    const [written, to] = [words.at(-1)!.done, words.at(-1)!.end];
+    const whole = Array.from({ length: Math.round(READ * 60) }, (_, frame) => {
+      const now = written + frame / 60;
+      if (now > last) return false;
+      const shot = sheet.camera.shot(now, layout);
+      const view = { ...shot, reach: shot.drum * REACH };
+      const lap = (line - sheet.path.spot(now).line) * sheet.path.round;
+      return Array.from({ length: 13 }, (_, step) => from + 90 + ((to - from - 90) * step) / 12 + lap).every((x) => {
+        if (Math.abs((x - shot.at[0]) / shot.drum + shot.turn) > Math.acos(1 / REACH)) return false;
+        return [y - high * 0.3, y + high].every((rise) => {
+          const [sx, sy] = project(view, x, rise);
+          return sx >= 0 && sx <= w && sy >= 0 && sy <= h;
+        });
+      });
+    });
+    const gone = whole.indexOf(false);
+    return { text: sheet.tune.said[index]!.words.map(([word]) => word).join(" "), written, first: (gone < 0 ? whole.length : gone) / 60, all: whole.filter(Boolean).length / 60 };
+  });
+};
+
 Object.assign(window, {
   sheet,
   spent,
-  film: { camera: { cutTimes: sheet.camera.cuts.slice(1).map(({ sec }) => sec) }, closing: { dark: last } },
+  film: { camera: { cutTimes: sheet.camera.cuts.slice(1).map(({ sec }) => sec), shot: (now: number, layout: Layout) => sheet.camera.shot(now, layout) }, closing: { dark: last } },
   frame: (sec: number, w: number, h: number, kind: string, quality: number, shrink: number) => {
     sheet.drawAt(sec, w, h);
     small.width = Math.round(w / shrink);
@@ -33,5 +61,7 @@ Object.assign(window, {
     pen.drawImage(canvas, 0, 0, small.width, small.height);
     return small.toDataURL(kind, quality);
   },
+  readable,
+  paint: (sec: number, w: number, h: number) => sheet.drawAt(sec, w, h),
   done: true,
 });

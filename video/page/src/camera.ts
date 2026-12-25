@@ -1,9 +1,11 @@
-import { CUTS, DRUM, turnOf, type Layout, type Shot } from "../../trailer/src/shots.ts";
+import { project } from "../../mv/stage/src/view.ts";
+import { CUTS, DRUM, REACH, turnOf, type Layout, type Shot } from "../../trailer/src/shots.ts";
+import type { Span } from "./marks.ts";
 import { returnOf } from "./return.ts";
 import type { Phrase, SongPath, Tune } from "./sheet.ts";
 
 type Frame = readonly [zoom: number, x: number, y: number];
-type Cut = { sec: number; wide: Frame; tall: Frame; over?: true };
+type Cut = { sec: number; wide: Frame; tall: Frame; over?: true; said?: true };
 type Pair = Omit<Cut, "sec">;
 
 const NEAR = 1.25;
@@ -21,8 +23,18 @@ const QUIET: Pair[] = [
 ];
 const SPEAK: Pair = { wide: [0.78, 0.56, 0.3], tall: [0.56, 0.46, 0.32] };
 const BELOW: Frame = [0.78, 0.56, 0.5];
-const MARGIN = 70;
+const MARGIN = 60;
+const EDGES = [1, 1.1, 1.2, 1.3];
+const LEAST = 0.18;
+const READ = 1.5;
+const LATE = 0.9;
+const AGAIN = 1.2;
+const ALIKE = 1.4;
+const SMALLEST = { wide: 0.36, tall: 0.22 };
+const SIZE = { wide: [1920, 1080], tall: [1080, 1920] } as const;
+const SHAPES = ["wide", "tall"] as const;
 const SUNG: Pair = { wide: [1.2, 0.76, 0.36], tall: [0.74, 0.86, 0.38] };
+const ASKING: Pair = { wide: [0.92, 0.74, 0.32], tall: [0.62, 0.84, 0.36] };
 const HOLD: Pair = { wide: [0.36, 0.8, 0.25], tall: [0.27, 0.84, 0.3] };
 const LAST: Pair = { wide: [0.22, 0.7, 0.2], tall: [0.17, 0.76, 0.24] };
 const HELD: Array<{ when: number } & Pair> = [
@@ -83,7 +95,7 @@ export class SongCamera {
     private readonly path: SongPath,
     wide: number,
     private readonly births: number[],
-    ahead: number[],
+    private readonly spans: Span[],
   ) {
     const { phrases, waits, said, row, line, bar, score } = tune;
     const all: Cut[] = [];
@@ -119,7 +131,7 @@ export class SongCamera {
       for (const { bar: after, ...frame } of SHAKEN) all.push({ sec: back.shocks[0]!.sec + after * bar, ...frame });
       all.sort((a, b) => a.sec - b.sec);
     }
-    const written = ([zoom, x, y]: Frame, width: number, far: number): Frame => [Math.min(zoom, (width * (1 - x) - MARGIN) / far), x, y];
+    const drops = [...waits.map(([, drop]) => drop), ...phrases.filter((phrase) => phrase.drop).map((phrase) => phrase.from)].sort((a, b) => a - b);
     for (const [index, { words, silent, until: end }] of said.entries()) {
       const first = words[0]![1];
       if (end) {
@@ -128,16 +140,82 @@ export class SongCamera {
       }
       if (silent) continue;
       const sec = Math.floor((first - 0.12) / bar) * bar;
-      const until = words.at(-1)![1] + 0.9;
+      const until = Math.min(spans[index]!.words.at(-1)!.done + READ, drops.find((drop) => drop > words.at(-1)![1]) ?? Infinity) - 0.03;
       for (let at = all.length - 1; at >= 0; at--) if (all[at]!.sec >= sec - 0.01 && all[at]!.sec < until) all.splice(at, 1);
-      if (!waits.some(([knock, drop]) => sec >= knock && sec < drop)) all.push({ sec, wide: written(line === 6 ? BELOW : SPEAK.wide, 1920, ahead[index]!), tall: written(SPEAK.tall, 1080, ahead[index]!) });
+      if (!waits.some(([knock, drop]) => sec >= knock && sec < drop)) all.push({ sec, wide: line === 6 ? BELOW : SPEAK.wide, tall: SPEAK.tall, said: true });
     }
-    for (const [knock, drop] of waits) if (drop > knock + 0.05) all.push({ sec: knock, ...HOLD });
+    for (const [knock, drop] of waits) if (drop > knock + 0.05) all.push({ sec: knock, ...(said.some(({ words, silent }) => silent && words[0]![1] >= knock - 0.05 && words[0]![1] < drop) ? ASKING : HOLD) });
     const fit = (across: number, room: number) => Math.min(0.9, Math.max(0.24, (across * room) / (NEAR * (wide + 420))));
     all.push({ sec: -10, wide: [fit(0.76, 1920), 0.76, 0.34], tall: [fit(0.84, 1080), 0.84, 0.36] });
     all.push({ sec: score.seconds - bar * 3, ...LAST });
     all.sort((a, b) => a.sec - b.sec);
-    this.cuts = all.map((cut, index) => this.peopled(cut, all[index + 1]?.sec ?? score.seconds));
+    this.cuts = all.map((cut, index) => (cut.said ? cut : this.peopled(cut, all[index + 1]?.sec ?? score.seconds)));
+    for (const [index, span] of spans.entries()) if (!said[index]!.until) this.read(span, drops);
+  }
+
+  private read(span: Span, drops: number[]) {
+    const { cuts } = this;
+    const [first, done] = [span.words[0]!.sec, span.words.at(-1)!.done];
+    const drop = drops.find((one) => one > span.words.at(-1)!.sec) ?? Infinity;
+    const until = Math.min(done + READ, drop);
+    const from = cuts.findLastIndex((cut) => cut.sec <= first + 0.01);
+    const to = cuts.findLastIndex((cut) => cut.sec < until - 0.03);
+    const end = (at: number) => Math.min(until, cuts[at + 1]?.sec ?? Infinity);
+    for (const shape of SHAPES) {
+      for (let at = from; at <= to; at++) cuts[at] = { ...cuts[at]!, [shape]: this.whole(cuts[at]![shape], shape, span, Math.max(first, cuts[at]!.sec), end(at)) };
+      for (let at = from; at < to; at++) {
+        const [one, two] = [cuts[at]!, cuts[at + 1]!];
+        if (Math.max(one[shape][0] / two[shape][0], two[shape][0] / one[shape][0]) > ALIKE) continue;
+        const frame = this.whole(one[shape][0] < two[shape][0] ? one[shape] : two[shape], shape, span, Math.max(first, one.sec), end(at + 1));
+        cuts[at] = { ...one, [shape]: frame };
+        cuts[at + 1] = { ...two, [shape]: frame };
+      }
+      if (drop - done > LATE) continue;
+      const after = cuts.findIndex((cut) => cut.sec > drop + 0.1);
+      const frame = this.whole(cuts[after]![shape], shape, span, cuts[after]!.sec, cuts[after]!.sec + AGAIN);
+      if (frame[0] >= SMALLEST[shape]) cuts[after] = { ...cuts[after]!, [shape]: frame };
+    }
+  }
+
+  private whole(frame: Frame, shape: (typeof SHAPES)[number], span: Span, from: number, to: number): Frame {
+    for (const edge of EDGES) {
+      const kept = this.within(edge, frame, shape, span, from, to);
+      if (kept[0] >= LEAST) return kept;
+    }
+    return frame;
+  }
+
+  private within(edge: number, [zoom, x, y]: Frame, shape: (typeof SHAPES)[number], span: Span, from: number, to: number): Frame {
+    const { path } = this;
+    const [w, h] = SIZE[shape];
+    const seen = (scale: number, tip: number, far: number, now: number) => {
+      const { x: at, y: base, line } = path.spot(now);
+      const view = { tip: [w * tip, h * y] as [number, number], at: [at, base] as [number, number], zoom: scale, drum: DRUM, turn: turnOf(w * tip, w, DRUM, scale), lean: LEAN, reach: DRUM * REACH };
+      const place = far + (span.line - line) * path.round;
+      return Math.abs((place - at) / DRUM + view.turn) > edge ? (place < at ? -Infinity : Infinity) : project(view, place, span.y)[0];
+    };
+    const left = span.from + 90;
+    const fit = (scale: number): number | undefined => {
+      let [low, high] = [0.3, 0.94];
+      if (seen(scale, high, left, to) < MARGIN) return undefined;
+      for (let turn = 0; turn < 9; turn++) {
+        const tip = (low + high) / 2;
+        if (seen(scale, tip, left, to) < MARGIN) low = tip;
+        else high = tip;
+      }
+      const tip = Math.max(x, high);
+      const inside = (tip: number) => span.words.every(({ sec, done, end }) => sec > to || seen(scale, tip, end, Math.min(to, Math.max(from, done))) < w - MARGIN);
+      return inside(tip) ? tip : inside(high) ? high : undefined;
+    };
+    const kept = fit(zoom);
+    if (kept !== undefined) return [zoom, kept, y];
+    let [low, high] = [0.1, zoom];
+    for (let turn = 0; turn < 10; turn++) {
+      const scale = (low + high) / 2;
+      if (fit(scale) === undefined) high = scale;
+      else low = scale;
+    }
+    return [low, fit(low) ?? x, y];
   }
 
   private peopled(cut: Cut, until: number): Cut {

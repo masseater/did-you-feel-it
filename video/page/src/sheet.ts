@@ -106,6 +106,10 @@ export class SongPath {
     return this.start + sec * this.pace;
   }
 
+  sec(far: number) {
+    return (far - this.start) / this.pace;
+  }
+
   rise(sec: number) {
     return this.lift(sec);
   }

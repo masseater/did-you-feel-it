@@ -13,6 +13,7 @@
     "export": "node build/export.ts",
     "cover": "node ../cover/build/cover.ts",
     "check": "node lab/check.ts",
+    "flicker": "node lab/flicker.ts",
     "types": "tsc"
   },
   "devDependencies": {

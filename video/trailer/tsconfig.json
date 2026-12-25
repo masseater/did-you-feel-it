@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "../cover/src", "../page/src", "../page/lab"]
+  "include": ["src", "../cover/src", "../page/src", "../page/lab/cover.ts", "../page/lab/song.ts"]
 }
