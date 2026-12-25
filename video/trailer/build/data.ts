@@ -38,8 +38,12 @@ const rows = edit.rows.map((row, index): RowSource => {
   };
   const note = wordsOf(row.track, { parts, from: row.start, knock: row.knock ?? row.drop, to: row.drop, place, step: 15 / row.bpm });
   if (note) notes.push(note);
-  const sung = sungOf(row.track, 15 / row.bpm, place);
-  if (sung) chorus.push(sung);
+  const sung = sungOf(song, row.track);
+  const begun = sung && place(sung.words[0]![1]);
+  if (begun !== undefined) {
+    const later = begun - sung!.words[0]![1];
+    chorus.push({ track: row.track, words: sung!.words.map(([text, sec]) => [text, sec + later]), until: sung!.until + later });
+  }
   return {
     head: { track: row.track, title: row.title, bpm: row.bpm, step: 15 / row.bpm, from: row.start, knock: row.knock ?? row.drop, drop: row.drop, end: row.end, until: edit.rows[index + 1]?.start ?? edit.durationSec, wait: row.wait },
     parts,

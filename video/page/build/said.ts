@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { REPO, type Event, type Song } from "../../trailer/build/score.ts";
-import { SUNG } from "../../trailer/build/words.ts";
+import { sungOf } from "../../trailer/build/words.ts";
 
 export type Said = { words: Array<[string, number]>; silent?: true; until?: number };
 
@@ -70,7 +70,7 @@ const grouped = (events: Event[]) => {
 
 export const saidOf = (song: Song, track: number): Said[] => {
   const step = 15 / song.bpm;
-  const sung = (SUNG[track] ? [SUNG[track]] : []).map(({ text, bar, steps }): Said => ({ silent: true, until: (bar + 1) * 16 * step, words: text.split(" ").map((word, index) => [word, (bar * 16 + steps[index]!) * step]) }));
+  const sung = sungOf(song, track);
   return (SAY[track] ?? [])
     .flatMap((say): Said[] => {
       const { texts, times } = timed(lines.find((line) => line.id === say.id)!);
@@ -90,6 +90,6 @@ export const saidOf = (song: Song, track: number): Said[] => {
       const lead = say.words ? times[from]! : 0;
       return starts.map((start) => ({ ...flag, words: texts.slice(from, to).map((text, index): [string, number] => [text, start + times[from + index]! - lead]) }));
     })
-    .concat(sung)
+    .concat(sung ? [{ silent: true, until: sung.until, words: sung.words }] : [])
     .sort((a, b) => a.words[0]![1] - b.words[0]![1]);
 };

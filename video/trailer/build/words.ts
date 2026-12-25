@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { REPO, type Event } from "./score.ts";
+import { REPO, type Event, type Song } from "./score.ts";
 
 export type Note = { track: number; words: Array<[string, number]> };
 export type Sung = Note & { until: number };
@@ -19,13 +19,17 @@ const WHOLE: Record<number, Said> = {
   10: { id: "did-objects-rattle-topple-over-or-fall-off-shelves", event: { part: "voice", tag: "fall" }, until: 7 },
 };
 
-export const SUNG: Record<number, { text: string; bar: number; steps: number[] }> = { 8: { text: "Caused by dancing", bar: 128, steps: [0, 3.4, 6] } };
+const SUNG: Record<number, { text: string; steps: number[] }> = { 8: { text: "Caused by dancing", steps: [0, 3.4, 6] } };
 
-export const sungOf = (track: number, step: number, place: (sec: number) => number | undefined): Sung | undefined => {
+export const sungOf = ({ parts, bpm }: Song, track: number): Sung | undefined => {
   const sung = SUNG[track];
-  const from = sung && place(sung.bar * 16 * step);
-  if (from === undefined) return undefined;
-  return { track, words: sung!.text.split(" ").map((text, index) => [text, from + sung!.steps[index]! * step]), until: from + 16 * step };
+  if (!sung) return undefined;
+  const step = 15 / bpm;
+  const count = (part: string, from: number, to: number) => parts[part]!.events.filter(({ sec }) => sec > from && sec < to).length;
+  const alone = parts["chant"]!.events.filter(({ sec }) => count("feet", sec - step / 2, sec + 15.5 * step) === 4 && count("kick", sec + step / 2, sec + 15.5 * step) === 0);
+  if (alone.length !== 1) throw new Error("song " + track + " has " + alone.length + " bars where only the crowd sings");
+  const from = alone[0]!.sec;
+  return { track, words: sung.text.split(" ").map((text, index) => [text, from + sung.steps[index]! * step]), until: from + 16 * step };
 };
 
 const SPLIT: Record<number, { part: string; words: Array<[string, string]> }> = {
