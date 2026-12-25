@@ -16,7 +16,7 @@ export const ROWS: readonly Row[] = [
   { track: 5, drop: 2, lead: 1, bars: 3 },
   { track: 6, drop: 2, lead: 1, bars: 3 },
   { track: 7, drop: 1, lead: 1.3, bars: 2, body: 144 },
-  { track: 8, drop: 3, lead: 0, bars: 3, body: 128, hit: 160 },
+  { track: 8, drop: 2, lead: 2, bars: 3, body: 128, hit: 160 },
   { track: 9, drop: 1, lead: 3, bars: 2 },
   { track: 10, drop: 2, lead: 1.16, bars: 4, halt: true },
   { track: 11, drop: 3, lead: 2, bars: 2, hit: 67 },
