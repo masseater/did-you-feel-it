@@ -12,6 +12,9 @@ const NEAR = 1.25;
 const LEAN = 0.05;
 const BODY = 280;
 const SHARE = 0.86;
+const ALL = 0.98;
+const WAIT = 0.5;
+const LONE = 2;
 const SAMPLES = 60;
 const FAR = 0.85;
 
@@ -75,8 +78,10 @@ const TALLEST = 620;
 const WHOLE = 1.45;
 const PART = 2.4;
 
+const faced = (y: number, over?: true) => (over ? y > 1 : y < 0);
+
 const upright = ([zoom, x, y]: Frame, high: number, over?: true): Frame => {
-  const face = over ? y > 1 : y < 0;
+  const face = faced(y, over);
   const near = face || zoom >= PART ? zoom : Math.min(zoom, (high * WHOLE) / 1080);
   const foot = (face ? 0.95 : 0.985) - (near * TALLEST) / high;
   if (face) return [near, x, over ? 1 - foot : foot];
@@ -149,7 +154,7 @@ export class SongCamera {
     all.push({ sec: -10, wide: [fit(0.76, 1920), 0.76, 0.34], tall: [fit(0.84, 1080), 0.84, 0.36] });
     all.push({ sec: score.seconds - bar * 3, ...LAST });
     all.sort((a, b) => a.sec - b.sec);
-    this.cuts = all.map((cut, index) => (cut.said ? cut : this.peopled(cut, all[index + 1]?.sec ?? score.seconds)));
+    for (let index = all.length - 1; index >= 0; index--) this.cuts[index] = all[index]!.said ? all[index]! : this.peopled(all[index]!, all[index + 1]?.sec ?? score.seconds, this.cuts[index + 1]?.sec ?? score.seconds);
     for (const [index, span] of spans.entries()) if (!said[index]!.until) this.read(span, drops);
   }
 
@@ -218,19 +223,22 @@ export class SongCamera {
     return [low, fit(low) ?? x, y];
   }
 
-  private peopled(cut: Cut, until: number): Cut {
+  private peopled(cut: Cut, planned: number, until: number): Cut {
     const { tune, path, births } = this;
     if (!tune.phraseAt(cut.sec).beat) return cut;
-    const near = births.some((birth) => Math.abs(birth - cut.sec) < 0.2);
-    const first = near ? undefined : births.find((birth) => birth > cut.sec);
-    const sec = first !== undefined && first < until - tune.bar ? first - 0.01 : cut.sec;
+    const before = births.findLast((birth) => birth < cut.sec + 0.2) ?? -Infinity;
+    const first = before > cut.sec - 0.2 ? undefined : births.find((birth) => birth > cut.sec);
+    const waits = first !== undefined && first < planned - tune.bar && (first < cut.sec + WAIT || before < cut.sec - LONE);
+    const sec = waits ? first - 0.01 : cut.sec;
     const behind = Array.from({ length: SAMPLES }, (_, index) => {
       const now = sec + ((until - sec) * (index + 0.5)) / SAMPLES;
       const last = births[births.findLastIndex((birth) => birth <= now)];
       return last === undefined ? Infinity : path.far(now) - path.far(last);
     }).sort((a, b) => a - b);
-    const room = behind[Math.floor(SAMPLES * SHARE)]! + BODY;
-    const fit = ([zoom, x, y]: Frame, width: number): Frame => [Math.min(zoom, Math.max(Math.min(zoom, FAR), (width * x) / room)), x, y];
+    const fit = ([zoom, x, y]: Frame, width: number): Frame => {
+      const room = behind[Math.floor(SAMPLES * (faced(y, cut.over) ? ALL : SHARE))]! + BODY;
+      return [Math.min(zoom, Math.max(Math.min(zoom, FAR), (width * x) / room)), x, y];
+    };
     return { ...cut, sec, wide: upright(fit(cut.wide, 1920), 1080, cut.over), tall: upright(fit(cut.tall, 1080), 1920, cut.over) };
   }
 
