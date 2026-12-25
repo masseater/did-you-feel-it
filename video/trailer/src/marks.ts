@@ -1,13 +1,14 @@
-import { Cast } from "../../mv/stage/src/cast.ts";
+import { Cast, type Exposure } from "../../mv/stage/src/cast.ts";
 import type { Prop } from "../../mv/stage/src/figure.ts";
 import type { Moves } from "../../mv/stage/src/pose.ts";
 import { Trace } from "../../mv/stage/src/trace.ts";
 import { clamp, smooth } from "../../mv/stage/src/track.ts";
-import { HANG, PLAYS } from "./rows.ts";
+import { damped, dice, HANG, recordOf, SOLID } from "./records.ts";
+import { PLAYS, sheared } from "./rows.ts";
 import { tonics, type Row, type Score } from "./score.ts";
 import type { Closing } from "./closing.ts";
 import { ink, wordOf } from "./pen.ts";
-import { BASE, baseOf, HEAD, headOf, knockOf, LEFT, SWING, TOUCH, WIDE, type Path } from "./sheet.ts";
+import { BASE, baseOf, HEAD, headOf, knockOf, LEFT, TOUCH, WIDE, type Path } from "./sheet.ts";
 
 export const TITLES = [
   ["Ten-Kilometre", "Clarinet"],
@@ -29,6 +30,19 @@ export type Mark = { line: number; trail: boolean; loud: boolean; prop?: Prop };
 export class Crowd {
   readonly cast = new Cast();
   readonly marks: Mark[] = [];
+  private readonly exposures: Exposure[] = [];
+
+  add(exposure: Exposure, mark: Mark) {
+    this.exposures.push(exposure);
+    this.cast.expose(exposure);
+    this.marks.push(mark);
+  }
+
+  swayed(lean: number) {
+    const cast = new Cast();
+    for (const one of this.exposures) cast.expose({ ...one, pose: sheared(one.pose.slice(), lean * (one.flip ?? 1)) });
+    return cast;
+  }
 }
 
 export const crowdOf = (score: Score, path: Path, moves: Moves) => {
@@ -36,8 +50,7 @@ export const crowdOf = (score: Score, path: Path, moves: Moves) => {
   score.rows.forEach((row, line) => {
     for (const shot of PLAYS[line]!({ score, row, line, path, moves })) {
       const { sec, strike, pose, x, y, flip, size, bold, thin, body, shade, trail, prop } = shot;
-      crowd.cast.expose({ pose, x, y, size, flip, birth: sec, until: sec + 0.02, bold, thin, body, shade, fade: 0.3, group: line, strike });
-      crowd.marks.push({ line, trail, loud: bold > 6, ...(prop ? { prop } : {}) });
+      crowd.add({ pose, x, y, size, flip, birth: sec, until: sec + 0.02, bold, thin, body, shade, fade: 0.3, group: line, strike }, { line, trail, loud: bold > 6, ...(prop ? { prop } : {}) });
     }
   });
   return crowd;
@@ -59,17 +72,26 @@ export const lettering = (trace: Trace, text: string, x: number, y: number, scal
 
 export const lengthOf = (text: string, seed: number) => lettering(new Trace(), text, 0, 0, 1, seed);
 
-const COLUMN = HEAD - LEFT - 70;
+const COLUMN = HEAD - LEFT - 130;
 const LARGE = 104;
 const LEADING = 2.55;
+
+const seedOf = (line: number) => line * 7 + 3;
+
+export const titleOf = (line: number) => {
+  const lines = TITLES[line]!;
+  const long = Math.max(...lines.map((text) => lengthOf(text, seedOf(line))));
+  const scale = Math.min(LARGE, COLUMN / long);
+  return { scale, from: [LEFT, baseOf(line) + 96] as const, to: [LEFT + long * scale, baseOf(line) + 96 + ((lines.length - 1) * LEADING + 1.7) * scale] as const };
+};
 
 export const titles = (score: Score, options: { lead?: number; long?: number } = {}) => {
   const { lead = 0.12, long = 0.62 } = options;
   const trace = new Trace();
   TITLES.forEach((lines, line) => {
     const row = score.rows[line];
-    const seed = line * 7 + 3;
-    const scale = Math.min(LARGE, COLUMN / Math.max(...lines.map((text) => lengthOf(text, seed))));
+    const seed = seedOf(line);
+    const { scale } = titleOf(line);
     const total = lines.reduce((sum, text) => sum + text.length, 0);
     let written = 0;
     lines.forEach((text, index) => {
@@ -85,6 +107,7 @@ export const titles = (score: Score, options: { lead?: number; long?: number } =
 
 const NOTE = 54;
 const OVER = 232;
+const AHEAD = 110;
 
 export const notes = (score: Score, path: Path) => {
   const trace = new Trace();
@@ -92,42 +115,24 @@ export const notes = (score: Score, path: Path) => {
     const line = score.rows.findIndex((row) => row.track === track);
     const row = score.rows[line]!;
     const silent = words[0]![1] > row.knock;
-    const close = track === 11;
     const drawn = words.map(([text], index) => wordOf(text, line * 13 + index * 5 + 2));
-    const gap = close ? 0.12 : GAP;
+    const gap = track === 11 ? 0.12 : GAP;
+    const start = Math.max(headOf(row) + 40, path.spot(words[0]![1]).x + AHEAD);
     const long = drawn.reduce((sum, word) => sum + word.end + gap, -gap);
-    const scale = silent ? 84 : Math.min(close ? 58 : NOTE, (knockOf(row) - headOf(row) - 120) / long);
-    let x = headOf(row) + 40;
+    const scale = silent ? 84 : Math.min(track === 11 ? 58 : NOTE, (knockOf(row) - 60 - start) / long);
+    let free = start;
+    const places = words.map(([, sec], index) => {
+      const x = silent ? path.spot(sec).x : free;
+      free = x + (drawn[index]!.end + gap) * scale;
+      return x;
+    });
+    const y = baseOf(line) + (silent ? 44 : line === 6 ? OVER - 60 : OVER);
     words.forEach(([, sec], index) => {
-      const word = drawn[index]!;
       const pace = Math.min(0.3, (words[index + 1]?.[1] ?? sec + 0.34) - sec);
-      if (silent) x = path.spot(sec).x;
-      const y = baseOf(line) + (silent ? 44 : line === 6 ? OVER - 60 : OVER);
-      ink(trace, word, x, y, scale, (u) => sec + u * pace);
-      x += (word.end + gap) * scale;
+      ink(trace, drawn[index]!, places[index]!, y, scale, (u) => sec + u * pace);
     });
   }
   return trace;
-};
-
-const damped = (since: number) => Math.sin(since * Math.PI * 2 * SWING) * 0.5 ** (since * SWING);
-
-const swingOf = (score: Score, row: Row) => {
-  const hits = score.hits(row, ["kick", "snare"], { from: row.drop - 0.01, to: row.end - 0.05 });
-  return (sec: number) => {
-    let sum = 0;
-    for (const hit of hits) {
-      const since = sec - hit.sec;
-      if (since < 0 || since > 0.7) continue;
-      sum += (0.45 + 0.55 * hit.vel) * damped(since);
-    }
-    return sum;
-  };
-};
-
-const dice = (index: number) => {
-  const value = Math.sin(index * 127.1 + 311.7) * 43758.5453;
-  return value - Math.floor(value);
 };
 
 const STROKE = 8.5;
@@ -151,13 +156,11 @@ const RINGING = 88;
 
 export const groundLine = (score: Score, path: Path) => {
   const trace = new Trace();
-  const starts: number[] = [];
+  const heavy = new Trace();
   const spoken = Array.from({ length: Math.ceil(score.rows[0]!.from * 100) }, (_, index) => score.loud(index / 100)).reduce((most, loud) => Math.max(most, loud), 0.02);
   score.rows.forEach((row, line) => {
-    starts.push(trace.count);
-    const swing = swingOf(score, row);
+    const { wave: record, jagged, settles } = recordOf(score, row, line);
     const tall = signal(score, path, line);
-    const loose = line === 10 ? 0.32 : 1;
     const rung = row.wait ? Infinity : (tonics(score).at(-1) ?? row.drop) + 0.3;
     const from = line ? path.leave(line - 1) : TOUCH;
     const to = path.leave(line);
@@ -195,15 +198,21 @@ export const groundLine = (score: Score, path: Path) => {
         trace.add(x, y, row.wait ? 0 : score.wave(sec) * 30, sec);
         continue;
       }
-      const after = sec - row.end - 0.1;
-      const settle = after > 0 ? 170 * damped(after) : 0;
-      const live = smooth(row.end + 0.12, row.end, sec);
-      const wave = line === 2 && sec < row.end + 0.05 ? clamp(score.wave(sec) * 5, -1, 1) * 112 : score.wave(sec) * 30 * loose * live + swing(sec) * 78 * loose + settle;
-      trace.add(x, y, wave, sec);
+      const past = settles ? sec - row.end - 0.1 : 0;
+      const settle = past > 0 ? 170 * damped(past) : 0;
+      if (jagged) {
+        if (x - last < STROKE) continue;
+        last = x;
+        stroke++;
+      }
+      const wave = (sec < row.end + 0.05 || !settles ? record(sec, x, stroke) : 0) + settle;
+      const thick = line === SOLID && sec < row.end + 0.05;
+      if (thick && heavy.count === 0) trace.lift();
+      (thick ? heavy : trace).add(x, y, wave, sec);
     }
     trace.lift(4);
   });
-  return { trace, starts };
+  return { trace, heavy };
 };
 
 export const knocks = (score: Score) => {

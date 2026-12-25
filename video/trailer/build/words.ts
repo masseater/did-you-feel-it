@@ -13,6 +13,7 @@ const WHOLE: Record<number, Said> = {
   4: { id: "were-you-asleep", song: 30 * 16 + 7.5 },
   6: { id: "no-others-felt-it", event: { part: "voice", tag: "No others felt it." } },
   7: { id: "did-you-hear-creaking-or-other-noises", event: { part: "voice", tag: "Did you hear creaking or other noises?" } },
+  8: { id: "everyone-or-almost-everyone-felt-it", song: 93 * 16 },
   9: { id: "how-would-you-describe-the-shaking", event: { part: "voice", tag: "How would you describe the shaking?" } },
   10: { id: "did-objects-rattle-topple-over-or-fall-off-shelves", event: { part: "voice", tag: "fall" }, until: 7 },
 };

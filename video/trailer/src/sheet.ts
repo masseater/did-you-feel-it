@@ -26,9 +26,13 @@ export const knockOf = (row: Row) => DROP - row.wait * WAIT;
 export const TOUCH = 0.12;
 
 const RATE = 960;
-const LEAN = 1.7;
+const WRITING = 0.5;
+const CREEP = 50;
+const HASTE = 1.15;
 const RUN = 1.22;
 const FEED = 0.42;
+
+export const along = (row: Row, sec: number) => Math.max(0, (sec - row.drop) / (row.end - row.drop)) ** RUN;
 
 export type Spot = { x: number; y: number; line: number };
 
@@ -39,7 +43,7 @@ export class Path {
 
   constructor(
     readonly score: Score,
-    rise: (line: number, sec: number) => number,
+    rise: (line: number, sec: number, x: number) => number,
   ) {
     const { rows, seconds } = score;
     this.count = Math.ceil(seconds * RATE) + 2;
@@ -49,8 +53,9 @@ export class Path {
       const sec = index / RATE;
       const line = this.lineOf(sec);
       const row = rows[line];
-      this.fars[index] = line * ROUND + (row ? this.inside(row, line, sec) : this.closing(sec));
-      this.rises[index] = row ? rise(line, sec) : 0;
+      const x = row ? this.inside(row, line, sec) : this.closing(sec);
+      this.fars[index] = line * ROUND + x;
+      this.rises[index] = row ? rise(line, sec, x) : 0;
     }
   }
 
@@ -81,9 +86,14 @@ export class Path {
       const t = Math.max(0, (sec - start) / (row.from - start));
       return -SEAM / 2 + (head + SEAM / 2) * (1 - (1 - t) ** 2.2);
     }
-    if (sec < row.knock) return head + (knock - head) * ((sec - row.from) / (row.knock - row.from)) ** (row.wait ? LEAN : 1);
+    if (sec < row.knock) {
+      const since = sec - row.from;
+      if (!row.wait) return head + ((knock - head) * since) / (row.knock - row.from);
+      if (since < WRITING) return head + (CREEP * since) / WRITING;
+      return head + CREEP + (knock - head - CREEP) * ((since - WRITING) / (row.knock - row.from - WRITING)) ** HASTE;
+    }
     if (sec < row.drop) return knock + ((DROP - knock) * (sec - row.knock)) / (row.drop - row.knock);
-    if (sec < row.end) return DROP + (END - DROP) * ((sec - row.drop) / (row.end - row.drop)) ** RUN;
+    if (sec < row.end) return DROP + (END - DROP) * along(row, sec);
     const leave = this.leave(line);
     const t = Math.min(1, (sec - row.end) / (leave - row.end));
     const pace = ((RUN * (END - DROP)) / (row.end - row.drop)) * (leave - row.end);

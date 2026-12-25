@@ -32,7 +32,7 @@ const rows = edit.rows.map((row, index): RowSource => {
     if (events.length) parts[name] = events.toSorted((a, b) => a.sec - b.sec);
   }
   const place = (sec: number) => {
-    const cut = cuts.find((one) => sec >= one.from && sec < one.to);
+    const cut = cuts.find((one) => sec >= one.from - EDGE && sec < one.to - EDGE);
     return cut && sec - cut.from + cut.at;
   };
   const note = wordsOf(row.track, { parts, from: row.start, knock: row.knock ?? row.drop, to: row.drop, place, step: 15 / row.bpm });
