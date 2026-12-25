@@ -2,7 +2,7 @@
 
 地球全体を揺らしたのに、人の体ではほとんど気づけなかった揺れを、1曲に1つずつ受け持つ12曲のドラムンベースのアルバム。作曲、音作り、ミックス、マスタリング、MV を TypeScript のコードで書いている。音楽生成 AI と動画生成 AI は使っていない。
 
-題材と曲目は [album.md](album.md)、素材の出どころと条件は [SOURCES.md](SOURCES.md) にある。
+12曲の解説は [liner-notes.md](liner-notes.md)、制作の決まりは [album.md](album.md)、素材の出どころと条件は [SOURCES.md](SOURCES.md) にある。
 
 ## 全曲を作る
 
