@@ -128,13 +128,22 @@ const STILL: RingNote["split"] = [
   [at(CHORD), 0],
 ];
 const SINK = { from: at(EARTH_BAR + 2), to: at(EARTH_BAR + 11) } as const;
+const SWELL: Shade = [
+  [0, 0.7],
+  [at(THEME - 1), 0.7],
+  [at(THEME), 1],
+  [at(BREAK - 1), 1],
+  [at(BREAK), 0.7],
+  [at(GATHER - 1), 0.7],
+  [at(GATHER), 1],
+];
 
 export const ROOT: readonly RingNote[] = [
-  { step: 0, len: END, midi: 52, vel: 0.62, split: STILL, weights: FIVE, spread: 0.55, attackSec: 0.02, releaseSec: 5, slide: { ...SINK, midi: 52 + LANDING } },
-  { step: 0, len: at(DROP1), midi: 40, vel: 0.62, split: 1, weights: FIVE, spread: 0.3, attackSec: 0.01, releaseSec: 0.2 },
-  { step: at(HOLLOW), len: at(DROP2 - HOLLOW), midi: 40, vel: 0.5, split: 1, weights: FIVE, spread: 0.3, attackSec: 0.4, releaseSec: 0.1 },
+  { step: 0, len: END, midi: 52, vel: 0.62, split: STILL, weights: FIVE, depth: SWELL, spread: 0.55, attackSec: 0.02, releaseSec: 5, slide: { ...SINK, midi: 52 + LANDING } },
+  { step: 0, len: at(DROP1), midi: 40, vel: 0.62, split: 1, weights: FIVE, depth: SWELL, spread: 0.3, attackSec: 0.01, releaseSec: 0.2 },
+  { step: at(HOLLOW), len: at(DROP2 - HOLLOW), midi: 40, vel: 0.5, split: 1, weights: FIVE, depth: SWELL, spread: 0.3, attackSec: 0.4, releaseSec: 0.1 },
   { step: at(SUBTRACT), len: at(BARS - SUBTRACT), midi: 40, vel: 0.55, split: STILL, weights: FIVE, spread: 0.3, attackSec: 0.02, releaseSec: 5, slide: { ...SINK, midi: 40 + LANDING } },
-  { step: 0, len: at(GATHER), midi: 64, vel: 0.34, split: 1, weights: FIVE, spread: 0.75, attackSec: 0.02, releaseSec: 0.4 },
+  { step: 0, len: at(GATHER), midi: 64, vel: 0.34, split: 1, weights: FIVE, depth: SWELL, spread: 0.75, attackSec: 0.02, releaseSec: 0.4 },
   { step: at(DROP2), len: at(SUBTRACT + 2 - DROP2), midi: 64, vel: 0.34, split: 1, weights: FIVE, spread: 0.75, attackSec: 0.02, releaseSec: 0.8 },
 ];
 
@@ -277,6 +286,9 @@ const D2 = "E5 - - C#5 - - E5 - | C#6 - - - B5 - - -";
 const D5 = "G#5 - - E5 - - G#5 - | B5 - - - - - - -";
 const D6 = "C#6 - - B5 - - C#6 - | E6 - - - - - - -";
 const D7 = "E6 - - C6 - - E6 - | C6 - - - B5 - - -";
+const F5 = "B5 - - G5 - - B5 - | D6 - - - - - - -";
+const F6 = "E6! - - D6! - - E6! - | G6! - - - - - - -";
+const F7 = "E6! - - D6! - - C6! - | C6! - - - B5! - - -";
 
 const phrase = (bar: number, lines: readonly string[]): Note[] => lines.flatMap((line, index) => notes(line, { bar: bar + index * 2, res: 2 }));
 
@@ -299,16 +311,24 @@ const inDrop = (bar: number, lines: readonly string[]): Note[] => {
 export const MELODY = {
   ring: settling(phrase(8, FIRST), 14),
   theme: settling(phrase(THEME, [...FIRST, ...SECOND]), 14),
-  answer: [DROP1 + 16, DROP1 + 24].flatMap((bar) => [
-    ...notes("E5 - - B4 - - E5 -", { bar: bar + 1, res: 2 }),
-    ...notes("E5 - - B4 - - E5 -", { bar: bar + 3, res: 2 }),
-    ...notes("E5 - - C5 - - E5 -", { bar: bar + 5, res: 2 }),
-  ]),
+  answer: settling(
+    [
+      ...[DROP1 + 16, DROP1 + 24].flatMap((bar) => [
+        ...notes("E5 - - B4 - - E5 -", { bar: bar + 1, res: 2 }),
+        ...notes("E5 - - B4 - - E5 -", { bar: bar + 3, res: 2 }),
+        ...notes("E5 - - C5 - - E5 -", { bar: bar + 5, res: 2 }),
+      ]),
+      ...notes("B5 - - F#5 - - B5 - | G5 - - - A5 - - -", { bar: DROP1 + 25, res: 2, vel: 0.85 }),
+      ...notes("B5 - - G5 - - B5 - | A5 - - - B5 - - -", { bar: DROP1 + 27, res: 2, vel: 0.85 }),
+      ...notes("C6 - - A5 - - C6 - | B5 - - - - - - -", { bar: DROP1 + 29, res: 2, vel: 0.85 }),
+    ],
+    14,
+  ),
   solo: settling(phrase(BREAK, FIRST), 14),
   hymn: phrase(BREAK + 8, [...FIRST, ...SECOND]),
   drop2a: inDrop(DROP2, [...FIRST, ...SECOND]),
   drop2b: inDrop(DROP2 + 16, [A4, D2, B3, B4, D5, D6, D7, B4]),
-  drop2c: inDrop(DROP2 + 32, [...FIRST, ...SECOND]),
+  drop2c: inDrop(DROP2 + 32, [...FIRST, F5, F6, F7, B4]),
 } as const;
 
 export const HYMN = {
@@ -409,7 +429,8 @@ export const BASS = {
   ],
   drop2c: [
     ...openings([...riff(DROP2 + 32, true).filter((note) => note.step < at(DROP2 + 38)), ...stammer(DROP2 + 38, 2)]),
-    ...riff(DROP2 + 40, true),
+    ...roll(DROP2 + 40, ROLL),
+    ...bar("E1 - - - - - - - - - - - - - . .", DROP2 + 46, "settle"),
     ...bar("E1 - - - - - - - - - - - - - . .", DROP2 + 47, "settle"),
   ],
 } as const;
@@ -596,11 +617,15 @@ const holes = (before: number, usual: number, shown: number, bar: number): Array
   ...jump(at(bar, 4), shown, usual),
 ];
 
+const RUBBING = 6;
+
 const listening = (usual: (step: number) => number, deeper = 0): Array<readonly [number, number]> =>
-  QUOTES.flatMap(({ track, step, notes }) => {
+  QUOTES.flatMap(({ track, step, notes }, index): Array<readonly [number, number]> => {
     const end = notes.at(-1)!.step + notes.at(-1)!.len;
-    const depth = track === 6 ? 6 + deeper : 6;
-    return [...jump(step, usual(step), usual(step) - depth), [end, usual(end) - depth] as const, [end + 4, usual(end + 4)] as const];
+    const depth = track === RUBBING ? 6 + deeper : 6;
+    const enter: Array<readonly [number, number]> = track === RUBBING ? [[step, usual(step) - depth]] : jump(step, usual(step), usual(step) - depth);
+    const leave: Array<readonly [number, number]> = QUOTES[index + 1]?.track === RUBBING ? [] : [[end + 4, usual(end + 4)]];
+    return [...enter, [end, usual(end) - depth], ...leave];
   });
 
 export const RING_LUFS: Shade = inOrder([
@@ -621,7 +646,7 @@ export const RING_LUFS: Shade = inOrder([
   ...exposures(-19, -21, DROP2, SUBTRACT),
   ...jump(at(SUBTRACT), -19, -14),
   ...jump(at(SUBTRACT + 2), -15, -22),
-  ...listening((step) => -22 + (step - at(SUBTRACT + 2)) / (at(CONVERGE) - at(SUBTRACT + 2)), 5),
+  ...listening((step) => -22 + (step - at(SUBTRACT + 2)) / (at(CONVERGE) - at(SUBTRACT + 2)), 18),
   [at(CONVERGE), -21],
   ...jump(at(CHORD), -20, -23),
   [at(CHORD + 5), -25],

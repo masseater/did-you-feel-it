@@ -16,7 +16,7 @@ import {
   type Grid,
   type Stereo,
 } from "../../../common/src/index.ts";
-import { pitchAt, readerOf, turnsAt, type RingNote, type Shade } from "./ring.ts";
+import { pitchAt, readerOf, sharesOf, turnsAt, type RingNote, type Shade } from "./ring.ts";
 import { ASSETS } from "./sources.ts";
 
 type Take = { file: string; label: string; fromSec: number; toSec: number };
@@ -120,11 +120,11 @@ export const bowed = (
     if (start >= grid.length || start + held + release <= 0) return;
     const loop = loopOf(nearest(note.midi + above));
     const middle = (note.weights.length - 1) / 2;
-    const power = Math.sqrt(note.weights.reduce((total, weight) => total + weight * weight, 0));
+    const sharesAt = sharesOf(note);
     const partials = note.weights.map((weight, index) => {
       const place = middle === 0 ? 0 : ((index - middle) / middle) * note.spread;
       const angle = ((place + 1) * Math.PI) / 4;
-      return { offset: index - middle, left: (weight / power) * Math.cos(angle) * Math.SQRT2, right: (weight / power) * Math.sin(angle) * Math.SQRT2 };
+      return { offset: index - middle, left: weight * Math.cos(angle) * Math.SQRT2, right: weight * Math.sin(angle) * Math.SQRT2 };
     });
     let read = ((order * 0.377 + above * 0.11) % 1) * loop.length;
     const first = Math.max(0, Math.floor(-start / BLOCK) * BLOCK);
@@ -135,10 +135,15 @@ export const bowed = (
       const turns = turnsAt(note.split, step);
       const move = (turnsAt(note.split, ahead) - turns) / BLOCK;
       const rate = hz(pitchAt(note, step) + above) / loop.hertz;
+      const shares = sharesAt(step);
+      const nextShares = sharesAt(ahead);
       const time = base;
       for (const { offset, left, right } of partials) {
         const from = offset * turns * 2 * Math.PI;
         const by = offset * move * 2 * Math.PI;
+        const which = offset === 0 ? 0 : 1;
+        const share = shares[which];
+        const shareStep = (nextShares[which] - share) / BLOCK;
         for (let index = 0; index < count; index += 1) {
           const place = start + time + index;
           if (place < 0) continue;
@@ -150,7 +155,7 @@ export const bowed = (
           const age = time + index;
           const rise = age < attack ? age / attack : 1;
           const fall = age < held ? 1 : 1 - (age - held) / release;
-          const level = Math.sin((rise * Math.PI) / 2) * fall * fall * note.vel;
+          const level = Math.sin((rise * Math.PI) / 2) * fall * fall * note.vel * (share + shareStep * index);
           const cos = Math.cos(from + by * index);
           const sin = Math.sin(from + by * index);
           const [leftReal, leftImaginary] = loop.left;

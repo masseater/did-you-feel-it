@@ -4,6 +4,7 @@ export type RingNote = Note & {
   split: number | ReadonlyArray<readonly [step: number, perBar: number]>;
   weights: readonly number[];
   spread: number;
+  depth?: Shade;
   attackSec?: number;
   releaseSec?: number;
   slide?: { from: number; to: number; midi: number };
@@ -66,6 +67,16 @@ export const turnsAt = (split: RingNote["split"], step: number): number => {
   return turns;
 };
 
+export const sharesOf = (note: RingNote): ((step: number) => readonly [middle: number, side: number]) => {
+  const depth = readerOf(note.depth ?? [[0, 1]]);
+  const middle = (note.weights.length - 1) / 2;
+  return (step) => {
+    const deep = depth(step);
+    const power = Math.sqrt(note.weights.reduce((total, weight, index) => total + (index === middle ? weight : weight * deep) ** 2, 0));
+    return [1 / power, deep / power];
+  };
+};
+
 export const pitchAt = (note: RingNote, step: number): number => {
   if (note.slide === undefined) return note.midi;
   const { from, to, midi } = note.slide;
@@ -85,31 +96,36 @@ export const ring = (grid: Grid, notes: readonly RingNote[], bright: Shade): Ste
     const shade = readerOf(bright);
     const [softShape, brightShape] = shapesFor(hz(Math.max(note.midi, note.slide?.midi ?? note.midi)));
     const middle = (note.weights.length - 1) / 2;
-    const power = Math.sqrt(note.weights.reduce((total, weight) => total + weight * weight, 0));
+    const sharesAt = sharesOf(note);
     const partials = note.weights.map((weight, index) => {
       const place = middle === 0 ? 0 : ((index - middle) / middle) * note.spread;
       const angle = ((place + 1) * Math.PI) / 4;
       return {
         offset: index - middle,
-        left: (weight / power) * Math.cos(angle) * Math.SQRT2,
-        right: (weight / power) * Math.sin(angle) * Math.SQRT2,
+        left: weight * Math.cos(angle) * Math.SQRT2,
+        right: weight * Math.sin(angle) * Math.SQRT2,
       };
     });
     let phase = 0;
     let turns = turnsAt(note.split, grid.stepOf(start / SR));
     let frequency = hz(pitchAt(note, note.step));
     let mix = shade(note.step);
+    let shares = sharesAt(note.step);
     for (let base = 0; base < end; base += BLOCK) {
       const count = Math.min(BLOCK, end - base);
       const ahead = grid.stepOf((start + base + BLOCK) / SR);
       const nextTurns = turnsAt(note.split, ahead);
       const nextFrequency = hz(pitchAt(note, ahead));
       const nextMix = shade(ahead);
+      const nextShares = sharesAt(ahead);
       const turnStep = (nextTurns - turns) / BLOCK;
       const pitchStep = (nextFrequency - frequency) / BLOCK;
       const mixStep = (nextMix - mix) / BLOCK;
       for (const { offset, left, right } of partials) {
         let local = phase;
+        const which = offset === 0 ? 0 : 1;
+        const share = shares[which];
+        const shareStep = (nextShares[which] - share) / BLOCK;
         for (let index = 0; index < count; index += 1) {
           const time = base + index;
           const turned = local + offset * (turns + turnStep * index);
@@ -121,7 +137,7 @@ export const ring = (grid: Grid, notes: readonly RingNote[], bright: Shade): Ste
           const rise = time < attack ? time / attack : 1;
           const fall = time < held ? 1 : 1 - (time - held) / release;
           const level = rise * rise * (3 - 2 * rise) * fall * fall * note.vel;
-          const value = (soft + (hard - soft) * (mix + mixStep * index)) * level;
+          const value = (soft + (hard - soft) * (mix + mixStep * index)) * level * (share + shareStep * index);
           out.left[start + time]! += value * left;
           out.right[start + time]! += value * right;
           local += (frequency + pitchStep * index) / SR;
@@ -132,6 +148,7 @@ export const ring = (grid: Grid, notes: readonly RingNote[], bright: Shade): Ste
       turns = nextTurns;
       frequency = nextFrequency;
       mix = nextMix;
+      shares = nextShares;
     }
   }
   return out;

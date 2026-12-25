@@ -581,7 +581,7 @@ export default defineSong({
         const behind = windows(grid, [walls], 0, (local) =>
           width(gained(lowpass(slice(pressed, local.offset, local.offset + local.length), 1900, 12), -3), 0.5),
         );
-        const open = scale(pressed, gainOf(grid, [[at(walls[0]), 0], [at(walls[0]), -90], [at(walls[1]), -90], [at(walls[1]), 0]], 4000));
+        const open = scale(pressed, gainOf(grid, [[at(walls[1]), -90], [at(walls[1]), 0]], 4000));
         return sum(clip(open, { ceilingDb: -0.5, softness: 0.3 }), behind);
       },
       sends: { room: -20 },
