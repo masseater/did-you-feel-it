@@ -270,12 +270,14 @@ export default defineSong({
       kind: "drum",
       midiKey: 45,
       events: fills,
-      render: ({ grid }) =>
-        sum(
-          scale(strike(grid, fillHits("rim"), rimHit(), { velocityDb: 20, pan: (_, index) => (index % 2 === 0 ? 0.25 : -0.25) }), db(-3)),
-          scale(strike(grid, fillHits("drum"), skinHit(), { velocityDb: 20, pan: (_, index) => (index % 2 === 0 ? -0.3 : 0.3) }), db(-1)),
-          scale(strike(grid, fillHits("hull"), hullHit(), { velocityDb: 20, pan: (_, index) => (index % 2 === 0 ? 0.35 : -0.35) }), db(-2)),
-        ),
+      render: ({ grid }) => {
+        const dry = sum(
+          scale(strike(grid, fillHits("rim"), rimHit(), { velocityDb: 20, pan: (_, index) => (index % 2 === 0 ? 0.25 : -0.25) }), db(-1)),
+          scale(strike(grid, fillHits("drum"), skinHit(), { velocityDb: 20, pan: (_, index) => (index % 2 === 0 ? -0.3 : 0.3) }), db(1)),
+          scale(strike(grid, fillHits("hull"), hullHit(), { velocityDb: 20, pan: (_, index) => (index % 2 === 0 ? 0.35 : -0.35) }), db(1)),
+        );
+        return sum(dry, scale(reverb(dry, { decaySec: 2.4, size: 1.1, preDelayMs: 20, dampHz: 3200, lowCutHz: 180 }), db(-7)));
+      },
     },
     hat: {
       stem: "hats",

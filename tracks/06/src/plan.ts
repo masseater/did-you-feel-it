@@ -367,7 +367,7 @@ export const FILLS: readonly Fill[] = [
   { to: 175, unit: 2, by: "hull", vel: 1 },
 ];
 
-export const fillHits = (by: Fill["by"]): Hit[] => FILLS.filter((fill) => fill.by === by).flatMap((fill) => loosen(fill.to, { unit: fill.unit, vel: fill.vel }));
+export const fillHits = (by: Fill["by"]): Hit[] => FILLS.filter((fill) => fill.by === by).flatMap((fill) => loosen(fill.to, { unit: fill.unit, vel: fill.vel, softer: 0.93 }));
 
 export const KNOCKS: readonly Hit[] = DROPS.map((bar) => knockAt(TRACK, bar));
 
