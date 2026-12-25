@@ -1,0 +1,172 @@
+import type { Moves } from "../../mv/stage/src/pose.ts";
+import { Trace } from "../../mv/stage/src/trace.ts";
+import { Crowd, knock, lengthOf, lettering, place, TITLES } from "../../trailer/src/marks.ts";
+import { ink, wordOf } from "../../trailer/src/pen.ts";
+import { damped, dice, recordOf, SOLID } from "../../trailer/src/records.ts";
+import { arriving, cues, expose, hearing, PLAYS, stepped, type Desk, type Shot } from "../../trailer/src/rows.ts";
+import { inRow, type Phrase, type SongPath, type Tune } from "./sheet.ts";
+
+type Span = { from: number; to: number; line: number };
+
+const GAP = 0.62;
+const NOTE = 62;
+const OVER = 236;
+const AHEAD = 110;
+
+export const wordsOf = (tune: Tune, path: SongPath) => {
+  const trace = new Trace();
+  const spans: Span[] = [];
+  tune.said.forEach(({ words, silent }, turn) => {
+    const drawn = words.map(([text], index) => wordOf(text, tune.line * 13 + turn * 3 + index * 5 + 2));
+    const spot = path.spot(words[0]![1]);
+    const units = drawn.reduce((sum, word) => sum + word.end + GAP, -GAP);
+    const held = silent && tune.waits.find(([knock, drop]) => words[0]![1] >= knock - 0.05 && words[0]![1] < drop);
+    const scale = held ? Math.min(84, (path.spot(held[1]).x - spot.x - 70) / units) : NOTE;
+    const long = units * scale;
+    const start = silent ? spot.x : Math.min(spot.x + AHEAD, path.wide - 90 - long);
+    let free = start;
+    const y = spot.y + (silent ? 44 : tune.line === 6 ? OVER - 640 : OVER);
+    words.forEach(([, sec], index) => {
+      const x = silent ? Math.max(free, Math.min(path.spot(sec).x, start + long - drawn.slice(index).reduce((sum, word) => sum + word.end + GAP, -GAP) * scale)) : free;
+      free = x + (drawn[index]!.end + GAP) * scale;
+      const pace = Math.min(0.3, (words[index + 1]?.[1] ?? sec + 0.34) - sec);
+      ink(trace, drawn[index]!, x, y, scale, (u) => sec + u * pace);
+    });
+    spans.push({ from: start - 90, to: start + long + (silent ? 0 : 60), line: spot.line });
+  });
+  return { trace, spans };
+};
+
+const TITLE = 150;
+const FACT = 74;
+
+export const titleOf = (tune: Tune, path: SongPath, fact: string) => {
+  const trace = new Trace();
+  const lines = TITLES[tune.line]!;
+  const seed = tune.line * 7 + 3;
+  const wide = Math.max(...lines.map((text) => lengthOf(text, seed) * TITLE), lengthOf(fact, seed) * FACT);
+  const from = path.spot(0).x - 150 - wide;
+  const y = path.base(from);
+  const total = lines.join("").length + fact.length;
+  let written = 0;
+  const write = (text: string, height: number, scale: number) => {
+    const [start, part] = [written / total, text.length / total];
+    written += text.length;
+    lettering(trace, text, from, y + height, scale, seed, (u) => (start + u * part) * 1.6 - 1.5);
+  };
+  lines.forEach((text, index) => write(text, 110 + (lines.length - 1 - index) * TITLE * 2.55, TITLE));
+  write(fact, -210, FACT);
+  return { trace, wide };
+};
+
+const STROKE = 8.5;
+const TALL = 205;
+const WEEK = [35, 140];
+
+const zigzag = (tune: Tune) => {
+  const { score } = tune;
+  const cells = Array.from({ length: Math.floor(score.seconds * 20) }, (_, index) => score.loud(index / 20)).sort((a, b) => a - b);
+  const most = Math.max(0.02, cells[Math.floor(cells.length * 0.94)]!);
+  return (sec: number, stroke: number) => (4 + TALL * (tune.line === 6 ? 0.42 : 1) * Math.min(1.12, score.loud(sec) / most) ** 0.72 * (0.42 + 0.58 * dice(stroke + tune.line * 1000))) * (stroke % 2 ? 1 : -1);
+};
+
+const day = (tune: Tune, sec: number, stroke: number) => {
+  const at = sec / tune.bar;
+  const bar = Math.floor(at + 1e-4);
+  const still = bar >= WEEK[0]! && bar < WEEK[1]!;
+  const high = still ? 46 : bar % 7 < 5 ? 116 : 30;
+  return (stroke % 2 ? 1 : -1) * (high * Math.sin(Math.PI * Math.min(1, Math.max(0, at - bar))) ** 0.7 + 6) * (0.45 + 0.55 * dice(stroke));
+};
+
+export const groundOf = (tune: Tune, path: SongPath) => {
+  const { score, row, line, phrases } = tune;
+  const trace = new Trace();
+  const heavy = new Trace();
+  const tall = zigzag(tune);
+  const fine = line === SOLID ? 480 : 240;
+  const records = new Map<Phrase, ReturnType<typeof recordOf>>();
+  const recordIn = (phrase: Phrase) => {
+    const known = records.get(phrase);
+    if (known) return known;
+    const made = recordOf(score, { ...row, drop: phrase.from, end: phrase.to }, line === 10 ? 0 : line);
+    records.set(phrase, made);
+    return made;
+  };
+  let last = -1e9;
+  let stroke = 0;
+  let solid = false;
+  let line_ = -1;
+  let after = -1e9;
+  const last_ = phrases.at(-1)!;
+  for (let index = 0; index < score.seconds * fine; index++) {
+    const sec = index / fine;
+    const { x, y, line: now } = path.spot(sec);
+    if (now !== line_) {
+      trace.lift(4);
+      heavy.lift(4);
+      line_ = now;
+      last = -1e9;
+    }
+    if (x < 26 || x > path.wide - 26) continue;
+    const phrase = tune.phraseAt(sec);
+    if (tune.held(sec)) {
+      if (x - last < 20) continue;
+      if (solid) trace.lift();
+      solid = false;
+      last = x;
+      trace.add(x, y, 0, sec);
+      continue;
+    }
+    const jagged = line === 10 || !phrase.beat;
+    if (jagged && x - last < STROKE) continue;
+    if (jagged || x - last > 3 || line === SOLID) {
+      last = x;
+      if (jagged) stroke++;
+      const thick = line === SOLID && phrase.beat;
+      if (phrase.beat) after = sec;
+      const past = sec - after;
+      const settle = !phrase.beat && past < 1 && sec < last_.to ? 150 * damped(past) : 0;
+      const wave = !phrase.beat ? tall(sec, stroke) + settle : line === 10 ? day(tune, sec, stroke) : recordIn(phrase).wave(sec, inRow(phrase, sec), stroke);
+      if (thick !== solid) (thick ? trace : heavy).lift();
+      solid = thick;
+      (thick ? heavy : trace).add(x, y, wave, sec);
+    }
+  }
+  trace.lift(4);
+  heavy.lift(4);
+  return { trace, heavy };
+};
+
+export const knocksOf = (tune: Tune, path: SongPath) => {
+  const trace = new Trace();
+  for (const [sec] of tune.waits) {
+    const { x, y } = path.spot(sec);
+    knock(trace, x, y, sec, tune.line === 6 ? -1 : 1);
+  }
+  return trace;
+};
+
+const MORE = ["snare", "kick"];
+
+const strolling = (desk: Desk) => expose(desk, cues(desk, ["kick", "snare"]), (sec) => stepped(desk.moves, "walker", desk.path.far(sec)));
+
+export const crowdOf = function* (tune: Tune, path: SongPath, moves: Moves, spans: Span[]) {
+  const { score, row, line, phrases } = tune;
+  const crowd = new Crowd();
+  const opened = phrases.findIndex((phrase) => phrase.drop && phrase.from > tune.waits[0]![0]);
+  const inside = ({ strike }: Shot) => {
+    const { x, line: on } = path.spot(strike);
+    return spans.some((span) => span.line === on && x > span.from && x < span.to);
+  };
+  for (const phrase of phrases) {
+    const desk: Desk = { score, row: { ...row, from: phrase.from, knock: phrase.from, drop: phrase.from, end: phrase.to - 0.026 }, line, path, moves, flowing: !phrase.drop };
+    const play = line === 11 ? hearing : line === 1 && (!phrase.beat || phrases.indexOf(phrase) < opened) ? strolling : PLAYS[line]!;
+    let shots = play(desk);
+    const struck = new Set(shots.map((shot) => shot.strike)).size;
+    if (phrase.beat && struck < phrase.bars * 1.8) shots = play({ ...desk, more: MORE });
+    place(crowd, shots.filter((shot) => !inside(shot)), line);
+    yield crowd;
+  }
+  if (line === 11) place(crowd, arriving({ score, row, line, path, moves }), line);
+  return crowd;
+};

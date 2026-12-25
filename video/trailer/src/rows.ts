@@ -7,10 +7,10 @@ import { SIZE, type Path } from "./sheet.ts";
 
 export type Cue = { sec: number; strong: boolean };
 export type Shot = { sec: number; strike: number; line: number; pose: Pose; prop?: Prop; x: number; y: number; flip: number; size: number; bold: number; thin: number; body: number; shade: number; trail: boolean };
-export type Desk = { score: Score; row: Row; line: number; path: Path; moves: Moves };
+export type Desk = { score: Score; row: Row; line: number; path: Pick<Path, "far" | "spot">; moves: Moves; more?: string[]; flowing?: boolean };
 
 type Look = { bold?: number; thin?: number; body?: number; shade?: number; size?: number; flip?: number; subs?: number; ahead?: number; up?: number; still?: { x: number; y: number } };
-type Pick = (sec: number, index: number) => { pose: Pose; prop?: Prop; lean?: number };
+export type Choice = (sec: number, index: number) => { pose: Pose; prop?: Prop; lean?: number };
 
 const CARRIED = -0.42;
 const SHUTTER = 0.0165;
@@ -19,10 +19,10 @@ const BEAT = new Set(["kick", "snare", "claps", "halt", "impact"]);
 export const beatOf = (row: Row, sec: number) => (sec - row.drop) / (row.step * 4);
 export const through = (row: Row, sec: number) => clamp((sec - row.drop) / (row.end - row.drop));
 
-export const cues = ({ score, row }: Desk, parts: string[], options: { from?: number; to?: number; gap?: number; strong?: string[] } = {}): Cue[] => {
+export const cues = ({ score, row, more = [] }: Desk, parts: string[], options: { from?: number; to?: number; gap?: number; strong?: string[] } = {}): Cue[] => {
   const { from = row.drop - 0.02, to = row.end + 0.02, gap = 0.03 } = options;
   const strong = options.strong ? new Set(options.strong) : BEAT;
-  const all = parts.flatMap((part) => score.hits(row, [part], { from, to }).map((hit) => ({ sec: hit.sec, strong: strong.has(part) }))).sort((a, b) => a.sec - b.sec);
+  const all = [...new Set([...parts, ...more])].flatMap((part) => score.hits(row, [part], { from, to }).map((hit) => ({ sec: hit.sec, strong: strong.has(part) }))).sort((a, b) => a.sec - b.sec);
   const kept: Cue[] = [];
   for (const cue of all) {
     const last = kept.at(-1);
@@ -32,9 +32,9 @@ export const cues = ({ score, row }: Desk, parts: string[], options: { from?: nu
   return kept;
 };
 
-const expose = ({ row, line, path }: Desk, list: Cue[], pick: Pick, look: Look = {}): Shot[] =>
+export const expose = ({ row, line, path, flowing }: Desk, list: Cue[], pick: Choice, look: Look = {}): Shot[] =>
   list.flatMap(({ sec, strong }, index) => {
-    const landing = Math.abs(sec - row.drop) < 0.02;
+    const landing = !flowing && Math.abs(sec - row.drop) < 0.02;
     const { bold = landing ? 6.6 : strong ? 4.9 : 3, thin = landing ? 3.4 : strong ? 2.35 : 1.5, body = 0.9, shade = 1, size = 1, flip = 1, subs = 2, ahead = 0, up = 0, still } = look;
     return Array.from({ length: subs + 1 }, (_, count): Shot => {
       const sub = subs - count;
@@ -68,14 +68,14 @@ const looped = (moves: Moves, name: Name, turn: number) => {
   return { pose: posed(moves, name, turn), ...(prop ? { prop } : {}) };
 };
 
-const played = (moves: Moves, name: Name, sec: number) => {
+export const played = (moves: Moves, name: Name, sec: number) => {
   const clip = clipOf(moves, PEOPLE[name].clip);
   const pose = posed(moves, name, clamp(sec, 0.05, clip.count / clip.rate - 0.1));
   const prop = propOf(name);
   return { pose, ...(prop ? { prop } : {}), lean: read(pose, "Pelvis")[0] };
 };
 
-const stepped = (moves: Moves, name: Name, far: number, size = 1) => looped(moves, name, far / (clipOf(moves, PEOPLE[name].clip).stride * SIZE * size));
+export const stepped = (moves: Moves, name: Name, far: number, size = 1) => looped(moves, name, far / (clipOf(moves, PEOPLE[name].clip).stride * SIZE * size));
 
 const fall = (pose: Pose): Pose => {
   for (let at = 0; at < pose.length; at += 3) {
@@ -85,7 +85,7 @@ const fall = (pose: Pose): Pose => {
   return pose;
 };
 
-const film = ({ row }: Desk, rate: number, from: number, strong: Cue[]): Cue[] => {
+export const film = ({ row }: Desk, rate: number, from: number, strong: Cue[]): Cue[] => {
   const count = Math.floor((row.end - from) * rate + 1e-6);
   const frames = Array.from({ length: count + 1 }, (_, index): Cue => ({ sec: from + index / rate, strong: false }));
   for (const cue of strong) {
@@ -108,10 +108,10 @@ const waiting = (desk: Desk) => {
 const walking = (desk: Desk) => {
   const { moves, path, row } = desk;
   const beats = cues(desk, ["kick", "snare"]);
-  const pick: Pick = (sec) => stepped(moves, "walker", path.far(sec));
-  const frames = film(desk, 30, row.drop + row.step * 4, beats);
+  const pick: Choice = (sec) => stepped(moves, "walker", path.far(sec));
+  const frames = film(desk, 30, row.drop + (desk.flowing ? 0 : row.step * 4), beats);
   return [
-    ...expose(desk, beats.slice(0, 1), pick),
+    ...(desk.flowing ? [] : expose(desk, beats.slice(0, 1), pick)),
     ...frames.flatMap((cue) => expose(desk, [cue], pick, cue.strong ? { bold: 4, thin: 2.1, body: 0.9, subs: 0 } : { bold: 2, thin: 0.95, body: 0.3, shade: 0.72, subs: 0 })),
   ];
 };
@@ -160,7 +160,7 @@ const calling = (desk: Desk) => {
 const dancing = (desk: Desk) => {
   const { moves, row } = desk;
   const hits = cues(desk, ["trumpet", "growl", "claps", "clap"], { strong: ["trumpet", "growl"] });
-  const pick = (name: Name, phase: number): Pick => (sec) => looped(moves, name, beatOf(row, sec) / 3 + phase);
+  const pick = (name: Name, phase: number): Choice => (sec) => looped(moves, name, beatOf(row, sec) / 3 + phase);
   const pair = (index: number): [Name, Name] => (index % 2 ? ["partner", "dancer"] : ["dancer", "partner"]);
   return [
     ...hits.flatMap((cue, index) => expose(desk, [cue], pick(pair(index)[1], index * 0.37), { size: 0.7, ahead: -0.5, up: 34, bold: 1.9, thin: 1.1, shade: 0.5, subs: 0 })),
@@ -239,11 +239,11 @@ export const pileOf = (score: Score) => {
   return tonics(score).filter((sec) => sec < row.drop - 1);
 };
 
-const listening = (desk: Desk) => {
+export const arriving = (desk: Desk) => {
   const { moves, path, row, score } = desk;
   const piled = pileOf(score);
   const each = CAST.length / ANSWERS.length;
-  const arriving = piled.flatMap((sec, index) => {
+  return piled.flatMap((sec, index) => {
     const who = CAST[index]!;
     const still = path.spot(sec);
     const own = [0.31, 0.77, 0.12, 0.58, 0.9, 0.44, 0.05, 0.66, 0.25, 0.83, 0.5, 0.17][index % 12]!;
@@ -261,7 +261,10 @@ const listening = (desk: Desk) => {
       ...expose(desk, [{ sec: answer, strong: true }], (at) => standing(moves, who, LATER + at - answer), { still, bold: 5.6, thin: 3 }),
     ];
   });
-  return [...arriving, ...expose(desk, cues(desk, ["kick", "snare", "lead"], { gap: 0.08 }), (sec) => played(moves, "listener", mix(0.3, 6.2, through(row, sec))))];
 };
+
+export const hearing = (desk: Desk) => expose(desk, cues(desk, ["kick", "snare", "lead"], { gap: 0.08 }), (sec) => played(desk.moves, "listener", mix(0.3, 6.2, through(desk.row, sec))));
+
+const listening = (desk: Desk) => [...arriving(desk), ...hearing(desk)];
 
 export const PLAYS = [waiting, walking, saturated, waking, sheltering, sweeping, calling, dancing, rocking, carrying, homely, listening];

@@ -12,7 +12,7 @@ export const layoutOf = (w: number, h: number): Layout => {
   return { w, h, tall, unit: tall ? w / 1080 : Math.min(w / 1920, h / 1080) };
 };
 
-export type Shot = { tip: [number, number]; at: [number, number]; zoom: number; drum: number; turn: number; lean: number; flat: boolean; over: boolean; sway?: number; endless?: true; pen?: { lift?: number; show?: number; flex?: [number, number] } };
+export type Shot = { tip: [number, number]; at: [number, number]; zoom: number; drum: number; turn: number; lean: number; flat: boolean; over: boolean; sway?: number; endless?: true; sheet?: { wide?: number; foot?: number }; pen?: { lift?: number; show?: number; flex?: [number, number] } };
 
 type Frame = [zoom: number, x: number, y: number];
 type When = number | "title" | "knock" | "half" | { word: number } | { hit: string; after: number };

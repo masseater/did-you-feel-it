@@ -37,6 +37,7 @@ export class Score {
   readonly extras: Extra[];
   readonly notes: Note[];
   readonly overview: Uint8Array;
+  readonly head: Record<string, unknown>;
   private readonly low: Int8Array;
   private readonly force: Uint8Array;
   private readonly rate: number;
@@ -45,6 +46,7 @@ export class Score {
   constructor(buffer: ArrayBuffer) {
     const size = new DataView(buffer).getUint32(0, true);
     const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, size))) as Head;
+    this.head = head;
     this.seconds = head.seconds;
     this.extras = head.extras ?? [];
     this.notes = head.notes ?? [];

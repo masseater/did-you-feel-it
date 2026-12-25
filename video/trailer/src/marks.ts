@@ -4,7 +4,7 @@ import type { Moves } from "../../mv/stage/src/pose.ts";
 import { Trace } from "../../mv/stage/src/trace.ts";
 import { clamp, smooth } from "../../mv/stage/src/track.ts";
 import { damped, dice, HANG, recordOf, SOLID } from "./records.ts";
-import { PLAYS, sheared } from "./rows.ts";
+import { PLAYS, sheared, type Shot } from "./rows.ts";
 import { tonics, type Row, type Score } from "./score.ts";
 import type { Closing } from "./closing.ts";
 import { ink, wordOf } from "./pen.ts";
@@ -45,14 +45,15 @@ export class Crowd {
   }
 }
 
+export const place = (crowd: Crowd, shots: Shot[], line: number) => {
+  for (const { sec, strike, pose, x, y, flip, size, bold, thin, body, shade, trail, prop } of shots) {
+    crowd.add({ pose, x, y, size, flip, birth: sec, until: sec + 0.02, bold, thin, body, shade, fade: 0.3, group: line, strike }, { line, trail, loud: bold > 6, ...(prop ? { prop } : {}) });
+  }
+};
+
 export const crowdOf = (score: Score, path: Path, moves: Moves) => {
   const crowd = new Crowd();
-  score.rows.forEach((row, line) => {
-    for (const shot of PLAYS[line]!({ score, row, line, path, moves })) {
-      const { sec, strike, pose, x, y, flip, size, bold, thin, body, shade, trail, prop } = shot;
-      crowd.add({ pose, x, y, size, flip, birth: sec, until: sec + 0.02, bold, thin, body, shade, fade: 0.3, group: line, strike }, { line, trail, loud: bold > 6, ...(prop ? { prop } : {}) });
-    }
-  });
+  score.rows.forEach((row, line) => place(crowd, PLAYS[line]!({ score, row, line, path, moves }), line));
   return crowd;
 };
 
@@ -215,19 +216,19 @@ export const groundLine = (score: Score, path: Path) => {
   return { trace, heavy };
 };
 
+export const knock = (trace: Trace, x: number, y: number, sec: number, down: number) => {
+  for (const [dx, low, high] of [[0, -190, 420], [11, -110, 330], [-9, -80, 250]] as const) {
+    trace.add(x + dx, y + low * down, 1, sec);
+    trace.add(x + dx * 0.6, y + ((low + high) / 2) * down, 1, sec);
+    trace.add(x + dx * 0.4, y + high * down, 1, sec);
+    trace.lift();
+  }
+};
+
 export const knocks = (score: Score) => {
   const trace = new Trace();
   score.rows.forEach((row, line) => {
-    if (row.wait === 0) return;
-    const x = knockOf(row);
-    const down = line === 6 ? -1 : 1;
-    const y = baseOf(line) + (line === 6 ? HANG : 0);
-    for (const [dx, low, high] of [[0, -190, 420], [11, -110, 330], [-9, -80, 250]] as const) {
-      trace.add(x + dx, y + low * down, 1, row.knock);
-      trace.add(x + dx * 0.6, y + ((low + high) / 2) * down, 1, row.knock);
-      trace.add(x + dx * 0.4, y + high * down, 1, row.knock);
-      trace.lift();
-    }
+    if (row.wait) knock(trace, knockOf(row), baseOf(line) + (line === 6 ? HANG : 0), row.knock, line === 6 ? -1 : 1);
   });
   return trace;
 };

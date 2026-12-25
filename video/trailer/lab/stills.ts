@@ -7,6 +7,7 @@ const shape = given.text("shape", "wide");
 const workers = given.number("workers", 3);
 const shrink = given.number("shrink", 1);
 const kind = given.text("kind", "jpg");
+const address = "http://127.0.0.1:5299" + given.text("page", "/trailer/lab/film.html");
 const columns = given.number("sheet", 0);
 const cell = given.number("cell", 0);
 const keep = given.on("keep") || !columns;
@@ -23,7 +24,7 @@ mkdirSync(out, { recursive: true });
 const browser = await launch();
 if (shares.length) {
   const page = await browser.newPage();
-  await page.goto("http://127.0.0.1:5299/trailer/lab/film.html");
+  await page.goto(address);
   await page.waitForFunction(() => (window as unknown as { done?: boolean }).done === true, null, { timeout: 60000 });
   const times = await page.evaluate(() => {
     const { film } = window as unknown as { film: { camera: { cutTimes: number[] }; closing: { dark: number } } };
@@ -44,7 +45,7 @@ await Promise.all(
     const page = await browser.newPage({ viewport: { width: 200, height: 200 } });
     page.on("console", (message) => message.type() === "error" && console.log(message.text()));
     page.on("pageerror", (error) => console.log("ERROR", error.message));
-    await page.goto("http://127.0.0.1:5299/trailer/lab/film.html");
+    await page.goto(address);
     await page.waitForFunction(() => (window as unknown as { done?: boolean }).done === true, null, { timeout: 60000 });
     for (let job = queue.shift(); job; job = queue.shift()) {
       const start = Date.now();

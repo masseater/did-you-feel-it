@@ -1,6 +1,7 @@
 import { bindTexture, link, type GL, type Program } from "../../mv/stage/src/gl.ts";
 import { project, type View } from "../../mv/stage/src/view.ts";
-import { FOOT, MARGIN, TOP, WIDE } from "./sheet.ts";
+
+export type Bounds = { left: number; right: number; top: number; foot: number };
 
 const FLAT = `
 in vec2 aAt;
@@ -58,11 +59,11 @@ export class Outside {
     gl.bindVertexArray(null);
   }
 
-  void(view: View, size: [number, number], tone: number) {
+  void(view: View, size: [number, number], tone: number, edge: Bounds) {
     const [w, h] = size;
     if (view.drum <= 0) {
-      const [left, low] = project(view, -MARGIN, FOOT - MARGIN);
-      const [right, high] = project(view, WIDE + MARGIN, TOP + MARGIN);
+      const [left, low] = project(view, edge.left, edge.foot);
+      const [right, high] = project(view, edge.right, edge.top);
       const box = (x0: number, y0: number, x1: number, y1: number) => x1 > x0 && y1 > y0 && this.fill([x0, y0, x1, y0, x0, y1, x1, y1], size, tone);
       box(0, 0, Math.min(w, left), h);
       box(Math.max(0, right), 0, w, h);
@@ -72,7 +73,7 @@ export class Outside {
     }
     const half = view.drum * Math.acos(view.drum / view.reach);
     const middle = view.at[0] - view.turn * view.drum;
-    for (const [level, far] of [[TOP + MARGIN, h + 4], [FOOT - MARGIN, -4]] as const) {
+    for (const [level, far] of [[edge.top, h + 4], [edge.foot, -4]] as const) {
       const rim = Array.from({ length: STEPS + 1 }, (_, index) => project(view, middle - half + (2 * half * index) / STEPS, level));
       if (rim.every((spot) => (far > 0 ? spot[1] > h : spot[1] < 0))) continue;
       const [first, last] = [rim[0]!, rim.at(-1)!];
