@@ -84,3 +84,9 @@ npm run clips
 ## 直す
 
 絵の決まりは [look.md](../look.md)、場面の組み方は [SCENES.md](SCENES.md)、トレーラーと共有する描画部品は [stage/README.md](stage/README.md) にあります。
+
+トレーラーとアルバムのページも、`stage/src/` と `src/player/` などの部品をここから読み込みます。名前や引数を変えたら、トレーラーの型の検査も通します。
+
+```sh
+npm --prefix ../trailer run types
+```
