@@ -3,10 +3,10 @@ import { engraved } from "../../stage/src/figure.ts";
 import { nod, put, read, strike, holdCup, type Pose } from "../../stage/src/pose.ts";
 import { Trace } from "../../stage/src/trace.ts";
 import { smooth, Track } from "../../stage/src/track.ts";
-import { drumView, gainOf, LAMP, LIGHT, seen, SIZE, thickness, type Kit, type Layout, type Scene } from "../frame.ts";
+import { drumView, gainOf, heft, LAMP, LIGHT, ridge, seen, SIZE, thickness, voice, type Kit, type Layout, type Scene } from "../frame.ts";
 import { groundTrace, stamp } from "../ink.ts";
 import { needleOf } from "../needle.ts";
-import { question } from "../question.ts";
+import { hushed } from "../question.ts";
 import { Walker } from "../walker.ts";
 
 type Shot = { from: number; draw: (now: number, layout: Layout) => void };
@@ -15,7 +15,8 @@ const WATER = 0.077;
 const HOLD = 1.06;
 
 export const fusion = ({ song, moves, stage }: Kit): Scene => {
-  const { from, to, bar } = song.section("build1");
+  const { to, bar } = song.section("build1");
+  const from = song.at(bar + 1);
   const { gl } = stage;
   const walker = new Walker(song, moves);
   const needle = needleOf(song);
@@ -79,19 +80,13 @@ export const fusion = ({ song, moves, stage }: Kit): Scene => {
 
   const fuse = (since: number): Shot => {
     const screams = song.hits("screams", { tag: "scream-2" });
-    const halt = song.at(35);
-    const knock = song.hits("knock", { from, to })[0]!.sec;
-    const words = song.hits("question", { from, to }).map((hit) => hit.sec);
-    const asked = question({ from: words[0]!, to: words[3]!, words: [words[1]!, words[2]!], scale: 54, swing: 40 });
+    const { halt, knock, asked, speed, rise } = hushed(song, { from, to, pace: walker.pace, scale: 43 });
     const around = walker.pace * song.bar * 9;
     const radius = around / (Math.PI * 2);
     const pitch = 640;
     const slope = pitch / around;
     const start = song.at(bar - 14);
-    const whip = 620 / (words[0]! - knock - 0.02);
-    const speed = (sec: number) => (sec < halt ? walker.pace : sec < knock + 0.02 ? 0 : sec < words[0]! ? whip : 360);
-    const jolt = (sec: number) => (sec < halt || sec > knock ? 0 : 34 * Math.sin((sec - halt) * Math.PI * 2 * 5.8) * 0.5 ** ((sec - halt) * 5.8));
-    const track = new Track(start, to + 0.3, speed, (sec, x) => -slope * x + asked.settle(sec) + jolt(sec), { writings: [asked.writing] });
+    const track = new Track(start, to + 0.3, speed, (sec, x) => -slope * x + rise(sec), { writings: [asked.writing] });
     const line = groundTrace(track, song, { wave: (sec) => (sec < halt ? song.wave(sec) : 0), skip: asked.lifted });
     const marks = new Trace();
     asked.dots(marks, track, slope);
@@ -143,20 +138,26 @@ export const fusion = ({ song, moves, stage }: Kit): Scene => {
     const points = line.table(gl);
     const dots = marks.table(gl);
     const end = track.y(to);
+    const spoken = line.upTo(asked.from);
+    const fresh = line.upTo(knock);
     return {
       from: since,
       draw: (now, layout) => {
         const stop = now < song.at(28) ? 0 : now < song.at(30) ? 1 : now < song.at(32) ? 2 : now < knock ? 3 : 4;
-        const zoom = (layout.tall ? [0.62, 1.3, 2.7, 1.86, 1.22] : [0.6, 1.0, 2.05, 1.19, 1.19])[stop]!;
+        const zoom = (layout.tall ? [0.62, 1.3, 2.7, 1.86, 1.02] : [0.6, 1.0, 2.05, 1.19, 1.0])[stop]!;
         const turn = [0.7, 0.44, 0.3, 0.36, 0.36][stop]!;
         const view = drumView(layout, [track.x(now), track.y(now)], { zoom, radius, turn, lean: [0.12, 0.09, 0.05, 0.07, 0.07][stop]! });
         const thick = thickness(zoom);
         const shared = { view, size: stage.size, now, grain: stage.grain.texture };
         stage.begin();
-        stage.trace.draw({ ...shared, points: dots, first: 0, last: marks.count, line: { width: 2.6 * thick, press: 0.22, shade: 1 }, tapered: true, seed: 3.1 });
-        stage.trace.draw({ ...shared, points, first: Math.max(0, line.upTo(now) - 24000), last: line.upTo(now), step: zoom < 0.8 ? 2 : 1, line: { width: 2 * thick, swing: 27, press: 0.3, shade: 1 }, soft: 30 });
-        stage.cast.draw({ ...shared, poses, mesh: stop === 0 ? far : stop === 2 ? near : mesh, which: seen(cast, now, view, layout), ink: { width: thick, veil: 0.88, press: 0.4 }, light: LIGHT });
-        stage.finish(view, { bottom: end - 380, top: -slope * track.xs[0]! + 700, soft: 34, ash: 0, gain: gainOf(zoom), needle: needle(now, layout, zoom), lamp: LAMP });
+        stage.trace.draw({ ...shared, points: dots, first: 0, last: marks.count, line: { width: voice(zoom).width * 0.95, press: 0.22, shade: 1 }, tapered: true, seed: 3.1 });
+        const drawn = line.upTo(now);
+        const rough = { swing: 27, press: 0.3, shade: 1 };
+        stage.trace.draw({ ...shared, points, first: stop === 4 ? fresh : Math.max(0, drawn - 24000), last: Math.min(drawn, spoken), step: zoom < 0.8 ? 2 : 1, line: { ...ridge(zoom, 2), ...rough }, soft: 30 });
+        stage.trace.draw({ ...shared, points, first: spoken, last: drawn, line: { ...voice(zoom), ...rough }, soft: 30 });
+        const which = seen(cast, now, view, layout, { since: stop === 4 ? halt - 1e-3 : undefined });
+        stage.cast.draw({ ...shared, poses, mesh: stop === 0 ? far : stop === 2 ? near : mesh, which, heft: heft(cast, which, now, zoom), ink: { width: thick, veil: 0.88, press: 0.4 }, light: LIGHT });
+        stage.finish(view, { bottom: end - (stop === 4 ? 900 : 380), top: -slope * track.xs[0]! + 700, soft: 34, ash: 0, gain: gainOf(zoom), needle: needle(now, layout, zoom), lamp: LAMP });
       },
     };
   };

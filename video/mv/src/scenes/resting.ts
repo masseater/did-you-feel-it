@@ -100,3 +100,23 @@ export const cupMesh = (): Mesh => {
     )
     .mesh();
 };
+
+export const lidMesh = (): Mesh => {
+  const face = { a: "Skull", b: "HeadEnd", c: "Face", lead: 1, smooth: 8 } as const;
+  const sketch = new Sketch()
+    .curve([[0.055, 0.0275], [0.065, 0.0225], [0.078, 0.0212], [0.0895, 0.0255]], { ...face, width: (u) => 0.7 + 0.8 * Math.sin(Math.PI * (0.15 + u * 0.7)), bulge: 0.9 })
+    .curve([[0.05, 0.06], [0.063, 0.0705], [0.079, 0.07], [0.09, 0.062]], { ...face, width: (u) => 0.6 + 1.1 * Math.sin(Math.PI * (0.1 + u * 0.8)), bulge: 0.9 })
+    .curve([[0.092, 0.013], [0.0885, 0.004], [0.093, -0.0035], [0.1, -0.004]], { ...face, width: 0.9, bulge: 0.7 })
+    .curve([[0.083, -0.033], [0.092, -0.029], [0.103, -0.0275]], { ...face, width: (u) => 0.5 + 0.8 * u, bulge: 0.8 })
+    .curve([[-0.012, 0.02], [-0.021, 0.016], [-0.021, 0.001], [-0.013, -0.011]], { ...face, width: 0.8, bulge: 0.5 });
+  for (const [x, y, dx, dy] of [[0.0705, 0.0214, 0.0005, -0.0078], [0.0762, 0.0212, 0.0026, -0.0086], [0.082, 0.0222, 0.0052, -0.0084], [0.0872, 0.0244, 0.0078, -0.0068]] as const)
+    sketch.curve([[x, y], [x + dx * 0.36, y + dy * 0.6], [x + dx, y + dy]], { ...face, width: (u) => 0.75 - 0.5 * u, bulge: 0.7, smooth: 4 });
+  return sketch.mesh();
+};
+
+export const spokeMesh = (): Mesh => {
+  const spine = { joints: ["Pelvis", "Spine", "Spine1", "Neck1", "Head", "HeadEnd"] as Joint[], round: 0.42 };
+  const sketch = new Sketch().strand(spine, () => 0, { steps: 16, width: 1 });
+  for (const dot of [3, 5]) sketch.strand(spine, () => 0, { from: dot - 0.08, to: Math.min(5, dot + 0.08), steps: 1, width: 2.7 });
+  return sketch.mesh();
+};

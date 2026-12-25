@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <title>Thirty a Second – Proof Mass</title>
+    <meta name="claude:search" content="Music video for “Thirty a Second” by Proof Mass, from the album “Did You Feel It?”. Soot-blackened paper runs under a single needle, and every drum hit scratches one pose of a walking person into it; press the hand-scratched play mark and the picture is drawn live in time with the song. Proof Mass の曲「Thirty a Second」のミュージックビデオ。煤で黒くした紙が1本の針の下を流れ、打撃が鳴るたびに歩く人の姿が引っかかれていく。針で書いた再生の印を押すと、曲に合わせてその場で描かれる。">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Proof Mass「Thirty a Second」のミュージックビデオ。煤を付けた紙を1本の針で引っかいた線だけで、曲に合わせてその場で描きます。">
     <meta name="theme-color" content="#0b0a09">
@@ -19,12 +20,12 @@
       button, input { position: absolute; appearance: none; margin: 0; border: 0; padding: 0; opacity: 0; outline: 0; background: none; cursor: inherit; touch-action: none; }
       input { pointer-events: none; }
       [hidden] { display: none; }
-      #note { position: absolute; inset: auto 24px 50%; margin: 0; font: 16px/1.8 sans-serif; text-align: center; pointer-events: none; }
+      #note { position: absolute; inset: auto 24px 50%; margin: 0; font: 16px/1.8 sans-serif; text-align: center; text-wrap: balance; word-break: auto-phrase; pointer-events: none; }
       #said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     </style>
   </head>
   <body>
-    <main>
+    <main data-song="dist/song.mp3">
       <canvas aria-hidden="true"></canvas>
       <button id="go" type="button" aria-label="再生"></button>
       <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="再生位置" hidden>

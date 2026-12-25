@@ -1,6 +1,7 @@
 import type { Trace } from "../stage/src/trace.ts";
-import type { Track, Writing } from "../stage/src/track.ts";
+import { smooth, type Track, type Writing } from "../stage/src/track.ts";
 import { write, type Script } from "../stage/src/hand.ts";
+import type { Song } from "./song.ts";
 
 export type Question = {
   from: number;
@@ -41,5 +42,30 @@ export const question = ({ from, to, words, scale, seed = 11, swing = 44 }: { fr
         trace.lift();
       }
     },
+  };
+};
+
+export const STRIDE = 7.83;
+export const DIP = 65;
+export const EASE = 0.052;
+
+export type Hush = { halt: number; knock: number; asked: Question; speed: (sec: number) => number; rise: (sec: number) => number };
+
+export const hushed = (song: Song, options: { from: number; to: number; pace: number; scale: number; swing?: number }): Hush => {
+  const { from, to, pace, scale, swing = 40 } = options;
+  const hit = song.hits("knock", { from, to })[0]!;
+  const knock = hit.sec;
+  const halt = song.at(hit.bar);
+  const words = song.hits("question", { from: halt, to }).map((one) => one.sec);
+  const asked = question({ from: words[0]!, to: words[3]!, words: [words[1]!, words[2]!], scale, swing });
+  const whip = 620 / (words[0]! - knock - 0.02);
+  const jolt = (sec: number) => (sec < halt || sec > knock ? 0 : 34 * Math.sin((sec - halt) * Math.PI * 2 * 5.8) * 0.5 ** ((sec - halt) * 5.8));
+  const dip = (sec: number) => DIP * smooth(to - 0.2, to - 0.05, sec) * (1 - smooth(to, to + EASE, sec));
+  return {
+    halt,
+    knock,
+    asked,
+    speed: (sec) => (sec < halt ? pace : sec < knock + 0.02 ? 0 : sec < words[0]! ? whip : sec < to ? scale * STRIDE : pace),
+    rise: (sec) => asked.settle(sec) + jolt(sec) - dip(sec),
   };
 };

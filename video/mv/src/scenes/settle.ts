@@ -5,7 +5,7 @@ import { holdCup, nod, read, stand, strike, type Pose } from "../../stage/src/po
 import { Trace } from "../../stage/src/trace.ts";
 import { glide, mix, smooth, Track } from "../../stage/src/track.ts";
 import { flatView, type View } from "../../stage/src/view.ts";
-import { drumView, gainOf, LAMP, LIGHT, seen, SIZE, thickness, type Kit, type Layout, type Scene } from "../frame.ts";
+import { drumView, gainOf, heft, LAMP, LIGHT, ridge, seen, SIZE, thickness, voice, type Kit, type Layout, type Scene } from "../frame.ts";
 import { groundTrace, note, stamp, scribble } from "../ink.ts";
 import { needleOf } from "../needle.ts";
 import { question } from "../question.ts";
@@ -20,6 +20,8 @@ const PASSERS: Array<{ name: Name; off: number; size: number; until: number }> =
   { name: "child", off: 2.6, size: 0.6, until: 3.2 },
   { name: "strider", off: 1.7, size: 1, until: 3.9 },
 ];
+
+const OWN = 9;
 
 export const settle = (kit: Kit): Scene => {
   const { song, moves, stage } = kit;
@@ -71,7 +73,7 @@ export const settle = (kit: Kit): Scene => {
       beats.forEach((hit, index) => {
         if (hit.sec > song.at(bar + until) || (hit.midi && index % 2 === Math.round(off) % 2)) return;
         const strong = hit.midi === 0;
-        marks.push({ sec: hit.sec, run: () => stamp(cast, { sec: hit.sec, force: 0.8, pose: walk(name, size), spot: place(off), size: size * SIZE, subs: 3, bold: strong ? 3.6 : 2.6, thin: strong ? 2.2 : 1.6 }) });
+        marks.push({ sec: hit.sec, run: () => stamp(cast, { sec: hit.sec, force: 0.8, pose: walk(name, size), spot: place(off), size: size * SIZE, group: 1, subs: 3, bold: strong ? 3.6 : 2.6, thin: strong ? 2.2 : 1.6 }) });
       });
     const own: Frame[] = [...riff.filter((hit) => hit.sec < alone - 1e-3), ...kicks.filter((hit) => hit.sec < alone - 1e-3)].map((hit) => ({ sec: hit.sec }));
     for (const sec of glides) if (sec < dark) own.push({ sec });
@@ -83,7 +85,7 @@ export const settle = (kit: Kit): Scene => {
       for (; before < cast.count; before++) props.push("any");
     }
     const passing = cast.count;
-    reel(cast, frames, { pose: stroll, spot: place(0.42), end: dark, bold: 3.2, thin: 1.9, trail: 1 });
+    reel(cast, frames, { pose: stroll, spot: place(0.42), end: dark, bold: 3.2, thin: 2.1, trail: 0, stay: 0.34, group: 2 });
     const drops = [...kicks, ...snare].filter((hit) => hit.sec < alone - 1e-3).map((hit) => hit.sec);
     const rises = glides.filter((sec) => sec >= alone && sec < dark);
     const level = (now: number) => {
@@ -106,9 +108,12 @@ export const settle = (kit: Kit): Scene => {
     const shared = { view, size: stage.size, now, grain: stage.grain.texture };
     const ink = { width: thick, veil: 0.9, press: 0.36 };
     stage.begin();
-    stage.trace.draw({ ...shared, points, first: Math.max(0, line.upTo(now) - 30000), last: line.upTo(now), step: zoom < 0.8 ? 2 : 1, line: { width: 2.2 * thick, swing: 27, press: 0.26, shade: 1 }, soft: 30 });
-    stage.cast.draw({ ...shared, poses, mesh: other, which: seen(cast, now, view, layout, { to: passing }), ink, light: LIGHT });
-    stage.cast.draw({ ...shared, poses, mesh: near, which: seen(cast, now, view, layout, { from: passing }), ink, light: LIGHT });
+    stage.trace.draw({ ...shared, points, first: Math.max(0, line.upTo(now) - 30000), last: line.upTo(now), step: zoom < 0.8 ? 2 : 1, line: { ...ridge(zoom, 2.2, 5.4, 3), swing: 27, press: 0.26, shade: 1 }, soft: 30 });
+    const others = seen(cast, now, view, layout, { to: passing });
+    const own = seen(cast, now, view, layout, { from: passing });
+    const weights = heft(cast, others, now, zoom).map((value, index) => (cast.groups[others[index]!] ? value : 1));
+    stage.cast.draw({ ...shared, poses, mesh: other, which: others, heft: weights, ink, light: LIGHT });
+    stage.cast.draw({ ...shared, poses, mesh: near, which: own, heft: heft(cast, own, now, zoom), ink, light: LIGHT });
     stage.finish(view, { bottom: -1e6, top: 1e6, soft: 34, ash: 1, tide: { level: level(now), slope, soft: 60 }, gain: gainOf(zoom), needle: needle(now, layout, zoom), lamp: LAMP });
   };
 
@@ -163,10 +168,10 @@ export const settle = (kit: Kit): Scene => {
     const steps: Frame[] = glides.filter((sec) => sec >= first).map((sec) => ({ sec }));
     for (const hit of kicks) if (hit.sec >= first && !steps.some((frame) => Math.abs(frame.sec - hit.sec) < 0.03)) steps.push({ sec: hit.sec, weight: 1.1 });
     steps.sort((a, b) => a.sec - b.sec);
-    reel(cast, merged(steps.filter((frame) => frame.sec < loosen[0]!.sec - 0.01), snare.filter((hit) => hit.sec >= first)), { pose: stroll, spot, end: loosen[0]!.sec, bold: 3.2, thin: 1.9, trail: 1 });
+    reel(cast, merged(steps.filter((frame) => frame.sec < loosen[0]!.sec - 0.01), snare.filter((hit) => hit.sec >= first)), { pose: stroll, spot, end: loosen[0]!.sec, bold: 3.2, thin: 2.1, trail: 0, stay: 0.34, group: OWN });
     loosen.forEach((hit, index) => {
       const final = index === loosen.length - 1;
-      stamp(cast, { sec: hit.sec, force: 0.9, pose: stroll, spot, subs: final ? 1 : 4, gap: 0.016, bold: final ? 5.4 : 3.5 - index * 0.28, thin: final ? 3.6 : 2.1 - index * 0.2, body: final ? 1 : 0.8, hold: 0.05 });
+      stamp(cast, { sec: hit.sec, force: 0.9, pose: stroll, spot, subs: final ? 1 : 4, gap: 0.016, bold: final ? 4.2 : 3.5 - index * 0.28, thin: final ? 2.6 : 2.2 - index * 0.14, body: final ? 1 : 0.8, hold: 0.05, group: OWN });
     });
     const root = read(strike(moves, "stop", 2.3), "Hips")[0];
     const bows = 9;
@@ -177,7 +182,7 @@ export const settle = (kit: Kit): Scene => {
       nod(pose, 0.08 - bowed(sec));
       const x = track.x(sec) - (0.42 + root) * SIZE;
       const final = index === bows - 1;
-      cast.expose({ pose, x: fold.x(track.x(sec)) - (track.x(sec) - x), y: fold.y(track.x(sec) - 0.42 * SIZE), size: SIZE, birth: sec, until: sec + 0.05, bold: final ? 4.8 : 2.2, thin: final ? 3.2 : 0.8, body: final ? 1 : 0.1, fade: 0.25 });
+      cast.expose({ pose, x: fold.x(track.x(sec)) - (track.x(sec) - x), y: fold.y(track.x(sec) - 0.42 * SIZE), size: SIZE, birth: sec, until: sec + 0.05, bold: final ? 3.2 : 2.2, thin: final ? 2.6 : 0.8, body: final ? 1 : 0.1, fade: 0.25, group: OWN, strike: final ? sec : trace });
     }
     while (props.length < cast.count) props.push("cup");
     const title = new Trace();
@@ -204,7 +209,8 @@ export const settle = (kit: Kit): Scene => {
   };
 
   const away = rest + 0.9;
-  const full = song.at(172) + 2.4;
+  const full = song.at(172) + 1.7;
+  const dry = to - 1.65;
 
   const flat = (now: number, layout: Layout) => {
     const { fold, track, upper, upperPoints, folded, foldedPoints, dots, dotPoints, title, titlePoints, cast, poses, props, meshes } = sheetFor(layout.tall);
@@ -227,13 +233,16 @@ export const settle = (kit: Kit): Scene => {
     stage.trace.draw({ ...shared, points: upperPoints, first: 0, last: upper.count, step: scale < 0.3 ? 2 : 1, line: { width: 2 * thick, swing: 27, press: 0.3, shade: 1 }, soft: 0 });
     const begun = folded.upTo(asks[0]!.sec);
     const written = folded.upTo(now);
-    stage.trace.draw({ ...shared, points: foldedPoints, first: 0, last: Math.min(begun, written), step: 1, line: { width: 2.2 * thick, swing: 27, press: 0.26, shade: 1 }, soft: 30 });
-    stage.trace.draw({ ...shared, points: foldedPoints, first: begun, last: written, step: 1, line: { width: 3.1 * thick, swing: 27, press: 0.2, shade: 1 }, soft: 30 });
-    stage.trace.draw({ ...shared, points: dotPoints, first: 0, last: dots.count, line: { width: 3.4 * thick, press: 0.2, shade: 1 }, tapered: true, seed: 3.1 });
+    stage.trace.draw({ ...shared, points: foldedPoints, first: 0, last: Math.min(begun, written), step: 1, line: { ...ridge(scale, 2.2, mix(5.4, 1, u), 4), swing: 27, press: 0.26, shade: 1 }, soft: 30 });
+    const spoke = mix(voice(scale).width, 3.2 * thick, u);
+    stage.trace.draw({ ...shared, points: foldedPoints, first: begun, last: written, step: 1, line: { width: spoke, swing: 27, press: 0.2, shade: 1 }, soft: 30 });
+    stage.trace.draw({ ...shared, points: dotPoints, first: 0, last: dots.count, line: { width: spoke * 0.95, press: 0.2, shade: 1 }, tapered: true, seed: 3.1 });
     stage.trace.draw({ ...shared, points: titlePoints, first: 0, last: title.count, line: { width: 7 * mix(1, thick / 3.6, u), press: 0.3, shade: 1 }, tapered: true, seed: 6.1 });
     for (const [prop, mesh] of meshes) {
       const list = which.filter((index) => props[index] === prop);
-      if (list.length) stage.cast.draw({ ...shared, poses, mesh: mesh[level], which: list, ink: { width: thick * (level === "tiny" ? 1.35 : 1), veil: 0.9, press: 0.38 }, light: LIGHT });
+      if (!list.length) continue;
+      const weights = heft(cast, list, now, scale, { most: 0.02 }).map((value, index) => (cast.groups[list[index]!] === OWN ? value : 1));
+      stage.cast.draw({ ...shared, poses, mesh: mesh[level], which: list, heft: weights, ink: { width: thick * (level === "tiny" ? 1.35 : 1), veil: 0.9, press: 0.38 }, light: LIGHT });
     }
     const lifted = smooth(rest + 0.15, rest + 0.95, now);
     stage.finish(view, {
@@ -245,7 +254,7 @@ export const settle = (kit: Kit): Scene => {
       layer: { around: fold.around, pitch: PITCH, from: walker.pace * song.at(108) - fold.shift, to: walker.pace * song.at(159) - fold.shift },
       gain: mix(gainOf(scale), 0.34, smooth(0.35, 0.15, scale)),
       needle: needle(now, layout, zoom / layout.unit, { lift: lifted * 1.6, show: 1 - smooth(rest + 0.5, rest + 0.95, now) }),
-      glaze: { x: mix(fold.around + 5200, -4600, smooth(full - 1.5, to - 0.25, now)), show: now > full - 1.6 ? 1 : 0, far: 1 },
+      glaze: { x: mix(fold.around + 5200, -4600, smooth(full - 1.4, dry, now)), show: now > full - 1.5 ? 1 : 0, far: 1 },
     });
   };
 

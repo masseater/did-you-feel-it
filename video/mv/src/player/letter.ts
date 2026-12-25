@@ -14,7 +14,7 @@ export const lay = (text: string, scale: number, room = Infinity, seed = 3): Tex
   let row = 0;
   let wide = 0;
   text.split(" ").forEach((word, index) => {
-    const script = write(word, { seed: seed + index * 5, plain: true });
+    const script = write(word, { seed: seed + index * 5 });
     if (x > 0 && (x + script.wide) * scale > room) {
       x = 0;
       row++;

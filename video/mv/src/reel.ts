@@ -39,9 +39,9 @@ export const merged = (frames: Frame[], strong: Hit[] = []) => {
 export const reel = (
   cast: Cast,
   frames: Frame[],
-  options: { pose: (sec: number) => Pose; spot: (sec: number) => [number, number]; end: number; bold?: number; thin?: number; subs?: number; size?: number; group?: number; flip?: number; trail?: number },
+  options: { pose: (sec: number) => Pose; spot: (sec: number) => [number, number]; end: number; bold?: number; thin?: number; subs?: number; size?: number; group?: number; flip?: number; trail?: number; stay?: number },
 ) => {
-  const { pose, spot, end, bold = 2.9, thin = 1.75, subs = 4, size = SIZE, group = 0, flip = 1, trail = 0.9 } = options;
+  const { pose, spot, end, bold = 2.9, thin = 1.75, subs = 4, size = SIZE, group = 0, flip = 1, trail = 0.9, stay = 0 } = options;
   frames.forEach((frame, index) => {
     const gap = (frames[index + 1]?.sec ?? end) - frame.sec;
     const quick = smooth(0.2, 0.06, gap);
@@ -60,7 +60,8 @@ export const reel = (
       thin: strong ? thin * 1.42 * weight : (thin + (trail - thin) * quick) * weight,
       body: strong ? 0.8 : 0.8 - quick * 0.6,
       fade: 0.35 - quick * 0.27,
-      hold: Math.max(0.02, Math.min(0.045, gap)),
+      hold: Math.max(0.02, Math.min(0.045, gap), stay * quick),
+      rest: trail < 0.1 ? 0.28 * (1 - quick) : 0.28,
     });
   });
 };

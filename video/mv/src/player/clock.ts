@@ -38,7 +38,7 @@ export class Clock {
   read(raw: number, now: number, stamp: number) {
     const since = Math.max(0, stamp - this.stamp);
     this.stamp = stamp;
-    if (raw !== this.raw) {
+    if (Math.abs(raw - this.raw) > 1e-3) {
       this.raw = raw;
       this.fresh = now;
       this.gaps.push({ at: now, gap: raw - now });

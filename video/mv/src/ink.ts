@@ -23,9 +23,10 @@ export type Stamp = {
   flip?: number;
   hold?: number;
   group?: number;
+  rest?: number;
 };
 
-export const stamp = (cast: Cast, { sec, force, pose, spot, subs = 5, gap = 0.0165, keep = 0.72, bold = 2.7, thin = 1.9, body = 0.8, fade = 0.35, shade = 1, size = SIZE, flip = 1, hold = 0.02, group = 0 }: Stamp) => {
+export const stamp = (cast: Cast, { sec, force, pose, spot, subs = 5, gap = 0.0165, keep = 0.72, bold = 2.7, thin = 1.9, body = 0.8, fade = 0.35, shade = 1, size = SIZE, flip = 1, hold = 0.02, group = 0, rest = 0.28 }: Stamp) => {
   for (let sub = subs - 1; sub >= 0; sub--) {
     const at = sec + sub * gap;
     const [x, y] = spot(at);
@@ -40,11 +41,12 @@ export const stamp = (cast: Cast, { sec, force, pose, spot, subs = 5, gap = 0.01
       birth: at,
       until: at + hold,
       bold: main ? bold : bold * 0.52 * weight,
-      thin: main ? thin * (0.62 + force * 0.42) : thin * 0.62 * weight + 0.28,
+      thin: main ? thin * (0.62 + force * 0.42) : thin * 0.62 * weight + rest,
       fade,
       body: main ? body : 0,
       shade: main ? shade : shade * (0.5 + 0.5 * weight),
       group,
+      strike: sec,
     });
   }
 };
@@ -87,4 +89,4 @@ export const note = (trace: Trace, script: Script, x: number, y: number, scale: 
   }
 };
 
-export const scribble = (text: string, seed: number) => write(text, { seed, plain: true });
+export const scribble = (text: string, seed: number) => write(text, { seed });

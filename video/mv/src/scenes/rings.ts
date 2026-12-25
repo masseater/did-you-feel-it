@@ -4,17 +4,17 @@ import { PEOPLE, posed, type Name, type Person } from "../../stage/src/people.ts
 import type { Moves, Pose } from "../../stage/src/pose.ts";
 import { Trace } from "../../stage/src/trace.ts";
 import type { Track } from "../../stage/src/track.ts";
-import type { View } from "../../stage/src/view.ts";
-import { SIZE } from "../frame.ts";
+import { project, type View } from "../../stage/src/view.ts";
+import { heft, seen, SIZE, type Layout } from "../frame.ts";
 import type { Hit } from "../song.ts";
 
 export const AHEAD = 0.42;
 
 const BOW: Partial<Record<Name, number>> = { stroller: -0.42, strider: -0.18, commuter: -0.17, child: -0.32, limper: -0.15, runner: -0.16, marcher: -0.08, elder: 0.36, stooped: 0.2 };
 
-export const poseOf = (moves: Moves, name: Name, place: number, options: { ripple?: number; lift?: number } = {}): Pose => {
+export const poseOf = (moves: Moves, name: Name, place: number, options: { lift?: number } = {}): Pose => {
   const person: Person = PEOPLE[name];
-  return posed(moves, name, place, { ripple: options.ripple, head: person.head + (BOW[name] ?? 0) + (options.lift ?? 0) });
+  return posed(moves, name, place, { head: person.head + (BOW[name] ?? 0) + (options.lift ?? 0) });
 };
 
 export const meshOf = (name: Name, inner: number, options: { fine?: number } = {}): Mesh => {
@@ -40,13 +40,11 @@ export const passed = (secs: ArrayLike<number>, now: number) => {
   return low;
 };
 
-export type Tone = { sec: number; gap: number; index: number; note: Hit };
-
-export const tones = (notes: Hit[]): Tone[] =>
+export const tones = (notes: Hit[]) =>
   notes.flatMap((note) => {
     let hz = 440 * 2 ** ((note.midi - 69) / 12);
     while (hz > 32) hz /= 2;
-    return Array.from({ length: Math.ceil(note.long * hz - 0.15) }, (_, index) => ({ sec: note.sec + index / hz, gap: 1 / hz, index, note }));
+    return Array.from({ length: Math.ceil(note.long * hz - 0.15) }, (_, index) => ({ sec: note.sec + index / hz, gap: 1 / hz }));
   });
 
 export const shiver = (hits: Hit[], options: { hz: number; last: number }) => {
@@ -83,9 +81,27 @@ export const ruled = (length: number, step = 40) => {
 
 export const shifted = (view: View, x: number, y: number): View => ({ ...view, at: [view.at[0] - x, view.at[1] - y] });
 
-export type Look = { bold: number; thin: number; body: number; fade: number; hold?: number };
-
-export const press = (cast: Cast, options: { pose: Pose; x: number; y?: number; size: number; flip?: number; birth: number; look: Look; until?: number }) => {
-  const { pose, x, y = 0, size, flip = 1, birth, look, until = birth + (look.hold ?? 0.03) } = options;
-  cast.expose({ pose, x, y, size: SIZE * size, flip, birth, until, bold: look.bold, thin: look.thin, body: look.body, fade: look.fade });
+export const framed = (cast: Cast, now: number, view: View, layout: Layout, options: { from?: number; since?: number; tall?: number; wide?: number } = {}) => {
+  const { from, since, tall, wide = 1 } = options;
+  const edge = SIZE * wide * 1.3 * view.zoom;
+  return seen(cast, now, view, layout, { from, since, tall }).filter((index) => {
+    const [x, , facing] = project(view, cast.xs[index]!, cast.ys[index]!);
+    return x > -edge && x < layout.w + edge && (view.drum <= 0 || facing > 0.07);
+  });
 };
+
+export type Look = { bold: number; thin: number; body: number; fade: number; hold?: number };
+export type Mark = { bold: number; thin: number; until: number; fade: number };
+
+export const press = (cast: Cast, options: { pose: Pose; x: number; y?: number; size: number; flip?: number; birth: number; look: Look; until?: number; strike?: number; marks?: Mark[] }) => {
+  const { pose, x, y = 0, size, flip = 1, birth, look, until = birth + (look.hold ?? 0.03), strike, marks } = options;
+  const { bold, thin, body, fade } = look;
+  marks?.push({ bold, thin, until, fade });
+  return cast.expose({ pose, x, y, size: SIZE * size, flip, birth, until, strike, bold, thin, body, fade });
+};
+
+export const weigh = (cast: Cast, marks: Mark[], which: number[], now: number, zoom: number, options: { flash: number; fresh: number[] }) =>
+  heft(cast, which, now, zoom, { base: 1, fresh: options.fresh }).map((want, index) => {
+    const { bold, thin, until, fade } = marks[which[index]!]!;
+    return Math.max(1 + options.flash, want / (thin + (bold - thin) * (now < until ? 1 : Math.exp((until - now) / fade))));
+  });

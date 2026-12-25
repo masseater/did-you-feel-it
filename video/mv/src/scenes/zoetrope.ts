@@ -1,9 +1,9 @@
 import { Cast } from "../../stage/src/cast.ts";
 import type { Name } from "../../stage/src/people.ts";
 import { glide, Track } from "../../stage/src/track.ts";
-import { drumView, LAMP, LIGHT, seen, SIZE, thickness, type Kit, type Layout } from "../frame.ts";
+import { drumView, LAMP, LIGHT, SIZE, thickness, type Kit, type Layout } from "../frame.ts";
 import { latest, needleOf } from "../needle.ts";
-import { meshOf, passed, poseOf, press, recorded, ruled, shifted, tones, wobble } from "./rings.ts";
+import { framed, meshOf, passed, poseOf, press, recorded, ruled, shifted, tones, wobble } from "./rings.ts";
 
 type Loop = { name: Name; per: 20 | 30 | 60; part: string; force: number; flip?: 1 | -1; tall?: number };
 type Shot = { zoom: number; turn: number; lean: number; reach: number; base: number };
@@ -70,7 +70,8 @@ export const zoetrope = (kit: Kit) => {
       const hits = passed(steps, now);
       return { zoom: glide(pick(1.1, 1.15), pick(0.205, 0.168), Math.min(1, Math.max(0, (hits - 1) / 7))), turn: pick(0.56, 0.5), lean: 0.09, reach: 5, base: HOME };
     }
-    if (now < song.at(150)) return { zoom: pick(0.27, 0.25), turn: pick(0.58, 0.5), lean: 0.44, reach: 2.4, base: HOME };
+    if (now < go) return { zoom: pick(0.66, 0.62), turn: pick(0.44, 0.34), lean: 0.4, reach: 2.6, base: HOME };
+    if (now < song.at(150)) return { zoom: glide(pick(0.36, 0.33), pick(0.27, 0.25), 1 - Math.exp(-(now - go) / 0.06)), turn: pick(0.58, 0.5), lean: 0.44, reach: 2.4, base: HOME };
     if (now < song.at(152)) return { zoom: pick(0.56, 0.5), turn: 0.36, lean: 0.05, reach: 5, base: HOME + 1 };
     if (now < song.at(154)) return { zoom: pick(0.25, 0.23), turn: pick(0.58, 0.5), lean: -0.42, reach: 2.6, base: HOME + 3 };
     const pushes = passed(back, now);
@@ -93,8 +94,7 @@ export const zoetrope = (kit: Kit) => {
       const snap = beat ? beat.vel * Math.exp(-(now - beat.sec) / 0.1) : 0;
       const tick = Math.exp(-(now - (steps[taken - 1] ?? from)) / 0.08);
       const rate = taken < 2 ? 0 : 1 / Math.max(0.02, steps[taken - 1]! - steps[taken - 2]!);
-      const bare = now < land ? tick * Math.max(0, 1 - rate / 16) * 0.8 : now < go ? 1.5 : 0;
-      let count = 0;
+      const bare = now < land ? tick * Math.max(0, 1 - rate / 16) * 0.8 : now < go ? 1.5 : 1.5 * Math.exp(-(now - go) / 0.12);
       stage.begin();
       for (const row of rows) {
         const mine = shifted(view, 0, row.y);
@@ -103,15 +103,13 @@ export const zoetrope = (kit: Kit) => {
         if (home) stage.trace.draw({ ...shared, view: { ...mine, at: [track.x(now), mine.at[1]] }, points, first: passed(line.births, now - 14), last: line.upTo(now), step: zoom < 0.5 ? 2 : 1, line: { width: 2 * thick, swing: 26, press: 0.3, shade: 1 }, soft: 40 });
         stage.trace.draw({ ...shared, view: home ? still : { ...still, at: [RADIUS * (turn + 1.6), still.at[1]] }, points: ruledPoints, first: 0, last: home ? Math.ceil((RADIUS * 1.2) / 60) : Math.ceil((RADIUS * 3.2) / 60), line: { width: 1.6 * thick, press: 0.3, shade: 1 } });
         const hit = latest(row.hits, now);
-        const pulse = Math.max(snap * 0.5, hit ? hit.vel * Math.exp(-(now - hit.sec) / 0.085) * row.force : 0, bare);
+        const pulse = Math.max(snap * 0.85, hit ? hit.vel * Math.exp(-(now - hit.sec) / 0.085) * row.force : 0, bare);
         for (let turnOver = 0; turnOver < SLOTS / row.per; turnOver++) {
           const placed = shifted(mine, turnOver * row.per * SPACE, 0);
-          const which = seen(row.cast, now, placed, layout, { tall: 900 });
-          count += which.length;
+          const which = framed(row.cast, now, placed, layout, { tall: 900 });
           stage.cast.draw({ ...shared, view: placed, poses: row.poses, mesh: zoom > 0.4 ? row.near : row.far, which, ink: { width: thick * (1 + pulse), veil: 0.95, press: 0.3 }, light: LIGHT });
         }
       }
-      (globalThis as unknown as { people?: number }).people = count;
       stage.finish({ ...view, at: [0, low] }, { bottom: -1e5, top: 1e5, soft: 30, ash: 1, needle: needle(now, layout, zoom), lamp: LAMP });
     },
   };

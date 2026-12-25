@@ -31,7 +31,7 @@
 | `src/pose.ts` | `strike` で姿勢を取り出し、`nod` で頭の角度を決める（必ず呼ぶ。0.1 が正面、大きいと上向き、負で首から前へ下がる）。`plant` は足を地面の高さに合わせ、`stand` は両足を前後に置いた立ち姿にし、`holdCup`、`sip`、`toFloor`、`swingTool`、`oneHand`、`hang` は持ち物を持たせる |
 | `src/people.ts` | `posed(moves, name, place)`。動き、持ち物、頭の角度を組にした人の一覧。`place` は繰り返す動きでは周期の数、1回きりの動きでは秒 |
 | `src/prints.ts` | `Prints.press(kind, { sec, x, y, long, turn, side })` が上から見た足跡。`kind` は `shoe`、`small`、`heeled`、`bare`、`paw`、`bird`、`cane`、`blot`。`fill()` を先に `shade: 0.34` で、`trace()` を後に、どちらも `tapered: true` で描く |
-| `src/hand.ts` | `write(text, { plain: true })` が手書きの1本線を返す。英字、数字、主な記号を書ける。`plain` は `c` が `e` に見えない字形 |
+| `src/hand.ts` | `write(text)` が手書きの1本線を返す。英字、数字、主な記号を書ける |
 | `src/paper.ts` | 煤、紙、灰、針、筒の陰、ニス |
 | `mocap/` | CMU の BVH から動きを切り出して1つのファイルに詰める道具 |
 

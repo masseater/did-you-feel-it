@@ -1,4 +1,5 @@
 import { LEAD } from "./lead.ts";
+import { fetched, held } from "./source.ts";
 
 type Deck = {
   time: () => number;
@@ -11,8 +12,10 @@ type Deck = {
 };
 
 const TYPE = "audio/mpeg";
+const LOUD = 0.05;
+const RATE = 44100;
 
-const tape = (url: string, changed: () => void) =>
+const tape = (url: string, changed: () => void, broken: () => void) =>
   new Promise<Deck>((done, fail) => {
     const audio = new Audio();
     const source = document.createElement("source");
@@ -22,6 +25,7 @@ const tape = (url: string, changed: () => void) =>
     source.addEventListener("error", () => fail(new Error("tape")));
     audio.append(source);
     for (const name of ["play", "playing", "pause", "waiting", "seeked", "ended"]) audio.addEventListener(name, changed);
+    audio.addEventListener("error", broken);
     const deck: Deck = {
       time: () => audio.currentTime,
       moving: () => !audio.paused && !audio.ended,
@@ -114,21 +118,32 @@ const asText = (blob: Blob) =>
     reader.readAsDataURL(blob);
   });
 
+const slipOf = async (blob: Blob, mark: number) => {
+  const start = await blob.slice(0, 120000).arrayBuffer();
+  const heard = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(start);
+  const [left, right] = [heard.getChannelData(0), heard.getChannelData(1)];
+  const slip = left.findIndex((value, index) => Math.abs(value + right[index]!) / 2 > LOUD) / heard.sampleRate - mark;
+  return Math.abs(slip) < 0.1 ? slip : 0;
+};
+
 export class Sound {
   muted = false;
   silent = false;
   private deck!: Deck;
   private tries = 0;
-  private readonly ways: Array<() => Promise<Deck>>;
+  private lead = LEAD;
 
-  private constructor(parts: Uint8Array<ArrayBuffer>[], changed: () => void) {
+  private constructor(private readonly ways: Array<() => Promise<Deck>>) {}
+
+  static async open(path: string, mark: number, told: (share: number) => void, changed: () => void) {
+    const parts = await (path ? fetched(path, told) : held("song.mp3", told)).catch(() => []);
     const blob = new Blob(parts, { type: TYPE });
-    this.ways = [async () => tape(URL.createObjectURL(blob), changed), async () => tape(await asText(blob), changed), async () => pressed(await blob.arrayBuffer(), changed), async () => silent(changed)];
-  }
-
-  static async open(parts: Uint8Array<ArrayBuffer>[], changed: () => void) {
-    const sound = new Sound(parts, changed);
+    const broken = () => void (sound.deck?.moving() && sound.revive().catch(() => {}));
+    const direct = path ? [() => tape(path, changed, broken)] : [];
+    const ways = blob.size ? [() => tape(URL.createObjectURL(blob), changed, broken), ...direct, async () => tape(await asText(blob), changed, broken), async () => pressed(await blob.arrayBuffer(), changed)] : direct;
+    const sound: Sound = new Sound([...ways, async () => silent(changed)]);
     await sound.next();
+    if (blob.size && mark) sound.lead += await slipOf(blob, mark).catch(() => 0);
     return sound;
   }
 
@@ -144,7 +159,7 @@ export class Sound {
   }
 
   get time() {
-    return this.deck.time() - LEAD;
+    return this.deck.time() - this.lead;
   }
 
   get moving() {
@@ -176,7 +191,7 @@ export class Sound {
   }
 
   seek(sec: number) {
-    this.deck.seek(sec + LEAD);
+    this.deck.seek(sec + this.lead);
   }
 
   rewind() {

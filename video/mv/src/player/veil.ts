@@ -7,7 +7,7 @@ import { clamp } from "../../stage/src/track.ts";
 import { flatView } from "../../stage/src/view.ts";
 import type { Song } from "../song.ts";
 import { lay, pen } from "./letter.ts";
-import type { Safe } from "./sheet.ts";
+import type { Focus, Safe } from "./sheet.ts";
 import { goMark, holdMark, ring, songLine, type Span } from "./line.ts";
 
 const FRAGMENT = `
@@ -57,7 +57,7 @@ export type Shown = {
   muted: boolean;
   near: number;
   pointer?: number;
-  focus?: "go" | "seek";
+  focus?: Focus;
 };
 
 export class Veil {
@@ -88,7 +88,7 @@ export class Veil {
       traces.nick.add(pass * 0.7, y + (pass ? -1 : 1) * bar.song.high * 1.22, 1, -1e6);
       traces.nick.add(pass * 0.7 - 0.4, y + (pass ? 1 : -1) * bar.song.high * 1.16, 1, -1e6);
     }
-    const word = lay("muted", 8.5, Infinity, 6);
+    const word = lay("muted", 9.6, Infinity, 6);
     pen(traces.muted, word, bar.muted[0] - word.wide, bar.muted[1], { fine: 0.6 });
     this.plates = Object.fromEntries(Object.entries(traces).map(([name, trace]) => [name, { count: trace.count, points: trace.table(gl) }])) as Plates;
     return (this.bar = bar);
@@ -124,7 +124,7 @@ export class Veil {
     if (shown.focus === "seek") put(plates.loop, 1.5, { x: at, seed: 7.7 });
     put(shown.playing ? plates.hold : plates.go, 1.9 + shown.near * 0.7, { press: 0.1, live: !shown.playing });
     if (shown.focus === "go") put(plates.ring, 1.5, { seed: 7.7 });
-    if (shown.muted) put(plates.muted, 1.35, { press: 0.06 });
+    if (shown.muted) put(plates.muted, 1.45, { press: 0.06 });
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(0, 0, w, reach);

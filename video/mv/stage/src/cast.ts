@@ -10,6 +10,7 @@ layout(location=1) in vec4 aWeights;
 layout(location=2) in vec4 aOffset;
 layout(location=3) in vec4 aStroke;
 layout(location=4) in float aPose;
+layout(location=5) in float aHeft;
 uniform sampler2D uPoses;
 uniform float uNow;
 uniform vec3 uLight;
@@ -47,7 +48,7 @@ void main(){
     d=run+n*aOffset.y;
   }
   float press=uNow<h1.y?1.:exp(-(uNow-h1.y)/max(h2.x,.001));
-  float weight=mix(h1.w,h1.z,press);
+  float weight=mix(h1.w,h1.z,press)*aHeft;
   float body=mix(h2.w,1.,press);
   vec2 lit=vec2(uLight.x*h0.w,uLight.y);
   float round_=sqrt(max(0.,1.-bulge*bulge));
@@ -104,6 +105,7 @@ export type Exposure = {
   body?: number;
   shade?: number;
   group?: number;
+  strike?: number;
 };
 
 export class Cast {
@@ -111,6 +113,8 @@ export class Cast {
   readonly xs: number[] = [];
   readonly ys: number[] = [];
   readonly groups: number[] = [];
+  readonly strikes: number[] = [];
+  private readonly runs = new Map<number, number[]>();
   private readonly cells: number[] = [];
   private dice = 11;
 
@@ -118,7 +122,7 @@ export class Cast {
     return this.births.length;
   }
 
-  expose({ pose, x, y, size, flip = 1, birth, until = birth, bold = 3, thin = 1, fade = 0.12, body = 0, shade = 1, group = 0 }: Exposure) {
+  expose({ pose, x, y, size, flip = 1, birth, until = birth, bold = 3, thin = 1, fade = 0.12, body = 0, shade = 1, group = 0, strike = birth }: Exposure) {
     this.dice = (this.dice * 16807) % 2147483647;
     this.cells.push(x, y, size, flip, birth, until, bold, thin, fade, (this.dice / 2147483647) * 40, shade, body, 0, 0, 0, 0);
     for (let joint = 0; joint < BODY.length; joint++) this.cells.push(pose[joint * 3]!, pose[joint * 3 + 1]!, pose[joint * 3 + 2]!, 0);
@@ -126,7 +130,17 @@ export class Cast {
     this.xs.push(x);
     this.ys.push(y);
     this.groups.push(group);
+    this.strikes.push(strike);
+    this.runs.delete(group);
     return this.births.length - 1;
+  }
+
+  run(group: number) {
+    const known = this.runs.get(group);
+    if (known) return known;
+    const made = [...new Set(this.strikes.filter((_, index) => this.groups[index] === group))].sort((a, b) => a - b);
+    this.runs.set(group, made);
+    return made;
   }
 
   table(gl: GL) {
@@ -162,18 +176,26 @@ export class CastPainter {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
     gl.enableVertexAttribArray(4);
-    gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 8, 0);
     gl.vertexAttribDivisor(4, 1);
+    gl.enableVertexAttribArray(5);
+    gl.vertexAttribPointer(5, 1, gl.FLOAT, false, 8, 4);
+    gl.vertexAttribDivisor(5, 1);
     gl.bindVertexArray(null);
     const made = { vao, count: mesh.indices.length };
     this.meshes.set(mesh, made);
     return made;
   }
 
-  draw(options: { view: View; size: [number, number]; now: number; poses: WebGLTexture; grain: WebGLTexture; mesh: Mesh; which: Float32Array | number[]; ink: Ink; light: [number, number, number] }) {
+  draw(options: { view: View; size: [number, number]; now: number; poses: WebGLTexture; grain: WebGLTexture; mesh: Mesh; which: ArrayLike<number>; heft?: ArrayLike<number>; ink: Ink; light: [number, number, number] }) {
     const { gl, program } = this;
-    const { view, size, now, poses, grain, mesh, which, ink, light } = options;
+    const { view, size, now, poses, grain, mesh, which, heft, ink, light } = options;
     if (which.length === 0) return;
+    const cells = new Float32Array(which.length * 2);
+    for (let index = 0; index < which.length; index++) {
+      cells[index * 2] = which[index]!;
+      cells[index * 2 + 1] = heft?.[index] ?? 1;
+    }
     const { vao, count } = this.ready(mesh);
     gl.useProgram(program.handle);
     sendView(gl, program, view, size);
@@ -184,7 +206,7 @@ export class CastPainter {
     gl.uniform4f(program.spot("uInk"), ink.width, ink.veil, ink.press, 0);
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
-    gl.bufferData(gl.ARRAY_BUFFER, which instanceof Float32Array ? which : new Float32Array(which), gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, cells, gl.DYNAMIC_DRAW);
     gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0, which.length);
     gl.bindVertexArray(null);
   }

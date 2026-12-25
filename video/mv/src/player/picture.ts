@@ -37,6 +37,7 @@ export class Picture {
   private readonly pull: Pull;
   private readonly kit: Kit;
   private first?: { key: string; base: Base };
+  private readonly turned = new Set<boolean>();
 
   constructor(canvas: HTMLCanvasElement, song: ArrayBuffer, clips: ArrayBuffer) {
     this.film = new Film(canvas, song, clips, []);
@@ -66,6 +67,18 @@ export class Picture {
     const small = layoutOf(Math.round(this.area.wide / 6), Math.round(this.area.high / 6));
     for (const share of [0.01, 0.5]) this.film.draw(scene.from + (scene.to - scene.from) * share, small.w, small.h);
     if (this.film.scenes.length === 1) this.speed = (this.base(0.02, small).view.at[0] - this.base(0, small).view.at[0]) / 0.02;
+  }
+
+  get warmed() {
+    return this.turned.has(layoutOf(this.area.wide, this.area.high).tall);
+  }
+
+  warm() {
+    if (this.warmed) return;
+    const { w, h, tall } = layoutOf(Math.round(this.area.wide / 6), Math.round(this.area.high / 6));
+    this.film.warm(w, h);
+    this.film.draw(this.film.song.seconds - 0.1, w, h);
+    this.turned.add(tall);
   }
 
   probe(now: number, { w, h }: Layout) {

@@ -2,10 +2,12 @@ import { Cast } from "../../stage/src/cast.ts";
 import { engraved } from "../../stage/src/figure.ts";
 import { holdCup, nod, put, read, reach, sip, strike, type Pose } from "../../stage/src/pose.ts";
 import { Prints, type Sole } from "../../stage/src/prints.ts";
+import { Trace } from "../../stage/src/trace.ts";
 import { mix, smooth, Track } from "../../stage/src/track.ts";
-import { drumView, LAMP, LIGHT, seen, SIZE, thickness, type Kit, type Layout, type Scene } from "../frame.ts";
-import { groundTrace, stamp } from "../ink.ts";
+import { drumView, LAMP, LIGHT, seen, SIZE, thickness, voice, type Kit, type Layout, type Scene } from "../frame.ts";
+import { groundTrace, scribble, stamp } from "../ink.ts";
 import { needleOf } from "../needle.ts";
+import { STRIDE } from "../question.ts";
 import { posed, strideOf } from "../../stage/src/people.ts";
 import { merged, pulses, reel, shutterOf, sparse, type Frame } from "../reel.ts";
 import { Walker } from "../walker.ts";
@@ -50,11 +52,50 @@ export const ash = ({ song, moves, stage }: Kit): Scene => {
   const start = song.at(bar - 34);
   const track = new Track(start, to + 0.3, speed, (sec, x) => -slope * x + (sec < from ? 0 : wobble(sec)));
   const burst = (sec: number) => 1 - smooth(from + 0.1, from + 0.8, sec);
+  const blast = song.at(bar);
+  const script = scribble("Did you feel", 11);
+  const long = script.path.at(-1)!.x;
+  const pause = blast - song.hits("question", { from: song.at(bar - 1), to: blast })[3]!.sec;
+  const said = (trace: Trace, scale: number, x: number, lift: number, flat: number) => {
+    const place = (px: number, py = 0): [number, number] => [x + px, -slope * (x + px) + lift + py];
+    for (let px = -flat; px < 0; px += 30) trace.add(...place(px), 0.5, -1e6);
+    for (const dot of script.path) {
+      if (dot.up) trace.lift();
+      else trace.add(...place(dot.x * scale, dot.y * scale), 1, -1e6);
+    }
+    const run = pause * STRIDE * scale;
+    for (let step = 0; step <= 60; step++) {
+      const since = (pause * step) / 60;
+      trace.add(...place(long * scale + (run * step) / 60, 0.93 * scale * Math.sin(since * Math.PI * 2 * 5.8) * 0.5 ** (since * 5.8)), 1 - 0.4 * (step / 60), -1e6);
+    }
+    for (let px = long * scale + run; px < long * scale + run + flat; px += 30) trace.add(...place(px), 0.5, -1e6);
+    trace.lift();
+    for (const extra of script.extras) {
+      for (const [px, py] of extra.points) trace.add(...place(px * scale, py * scale), 1, -1e6);
+      trace.lift();
+    }
+  };
+  const WORDS = 32;
+  const wide = (long + pause * STRIDE) * WORDS;
+  const asked = new Trace();
+  said(asked, WORDS, track.x(blast) - wide, 0, 0);
+  const scar = new Trace();
+  for (let step = 0; step <= 26; step++) {
+    const s = 1 - (step / 26) * 1.5;
+    const x = track.x(blast) - wide - 64 + Math.sin(s * 3) - s * s * 12;
+    scar.add(x, -slope * x + s * 307, 0.55 + 0.6 * (1 - Math.abs(s) ** 1.6) + 0.25 * s, -1e6);
+  }
+  const above = new Trace();
+  said(above, 24.4, track.x(from) + 190 - long * 24.4, 640, 2600);
+  for (let px = -2600; px <= 0; px += 50) above.add(track.x(blast) + px, -slope * (track.x(blast) + px), 0.5, -1e6);
+  above.lift();
+  const unsaid = track.when(track.x(blast) - wide);
   const line = groundTrace(track, song, {
     wave: (sec) => {
       const quiet = song.wave(sec) * (speed(sec) === QUICK ? 0.45 : 0.85);
-      return sec > from + 1 || sec < song.at(bar - 16) ? quiet : song.tremor(sec) * (sec < song.at(bar) ? 2.6 : 5.2) * burst(sec) + quiet * (1 - burst(sec));
+      return sec > from + 1 || sec < blast ? quiet : song.tremor(sec) * 5.2 * burst(sec) + quiet * (1 - burst(sec));
     },
+    skip: (sec) => sec > unsaid && sec < blast,
   });
 
   const spot = (sec: number): [number, number] => {
@@ -265,10 +306,14 @@ export const ash = ({ song, moves, stage }: Kit): Scene => {
   const soles = pressed.table(gl);
   const points = line.table(gl);
   const near = engraved(6, { prop: "cup" });
+  const spoken = asked.table(gl);
+  const cut = scar.table(gl);
+  const over = above.table(gl);
   const walkers = cast.table(gl);
   const pairs = duo.table(gl);
 
-  const ground = (zoomed: { zoom: [number, number]; turn: number; lean: number }) => (now: number, layout: Layout) => {
+  const ground = (zoomed: { zoom: [number, number]; turn: number; lean: number; first?: boolean }) => (now: number, layout: Layout) => {
+    const aloft = zoomed.first && layout.tall;
     const zoom = zoomed.zoom[layout.tall ? 1 : 0];
     const view = drumView(layout, [track.x(now), track.y(now)], { zoom, radius, turn: zoomed.turn, lean: zoomed.lean });
     const thick = thickness(zoom);
@@ -276,7 +321,13 @@ export const ash = ({ song, moves, stage }: Kit): Scene => {
     stage.begin();
     stage.trace.draw({ ...shared, points: soles, first: 0, last: pressed.upTo(now + 0.02), line: { width: 1, press: 0.1, shade: 0.34 }, tapered: true, seed: 5.9 });
     stage.trace.draw({ ...shared, points: marks, first: 0, last: sheet.upTo(now + 0.02), line: { width: 1, press: 0.3, shade: 1 }, tapered: true, seed: 2.3 });
-    stage.trace.draw({ ...shared, points, first: Math.max(0, line.upTo(now) - 44000), last: line.upTo(now), step: zoom < 0.8 ? 3 : 1, line: { width: 2.3 * thick, swing: 27, press: 0.2, shade: 1 }, soft: 30 / Math.max(1, zoom) });
+    const words = { width: Math.min(5.6, voice(zoom).width), press: 0.2, shade: 1 };
+    if (aloft) stage.trace.draw({ ...shared, points: over, first: 0, last: above.count, line: words, tapered: true, seed: 3.1 });
+    else {
+      stage.trace.draw({ ...shared, points: spoken, first: 0, last: asked.count, line: words, tapered: true, seed: 3.1 });
+      stage.trace.draw({ ...shared, points: cut, first: 0, last: scar.count, line: { width: 19, press: 0.16, shade: 1 }, tapered: true, seed: 5.3 });
+    }
+    stage.trace.draw({ ...shared, points, first: Math.max(aloft ? line.upTo(blast) : 0, line.upTo(now) - 44000), last: line.upTo(now), step: zoom < 0.8 ? 3 : 1, line: { width: 2.3 * thick, swing: 27, press: 0.2, shade: 1 }, soft: 30 / Math.max(1, zoom) });
     for (const [table, list] of [[walkers, cast], [pairs, duo]] as const) stage.cast.draw({ ...shared, poses: table, mesh: near, which: seen(list, now, view, layout), ink: { width: thick, veil: 0.92, press: 0.3 }, light: LIGHT });
     stage.finish(view, { bottom: -6000, top: 6000, soft: 34, ash: 1, needle: needle(now, layout, zoom), lamp: LAMP });
   };
@@ -324,7 +375,7 @@ export const ash = ({ song, moves, stage }: Kit): Scene => {
   };
 
   const shots: Shot[] = [
-    { from, draw: ground({ zoom: [1.12, 1.42], turn: 0.3, lean: 0.06 }) },
+    { from, draw: ground({ zoom: [1.12, 1.42], turn: 0.3, lean: 0.06, first: true }) },
     face(song.at(bar + 2), song.at(bar + 4)),
     { from: song.at(bar + 4), draw: ground({ zoom: [2.9, 3.4], turn: 0.24, lean: 0.03 }) },
     { from: song.at(bar + 6), draw: ground({ zoom: [1.7, 2.2], turn: 0.34, lean: 0.05 }) },

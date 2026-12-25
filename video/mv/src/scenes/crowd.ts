@@ -21,8 +21,10 @@ export const crowd = (kit: Kit): Scene => {
     street(kit),
     either(fray(kit, { ...runner, speed: [1006, 1006, 1006], zoom: 1.2 }), fray(kit, { ...runner, speed: [1006, 1006, 1006], zoom: 0.78, rows: LANES, before: 1.2 })),
     either(fray(kit, { ...dancer, speed: [260, 900, 1300], zoom: 1.25, before: 2.4 }), fray(kit, { ...dancer, speed: [260, 900, 1300], zoom: 0.78, rows: LANES, before: 2.4 })),
-    either(fray(kit, { ...walker, speed: [70, 330, 560], zoom: 3.2, before: 4 }), fray(kit, { ...walker, speed: [40, 190, 330], zoom: 3.4, before: 2.2 })),
+    either(fray(kit, { ...walker, speed: [70, 330, 560], zoom: 3.2, before: 4 }), fray(kit, { ...walker, speed: [190, 480, 620], zoom: 1.2, before: 2.8, whole: true, rows: [{ y: 0, phase: 0 }, { y: 680, phase: 0.4 }] })),
     zoetrope(kit),
   ];
-  return { from, to, draw: (now, layout) => blocks.findLast((block) => now >= block.from - 1e-4)!.draw(now, layout) };
+  const draw = (now: number, layout: Layout) => blocks.findLast((block) => now >= block.from - 1e-4)!.draw(now, layout);
+  const samples = [124, 126, 129, 134, 138, 141, 143, 145, 146, 147.9, 149, 151, 153, 155].map((bar) => kit.song.at(bar));
+  return { from, to, draw, warm: (layout) => samples.forEach((sec) => draw(sec, layout)) };
 };

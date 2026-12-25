@@ -12,6 +12,7 @@ import { ALBUM, MAKER, MOTION, QUAKES, TITLE } from "./words.ts";
 export type Base = { view: View; paper: Paper };
 export type Page = "title" | "credits";
 export type Spot = "go" | "turn" | "song";
+export type Focus = "go" | "turn" | "seek" | undefined;
 export type Box = { x: number; y: number; wide: number; high: number };
 export type Safe = { left: number; right: number; top: number; bottom: number };
 
@@ -32,7 +33,7 @@ type Composed = {
   top: number;
   bottom: number;
   boxes: Record<Page, Record<Spot, Box>>;
-  plates: Record<"title" | "credits" | "words" | "back" | "line" | "song" | "mark" | "goRing" | "turnRing" | "backRing", Plate>;
+  plates: Record<"title" | "credits" | "words" | "back" | "line" | "song" | "mark" | "goRing" | "turnRing" | "backRing" | "songRing", Plate>;
 };
 
 export type Scene = {
@@ -46,7 +47,7 @@ export type Scene = {
   played: boolean;
   alone: boolean;
   near: Record<"go" | "turn", number>;
-  focus?: Spot;
+  focus?: Focus;
 };
 
 type Line = { text: string; size: number; before: number };
@@ -77,10 +78,11 @@ export class Sheet {
     const mark: Span = { x: -gap - size * 0.86, y: 0, wide: size * 0.86, high: size };
     const pre = tall ? 34 : 52;
     const birth = (x: number) => clamp((x - left) / -left);
-    const traces = { title: new Trace(), credits: new Trace(), words: new Trace(), back: new Trace(), line: new Trace(), song: new Trace(), mark: new Trace(), goRing: new Trace(), turnRing: new Trace(), backRing: new Trace() };
+    const traces = { title: new Trace(), credits: new Trace(), words: new Trace(), back: new Trace(), line: new Trace(), song: new Trace(), mark: new Trace(), goRing: new Trace(), turnRing: new Trace(), backRing: new Trace(), songRing: new Trace() };
 
     const song: Span = { x: left, y: 0, wide: mark.x - pre - left, high: tall ? 58 : 62 };
     songLine(traces.song, this.song, song, tall ? 9.5 : 7.5, birth);
+    for (const below of [30, 36]) straight(traces.songRing, left - 4, left + song.wide + 4, -song.high - below);
     straight(traces.line, mark.x - pre, mark.x, 0, birth);
     straight(traces.line, -gap, 0, 0, birth);
     goMark(traces.mark, mark, 9, birth);
@@ -198,6 +200,7 @@ export class Sheet {
       put(plates.line, place, { width: 2.1 * bold, now, press: 0.3, seed: 4.1 });
       put(plates.mark, place, { width: (4.3 + near.go * 1.9) * bold, now, soft, press: 0.18, seed: 5.1, live: true });
       if (focus === "go") put(plates.goRing, place, { width: 2.6, seed: 9.3 });
+      if (focus === "seek") put(plates.songRing, place, { width: 2.2, seed: 7.7 });
     };
     stage.begin();
     if (!alone && at < STRIP * 0.8) {

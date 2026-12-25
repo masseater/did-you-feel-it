@@ -1,9 +1,9 @@
 import { Cast } from "../../stage/src/cast.ts";
 import { strideOf, type Name } from "../../stage/src/people.ts";
 import { glide, smooth, Track } from "../../stage/src/track.ts";
-import { drumView, LAMP, LIGHT, seen, SIZE, thickness, type Kit, type Layout } from "../frame.ts";
+import { drumView, LAMP, LIGHT, SIZE, thickness, type Kit, type Layout } from "../frame.ts";
 import { latest, needleOf } from "../needle.ts";
-import { meshOf, passed, poseOf, press, recorded, ruled, shifted, shiver, sock, tones, wobble } from "./rings.ts";
+import { framed, meshOf, passed, poseOf, press, recorded, ruled, shifted, shiver, sock, tones, wobble } from "./rings.ts";
 
 type Passer = { name: Name; part: string; size: number; flip: 1 | -1; cycle: number; start: number; every: number; bold: number };
 type Shot = { zoom: number; radius: number; turn: number; lanes: number[] };
@@ -46,7 +46,7 @@ export const street = (kit: Kit) => {
   const unravel = song.hits("unravel", { from, to });
   const loosen = song.hits("loosen", { from, to });
   const film = [
-    ...tones(song.hits("bass", { from: drop, to })).map(({ sec, gap }) => ({ sec, gap })),
+    ...tones(song.hits("bass", { from: drop, to })),
     ...unravel.map((hit, index) => ({ sec: hit.sec, gap: (unravel[index + 1]?.sec ?? loosen[0]!.sec) - hit.sec })),
   ].sort((a, b) => a.sec - b.sec);
   film.forEach(({ sec, gap }) => {
@@ -65,7 +65,7 @@ export const street = (kit: Kit) => {
     { name: "stooped", part: "snare", size: 1.2, flip: 1, cycle: 18, start: -1500, every: 2400, bold: 3.4 },
     { name: "marcher", part: "kick", size: 1.3, flip: 1, cycle: 14, start: -420, every: 2050, bold: 3.6 },
     { name: "child", part: "ride", size: 0.62, flip: -1, cycle: 9, start: 700, every: 1900, bold: 2.4 },
-    { name: "runner", part: "hat", size: 0.56, flip: 1, cycle: 11, start: -420, every: 2500, bold: 2.5 },
+    { name: "runner", part: "hat", size: 0.56, flip: 1, cycle: 11, start: -375, every: 2500, bold: 2.5 },
   ];
   const people = passers.map((passer) => {
     const cast = new Cast();
@@ -126,7 +126,6 @@ export const street = (kit: Kit) => {
       const beat = latest(snare, now);
       const snap = beat ? beat.vel * Math.exp(-(now - beat.sec) / 0.09) : 0;
       const past = track.when(track.x(now) - (layout.w / view.zoom) * 1.1);
-      let count = 0;
       stage.begin();
       for (const lane of lanes) {
         const mine = shifted(view, 0, lane * LANE);
@@ -135,32 +134,28 @@ export const street = (kit: Kit) => {
         stage.trace.draw({ ...shared, view: mine, points, first: passed(line.births, past), last: line.upTo(now), step: zoom < 0.6 ? 2 : 1, line: { width: 2.3 * thick, swing: 27, press: 0.3, shade: 1 }, soft: 30 });
         if (lane === 0 && now >= mid) {
           const beside = shifted(mine, layout.tall ? 380 : 0, 0);
-          const which = seen(titan, now, beside, layout, { since: past, tall: 2400 });
+          const which = framed(titan, now, beside, layout, { since: past, tall: 2400, wide: TITAN });
           stage.cast.draw({ ...shared, view: beside, poses: titanPoses, mesh: titanFar, which: which.slice(0, -1), ink: { width: thick, veil: 0.9, press: 0.25 }, light: LIGHT });
           for (const mesh of [socks[0], titanMesh, socks[1]]) stage.cast.draw({ ...shared, view: beside, poses: titanPoses, mesh, which: which.slice(-1), ink: { width: thick, veil: 0.96, press: 0.2 }, light: LIGHT });
-          count += which.length;
         }
         const drawn = (flip: number) =>
           people.forEach((row, index) => {
             if (row.flip !== flip) return;
             const slide = lane === 0 ? 0 : (((((lane * 0.618 + index * 0.37) % 1) + 1) % 1) - 0.5) * row.every;
             const placed = shifted(mine, slide, 0);
-            const which = seen(row.cast, now, placed, layout, { from: passed(row.cast.births, now - 1.8), tall: SIZE * 2 * row.size }).filter((one) => row.ends[one]! > now);
+            const which = framed(row.cast, now, placed, layout, { from: passed(row.cast.births, now - 1.8), tall: SIZE * 2 * row.size }).filter((one) => row.ends[one]! > now);
             const hit = latest(row.hits, now);
             const pulse = Math.max(snap * 0.95, hit ? hit.vel * Math.exp(-(now - hit.sec) / 0.07) * 0.5 : 0);
             stage.cast.draw({ ...shared, view: placed, poses: row.poses, mesh: zoom < 0.6 ? row.far : row.mesh, which, ink: { width: thick * (1 + pulse), veil: 0.95, press: 0.3 }, light: LIGHT });
-            count += which.length;
           });
         drawn(-1);
         if (lane === 0) {
-          const which = seen(walker, now, mine, layout, { since: now < mid ? past : Math.max(mid - 0.01, now - 1) });
+          const which = framed(walker, now, mine, layout, { since: now < mid ? past : Math.max(mid - 0.01, now - 1) });
           stage.cast.draw({ ...shared, view: mine, poses: walkerPoses, mesh: walkerFar, which: which.slice(0, -1), ink: { width: thick, veil: 0.9, press: 0.3 }, light: LIGHT });
           stage.cast.draw({ ...shared, view: mine, poses: walkerPoses, mesh: walkerMesh, which: which.slice(-1), ink: { width: thick * (1 + snap * 0.6), veil: 0.95, press: 0.3 }, light: LIGHT });
-          count += which.length;
         }
         drawn(1);
       }
-      (globalThis as unknown as { people?: number }).people = count;
       stage.finish(view, { bottom: -1e5, top: 1e5, soft: 34, ash: 1, needle: needle(now, layout, zoom), lamp: LAMP });
     },
   };

@@ -3,19 +3,19 @@ import { engraved } from "../../stage/src/figure.ts";
 import { cup, holdCup, POSE, put, reach, read, strike, type Pose } from "../../stage/src/pose.ts";
 import { Trace } from "../../stage/src/trace.ts";
 import { mix, smooth, Track } from "../../stage/src/track.ts";
-import { drumView, gainOf, LAMP, LIGHT, seen, SIZE, thickness, type Kit, type Layout, type Scene } from "../frame.ts";
+import { drumView, gainOf, heft, LAMP, LIGHT, ridge, seen, SIZE, thickness, voice, type Kit, type Layout, type Scene } from "../frame.ts";
 import { groundTrace, stamp } from "../ink.ts";
 import { needleOf } from "../needle.ts";
 import { question } from "../question.ts";
 import { Walker } from "../walker.ts";
-import { blended, breathed, cupMesh, eased, facing, floored, handOnBelly, leaning, moved, route, standing } from "./resting.ts";
+import { glass } from "./glass.ts";
+import { blended, breathed, cupMesh, eased, facing, floored, handOnBelly, leaning, lidMesh, moved, route, spokeMesh, standing } from "./resting.ts";
 
 const RADIUS = 1400;
 const AROUND = RADIUS * Math.PI * 2;
 const SWING = 62;
-const NIGHT = 440;
-const SEAT = 155;
-const CUP = 38;
+const EARLY = 3e-3;
+const THIN = 0.92;
 
 export const rest = ({ song, moves, stage }: Kit): Scene => {
   const { from, to, bar } = song.section("break");
@@ -30,15 +30,15 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
   const at = (offset: number, step = 0) => song.at(bar + offset, step);
 
   const blocks = [
-    { from, drop: 0, tick: 13 },
-    { from: at(4), drop: 345, tick: 8 },
-    { from: at(12), drop: 410, tick: 7 },
-    { from: at(16), drop: 370, tick: 4 },
-    { from: at(20), drop: 660, tick: 0 },
-    { from: at(22), drop: 215, tick: 0 },
+    { from, drop: 0, tick: 13, body: 0, cup: 38 },
+    { from: at(4), drop: 345, tick: 8, body: 155, cup: 38 },
+    { from: at(12), drop: 360, tick: 6, body: 560, cup: 158 },
+    { from: at(16), drop: 330, tick: 1.3, body: 420, cup: 30 },
+    { from: at(20), drop: 640, tick: 0, body: 560, cup: 158 },
+    { from: at(22), drop: 215, tick: 0, body: 0, cup: 0 },
   ];
   const last = blocks.length - 1;
-  const blockOf = (sec: number) => Math.max(0, blocks.findLastIndex((block) => sec >= block.from - 1e-4));
+  const blockOf = (sec: number) => Math.max(0, blocks.findLastIndex((block) => sec >= block.from - EARLY));
   const beating = blocks.map((block, index) => hearts.filter((hit) => hit.sec >= block.from - 1e-3 && hit.sec < (blocks[index + 1]?.from ?? to) - 1e-3));
   const drive = (since: number) => 24 * since + 30 * Math.max(0, since - 1.1) ** 1.5;
   const run = (index: number, sec: number) => {
@@ -65,15 +65,17 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
   };
 
   const line = new Trace();
+  const rows = [0];
   for (let sec = from - 6 * song.bar; sec < blocks[last]!.from; sec += 1 / 960) {
     const here = blockOf(sec);
     const next = blockOf(sec + 1 / 960);
     line.add(...spot(sec), song.wave(sec), sec);
     if (next === here) continue;
     const [x, y] = spot(sec);
+    rows.push(line.count + 120);
     for (let step = 1; step < 200; step++) {
       const u = step / 200;
-      line.add(x + (starts[next]! - x) * u, mix(y, levels[next]!, smooth(0.42, 0.6, u)), 0.012 * Math.sin(step * 2.3) + 0.01 * Math.sin(step * 5.1), blocks[next]!.from - 1e-4);
+      line.add(x + (starts[next]! - x) * u, mix(y, levels[next]!, smooth(0.42, 0.6, u)), 0.012 * Math.sin(step * 2.3) + 0.01 * Math.sin(step * 5.1), blocks[next]!.from - EARLY);
     }
   }
   const words = groundTrace(paper, song, { from: blocks[last]!.from, wave: () => 0, blips: false, skip: (sec) => asked.lifted(sec) || (sec > asked.to && sec < down) });
@@ -133,7 +135,7 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
   const seats = [-139, -142, -160, -181];
   const origin = (sec: number): [number, number] => {
     const index = blockOf(sec);
-    if (index > 0) return [starts[index]! - (index === 1 ? SEAT : NIGHT) + (index === 4 ? 120 * smooth(at(20, 6), at(21, 10), sec) : 0), levels[index]!];
+    if (index > 0) return [starts[index]! - blocks[index]!.body + (index === 4 ? 120 * smooth(at(20, 6), at(21, 10), sec) : 0), levels[index]!];
     const beat = Math.max(0, Math.round((sec - from) / song.bar));
     return [starts[0]! + seats[beat]! + (beat ? 1 : -1) * read(figure(at(beat)), "Pelvis")[0] * SIZE, 0];
   };
@@ -142,7 +144,7 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
   const silk = new Cast();
   for (const hit of song.hits("loosen", { from: from - song.bar - 0.01, to: from })) {
     const x = starts[0]! + (hit.sec - from) * walker.pace - 0.42 * SIZE;
-    cast.expose({ pose: walker.at(hit.sec), x, y: 0, size: SIZE, birth: hit.sec, until: from, bold: 0.7 + hit.vel * 1.3, thin: 0.3, body: 0, fade: 1.8 });
+    cast.expose({ pose: walker.at(hit.sec), x, y: 0, size: SIZE, birth: hit.sec, until: hit.sec + 0.02, bold: 1.5, thin: 0.9, body: 0.5, fade: 0.4 });
   }
   const beats = [...hearts.map((hit) => ({ ...hit, heart: true })), ...keys.map((hit) => ({ ...hit, heart: false }))]
     .filter((hit) => hit.sec < blocks[last]!.from - 1e-3)
@@ -151,20 +153,20 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
   for (const hit of beats) {
     const index = blockOf(hit.sec);
     const stop = hit.sec < from + 0.5;
-    const near = index === 3 ? 0.72 : 1;
+    const tight = index === 3;
     stamp(cast, {
-      sec: hit.sec,
-      force: hit.vel,
+      sec: hit.sec - 2e-3,
+      force: 1,
       pose: figure,
       spot: origin,
       flip: stop ? 1 : -1,
-      subs: index === 3 || stop ? 1 : 3,
+      subs: tight || stop ? 1 : 3,
       gap: 0.03,
-      bold: (stop ? 6.2 : hit.heart ? 3.1 * (0.55 + hit.vel * 0.45) : 2.4) * near,
-      thin: (hit.heart ? 0.95 : 0.6) * near,
+      bold: stop ? 1.9 : tight ? 1.9 : hit.heart ? 1.55 : 1.3,
+      thin: tight ? 0.62 : hit.heart ? THIN : THIN * 0.84,
       hold: stop ? 0.5 : 0.03,
-      fade: 0.9,
-      body: 0,
+      fade: tight ? 0.9 : 0.5,
+      body: stop ? 0.75 : 0.5,
       shade: 0.9,
       group: index,
     });
@@ -200,7 +202,7 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
     });
 
   const pots = new Cast();
-  const ripples = [...hearts.map((hit) => ({ sec: hit.sec, force: 0.4 * hit.vel })), ...song.hits("sung", { from, to }).map((hit) => ({ sec: hit.sec, force: 0.2 }))].sort((a, b) => a.sec - b.sec).filter((hit) => hit.sec > at(1) - 0.01);
+  const ripples = [...hearts.map((hit) => ({ sec: hit.sec - 2e-3, force: 0.4 * hit.vel })), ...song.hits("sung", { from, to }).map((hit) => ({ sec: hit.sec - 2e-3, force: 0.2 }))].sort((a, b) => a.sec - b.sec).filter((hit) => hit.sec > at(1) - 0.01);
   ripples.forEach((hit, order) => {
     const index = Math.min(4, blockOf(hit.sec));
     const until = Math.min(hit.sec + 0.75, ripples[order + 1]?.sec ?? to);
@@ -208,14 +210,20 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
     for (let sec = hit.sec; sec < until - 0.01; sec += 1 / 30) {
       const swing = (one: { sec: number; force: number }) => one.force * Math.cos((sec - one.sec) * Math.PI * 2 * 5.8) * 0.5 ** ((sec - one.sec) * 5.8);
       const pose = new Float32Array(POSE);
-      cup(pose, [0, 0, 0], swing(hit) + (before ? swing(before) : 0));
-      pots.expose({ pose, x: starts[index]! - CUP, y: levels[index]!, size: SIZE, birth: sec, until: to, bold: 2.3 - index * 0.06, body: 1, group: index });
+      cup(pose, [0, 0, 0], (swing(hit) + (before ? swing(before) : 0)) * (index === 3 ? 0.5 : 1));
+      pots.expose({ pose, x: starts[index]! - blocks[index]!.cup, y: levels[index]!, size: SIZE, birth: sec, until: to, bold: 2.3 - index * 0.06, body: 1, group: index });
     }
   });
 
+  const inside = (hit: { sec: number }) => hit.sec > at(8) - 0.01 && hit.sec < at(12) - 0.01;
+  const close = glass({ song, stage, beats: hearts.filter(inside), keys: keys.filter(inside), from: at(8) });
   const mesh = engraved(7, { fine: 2 });
   const plain = engraved(4);
+  const small = engraved(2, { head: 0 });
+  const large = engraved(8, { fine: 3, head: 7 });
   const contour = engraved(0);
+  const lids = lidMesh();
+  const spokes = spokeMesh();
   const saucer = cupMesh();
   const poses = cast.table(gl);
   const written = page.table(gl);
@@ -226,39 +234,56 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
   const dots = marks.table(gl);
 
   const shots = [
-    { from, zoom: [1, 1.2], turn: 0.42, lean: 0.07 },
-    { from: at(4), zoom: [2.45, 1.4], turn: 0.3, lean: 0.04 },
-    { from: at(12), zoom: [1.8, 1.08], turn: 0.32, lean: 0.05 },
-    { from: at(16), zoom: [3.2, 1.7], turn: 0.28, lean: 0.03 },
-    { from: at(18), zoom: [5, 3.2], turn: 0.24, lean: 0.03 },
-    { from: at(20), zoom: [1.15, 1.2], turn: 0.42, lean: 0.07 },
-    { from: at(22), zoom: [0.45, 0.43], turn: 0.6, lean: 0.11 },
+    { from, zoom: [1, 1.2], turn: 0.42, lean: 0.07, radius: RADIUS, mesh: plain, swing: SWING, line: [5.4, 14], slide: 0, base: THIN, fresh: [6.4, 5.2, 4.2] },
+    { from: at(4), zoom: [2.45, 2.3], turn: 0.3, lean: 0.04, radius: RADIUS, mesh, swing: SWING, line: [5, 14], slide: 40, base: THIN, fresh: [5.8, 4.6, 3.6] },
+    { from: at(12), zoom: [0.74, 0.86], turn: 0.3, lean: 0.05, radius: 2600, mesh: small, swing: SWING, line: [6.8, 90], slide: 0, base: THIN, fresh: [5.2, 3, 2.2] },
+    { from: at(16), zoom: [6.2, 4.5], turn: 0.2, lean: 0.02, radius: RADIUS, mesh: large, swing: 30, line: [4.8, 14], slide: 18, base: 1.2, fresh: [5.8, 2.6, 1.7] },
+    { from: at(20), zoom: [0.74, 0.86], turn: 0.3, lean: 0.05, radius: 2600, mesh: small, swing: SWING, line: [6.8, 90], slide: 0, base: THIN, fresh: [5.2, 3, 2.2] },
+    { from: at(22), zoom: [0.45, 0.43], turn: 0.6, lean: 0.11, radius: RADIUS, mesh: small, swing: SWING, line: [4.6, 3], slide: 0, base: 1.5, fresh: [4.8, 3.7, 3] },
   ];
 
   return {
     from,
     to,
     draw: (now, layout: Layout) => {
+      if (now >= at(8) - EARLY && now < at(12) - EARLY) return close(now, layout, needle);
       const index = blockOf(now);
-      const shot = shots.findLast((one) => now >= one.from - 1e-4)!;
-      const zoom = shot.zoom[layout.tall ? 1 : 0]!;
-      const view = drumView(layout, spot(now), { zoom, radius: RADIUS, turn: shot.turn, lean: shot.lean });
+      const night = index === last;
+      const { swing, radius, turn, lean, mesh: figureMesh, zoom: zooms, line: heavy, slide, base, fresh } = shots.findLast((one) => now >= one.from - EARLY)!;
+      const zoom = zooms[layout.tall ? 1 : 0]!;
+      const afar = radius > RADIUS;
+      const bolder = layout.tall ? 1.14 : 1;
+      const view = drumView(layout, spot(now), { zoom, radius, turn, lean });
       const thick = thickness(zoom);
       const shared = { view, size: stage.size, now, grain: stage.grain.texture };
       const ink = { width: thick, veil: 0.9, press: 0.36 };
+      const nearer = { ...view, at: [view.at[0] - (layout.tall ? slide : 0), view.at[1]] as [number, number] };
+      const mine = (all: Cast) => seen(all, now, view, layout).filter((one) => night || all.groups[one] === index);
       stage.begin();
-      stage.trace.draw({ ...shared, points, first: 0, last: line.upTo(now), line: { width: 1.5 * thick, swing: SWING, press: 0.3, shade: 1 }, soft: 1.2, liveSince: now - 0.02 });
-      if (index === last) {
-        stage.trace.draw({ ...shared, points: dots, first: 0, last: marks.count, line: { width: 2.6 * thick, press: 0.25, shade: 1 }, tapered: true, seed: 3.1 });
-        stage.trace.draw({ ...shared, points: text, first: 0, last: words.upTo(now), line: { width: 1.9 * thick, press: 0.3, shade: 1 } });
+      stage.trace.draw({ ...shared, points, first: night ? 0 : rows[index]!, last: line.upTo(now), line: { ...ridge(zoom, 1.5, heavy[0]! * bolder, heavy[1]), swing, press: 0.3, shade: 1 }, soft: 1.2, liveSince: now - 0.02 });
+      if (night) {
+        stage.trace.draw({ ...shared, points: dots, first: 0, last: marks.count, line: { width: voice(zoom).width * 0.95, press: 0.22, shade: 1 }, tapered: true, seed: 3.1 });
+        stage.trace.draw({ ...shared, points: text, first: 0, last: words.upTo(now), line: { ...voice(zoom), press: 0.24, shade: 1 } });
       }
-      const threaded = seen(silk, now, view, layout);
-      stage.cast.draw({ ...shared, poses: threads, mesh: contour, which: index === last ? threaded.filter((one) => one % 4 === 0) : threaded, ink, light: LIGHT });
-      if (index === last) stage.cast.draw({ ...shared, poses: written, mesh: plain, which: seen(page, now, view, layout), ink, light: LIGHT });
-      else stage.cast.draw({ ...shared, poses, mesh: index === 0 ? plain : mesh, which: seen(cast, now, view, layout, { since: index ? from + 0.5 : -1 }), ink, light: LIGHT });
-      const newest = blocks.map((_, group) => pots.births.findLastIndex((birth, one) => birth <= now && pots.groups[one] === group)).filter((one) => one >= 0);
-      stage.cast.draw({ ...shared, poses: cups, mesh: saucer, which: newest, ink, light: LIGHT });
-      stage.finish(view, { bottom: levels[last]! - (layout.tall ? 690 : 360), top: 1100, soft: 34, ash: 0, gain: gainOf(zoom), needle: needle(now, layout, zoom, { lift: index === last && now > asked.to && now < down ? 1 : 0 }), lamp: LAMP });
+      const threaded = mine(silk);
+      const breathing = threaded.filter((one) => silk.groups[one] === 3 && (!night || one % 4 === 0));
+      stage.cast.draw({ ...shared, view: nearer, poses: threads, mesh: contour, which: breathing, ink, light: LIGHT });
+      const fanned = threaded.filter((one) => silk.groups[one] !== 3 && one % 3 === 0 && (silk.groups[one] === 2 || silk.births[one]! < at(21, 3)));
+      stage.cast.draw({ ...shared, view: nearer, poses: threads, mesh: spokes, which: fanned, heft: fanned.map(() => 1.5 / (0.36 * 0.93 * thick * zoom * 1.25)), ink, light: LIGHT });
+      const people = night ? page : cast;
+      const which = mine(people);
+      const lately = people.run(index).filter((sec) => sec <= now).at(-3) ?? -1e9;
+      const weigh = { base, fresh: fresh.map((px) => (zoom < 0.8 ? px / 1.15 : px) * bolder) };
+      const lay = (some: number[], veil: number) => stage.cast.draw({ ...shared, view: nearer, poses: night ? written : poses, mesh: figureMesh, which: some, heft: heft(people, some, now, zoom, weigh), ink: { ...ink, veil }, light: LIGHT });
+      if (night) lay(which, 0.9);
+      else {
+        if (!afar) lay(which.filter((one) => people.strikes[one]! < lately), 0.06);
+        lay(which.filter((one) => people.strikes[one]! >= lately), 0.9);
+      }
+      if (index === 3) stage.cast.draw({ ...shared, view: nearer, poses, mesh: lids, which: which.slice(-1), ink, light: LIGHT });
+      const newest = blocks.map((_, group) => pots.births.findLastIndex((birth, one) => birth <= now && pots.groups[one] === group)).filter((one) => one >= 0 && (night || pots.groups[one] === index));
+      stage.cast.draw({ ...shared, poses: cups, mesh: saucer, which: newest, heft: newest.map(() => Math.max(1, 5 / (2.2 * thick * zoom))), ink, light: LIGHT });
+      stage.finish(view, { bottom: levels[last]! - (night ? (layout.tall ? 690 : 360) : 1e5), top: night ? 1100 : 1e5, soft: 34, ash: 0, gain: gainOf(zoom), needle: needle(now, layout, zoom, { lift: night && now > asked.to && now < down ? 1 : 0 }), lamp: LAMP });
     },
   };
 };

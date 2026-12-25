@@ -2,15 +2,15 @@ import { Cast } from "../../stage/src/cast.ts";
 import type { Name } from "../../stage/src/people.ts";
 import { read } from "../../stage/src/pose.ts";
 import { glide, smooth, Track } from "../../stage/src/track.ts";
-import { drumView, LAMP, LIGHT, seen, SIZE, thickness, type Kit, type Layout } from "../frame.ts";
+import { drumView, LAMP, LIGHT, SIZE, thickness, type Kit, type Layout } from "../frame.ts";
 import { latest, needleOf } from "../needle.ts";
-import { meshOf, passed, poseOf, press, recorded, ruled, shifted, wobble } from "./rings.ts";
+import { framed, meshOf, passed, poseOf, press, recorded, ruled, shifted, wobble } from "./rings.ts";
 
-type Fray = { bar: number; name: Name; cycle: number; aim: "ground" | "cup"; zoom: number; speed: [number, number, number]; before?: number; flip?: 1 | -1; rows?: Array<{ y: number; phase: number }>; ahead?: number };
+type Fray = { bar: number; name: Name; cycle: number; aim: "ground" | "cup"; zoom: number; speed: [number, number, number]; before?: number; whole?: boolean; flip?: 1 | -1; rows?: Array<{ y: number; phase: number }>; ahead?: number };
 
 export const fray = (kit: Kit, options: Fray) => {
   const { song, moves, stage } = kit;
-  const { bar, name, cycle, aim, zoom, speed, before = 1.9, flip = 1, rows = [{ y: 0, phase: 0 }], ahead = 150 } = options;
+  const { bar, name, cycle, aim, zoom, speed, before = 1.9, whole = aim === "ground", flip = 1, rows = [{ y: 0, phase: 0 }], ahead = 150 } = options;
   const { gl } = stage;
   const from = song.at(bar);
   const mid = song.at(bar + 1);
@@ -50,7 +50,7 @@ export const fray = (kit: Kit, options: Fray) => {
         spot[0] = roll(sec) - cup[0] * SIZE;
         spot[1] = -(cup[1] + 0.077) * SIZE;
       }
-      const look = loose < 0 ? { bold: 3.6, thin: (aim === "cup" ? 0.8 : 1.05) + open * 1.1, body: aim === "cup" ? 0 : 0.75, fade: 0.07 } : { bold: 5.4 - loose * 0.5, thin: 3.2 - loose * 0.36, body: 0.95, fade: 0.1 };
+      const look = loose < 0 ? { bold: 3.6, thin: (whole ? 1.05 : 0.8) + open * 1.1, body: whole ? 0.75 : 0, fade: 0.07 } : { bold: 5.4 - loose * 0.5, thin: 3.2 - loose * 0.36, body: 0.95, fade: 0.1 };
       press(cast, { pose, x: spot[0], y: spot[1], size: 1, flip, birth: sec, until: sec + Math.min(gap, 0.09), look });
     });
     return { ...row, cast, poses: cast.table(gl) };
@@ -67,7 +67,6 @@ export const fray = (kit: Kit, options: Fray) => {
       const beat = latest(snare, now);
       const snap = beat ? beat.vel * Math.exp(-(now - beat.sec) / 0.11) : 0;
       const past = track.when(track.x(now) - (layout.w / view.zoom) * 1.1);
-      let count = 0;
       stage.begin();
       for (const strip of strips) {
         const mine = shifted(view, 0, strip.y);
@@ -76,16 +75,14 @@ export const fray = (kit: Kit, options: Fray) => {
           stage.trace.draw({ ...shared, view: mine, points, first: passed(line.births, past), last: line.upTo(now), line: { width: aim === "cup" ? 1.5 : 2.3, swing: aim === "cup" ? 15 : 27, press: 0.3, shade: 1 }, soft: 30 / Math.max(1, zoom) });
         };
         if (aim === "ground") ground();
-        const which = seen(strip.cast, now, mine, layout, { since: past });
+        const which = framed(strip.cast, now, mine, layout, { since: past });
         const split = which.findIndex((one) => strip.cast.births[one]! >= mid - 0.001);
         const old = split < 0 ? which.slice(0, -1) : which.slice(0, split);
         const fresh = split < 0 ? which.slice(-1) : which.slice(split);
         stage.cast.draw({ ...shared, view: mine, poses: strip.poses, mesh: far, which: old, ink: { width: thick * (1 + snap * 0.7), veil: 0.92, press: 0.3 }, light: LIGHT });
         stage.cast.draw({ ...shared, view: mine, poses: strip.poses, mesh: near, which: fresh, ink: { width: thick * (1 + snap * 0.9), veil: 0.95, press: 0.3 }, light: LIGHT });
-        count += which.length;
         if (aim === "cup") ground();
       }
-      (globalThis as unknown as { people?: number }).people = count;
       stage.finish(view, { bottom: -1e5, top: 1e5, soft: 34, ash: 1, needle: needle(now, layout, zoom), lamp: LAMP });
     },
   };

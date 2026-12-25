@@ -51,6 +51,52 @@ export const seen = (cast: Cast, now: number, view: View, layout: Layout, option
 
 export const thickness = (zoom: number) => (zoom >= 1 ? 1 : zoom ** -0.64);
 
+const FRESH = [5.6, 4.4, 3.4];
+
+export const heft = (cast: Cast, which: ArrayLike<number>, now: number, zoom: number, options: { base?: number; ghost?: number; fresh?: number[]; most?: number } = {}): Float32Array => {
+  const { base = 2.2, ghost = 1, fresh = FRESH, most = Infinity } = options;
+  const usual = base * thickness(zoom) * zoom;
+  const far = zoom < 0.8 ? 1.15 : 1;
+  const steps = [...fresh.map((px) => Math.max(1, Math.min(px * far, most * SIZE * 1.75 * zoom) / usual)), 1];
+  const newest = new Map<number, { count: number; since: number }>();
+  return Float32Array.from(which, (index) => {
+    const group = cast.groups[index]!;
+    const strike = cast.strikes[index]!;
+    const run = cast.run(group);
+    let last = newest.get(group);
+    if (!last) {
+      const count = upper(run, now);
+      last = { count, since: now - (run[count - 1] ?? now) };
+      newest.set(group, last);
+    }
+    if (cast.births[index]! > strike + 1e-6) return ghost;
+    const rank = Math.max(0, last.count - upper(run, strike));
+    const here = steps[Math.min(rank, steps.length - 1)]!;
+    if (rank === 0) return here;
+    const before = steps[Math.min(rank - 1, steps.length - 1)]!;
+    return here + (before - here) * Math.exp(-last.since / 0.05);
+  });
+};
+
+const upper = (sorted: number[], value: number) => {
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (sorted[mid]! <= value + 1e-6) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+};
+
+export const ridge = (zoom: number, units: number, px = 4.8, fade = 1.1) => {
+  const usual = units * thickness(zoom);
+  const width = Math.max(usual, px / zoom);
+  return { width, thin: usual / width, fade };
+};
+
+export const voice = (zoom: number) => ridge(zoom, 3.2, 6.4, 5);
+
 export const needleSize = (layout: Layout, zoom: number) => layout.unit * (zoom > 1 ? zoom ** 0.9 : zoom ** 0.42);
 export const gainOf = (zoom: number) => (zoom >= 1.4 ? 0.66 : 0.66 - 0.24 * Math.min(1, (1.4 - zoom) / 0.9));
 
