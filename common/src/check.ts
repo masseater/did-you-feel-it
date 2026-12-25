@@ -1,6 +1,7 @@
 import { noteName, SR, STEPS_PER_BAR, toDb, toMono, type Stereo } from "./core.ts";
 import { bandLevels, correlation, loudness, sideBelow, truePeak } from "./measure.ts";
 import { checkHand } from "./hand-check.ts";
+import { faithful, type Mp3 } from "./mp3.ts";
 import type { Grid, Hit, Note } from "./score.ts";
 import type { Part, Song } from "./song.ts";
 import { ticksOf } from "./tick.ts";
@@ -29,7 +30,7 @@ type Input = {
   part: (name: string) => Stereo;
   stem: (name: string) => Stereo;
   masterGainDb: number;
-  mp3GainDb: number;
+  mp3?: Mp3;
   stemTrimDb?: number;
 };
 
@@ -186,6 +187,14 @@ export const check = (input: Input): Report => {
     Math.abs(level.integrated - song.master.lufs) <= 0.7,
     level.integrated.toFixed(2) + " LUFS（目標 " + song.master.lufs.toFixed(1) + "）",
   );
+  if (input.mp3 !== undefined) {
+    const { gapLu, truePeakDb, deepestDb } = input.mp3;
+    add(
+      "MP3 の音量",
+      faithful(input.mp3),
+      "WAV との差 " + gapLu.toFixed(2) + " LU、トゥルーピーク " + truePeakDb.toFixed(2) + " dBTP（跳ねた所だけ最大 " + (-deepestDb).toFixed(1) + " dB 下げた）",
+    );
+  }
 
   const timing = Object.entries(song.parts)
     .filter(([, part]) => part.kind === "drum" && (part.events?.length ?? 0) > 0)
@@ -273,7 +282,7 @@ export const check = (input: Input): Report => {
     "  区間ごとの音量: " + rows.map((row) => row.name + " " + row.lufs.toFixed(1)).join("、"),
     ...(gaps.length > 0 ? ["  1秒以上の無音: " + gaps.join("、")] : []),
     ...refused.slice(0, 12).map((clash) => "    " + clash.sec.toFixed(2) + " 秒 " + clash.first + " × " + clash.second),
-    "  マスターへの押し込み " + input.masterGainDb.toFixed(1) + " dB、MP3 の調整 " + input.mp3GainDb.toFixed(2) + " dB、パート別の音声の調整 " + stemTrimDb.toFixed(2) + " dB（全部同じ量）",
+    "  マスターへの押し込み " + input.masterGainDb.toFixed(1) + " dB、パート別の音声の調整 " + stemTrimDb.toFixed(2) + " dB（全部同じ量）",
   ];
   return {
     track: song.track,

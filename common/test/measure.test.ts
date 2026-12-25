@@ -57,7 +57,6 @@ const run = (song: Song, audio: Stereo) =>
     part: () => audio,
     stem: () => audio,
     masterGainDb: 0,
-    mp3GainDb: 0,
   });
 
 const itemOf = (report: ReturnType<typeof check>, word: string) => report.items.find((item) => item.name.includes(word));

@@ -8,7 +8,7 @@ import { check, type Report } from "./check.ts";
 import { mixInto, SR, STEPS_PER_BAR, stereo, type Stereo } from "./core.ts";
 import { master } from "./master.ts";
 import { drumNotes, writeMidi, type MidiPart } from "./midi.ts";
-import { writeMp3 } from "./mp3.ts";
+import { encodeMp3, writeMp3 } from "./mp3.ts";
 import type { Done, Task } from "./render-worker.ts";
 import { barsOf, createGrid, type Hit, type Note } from "./score.ts";
 import type { Part, Song } from "./song.ts";
@@ -180,12 +180,8 @@ export const produce = async (songPath: string): Promise<Report> => {
 
   const masterPath = values.draft ? join(cache, "draft.wav") : join(out, "master.wav");
   writeWav(masterPath, mastered.audio, 24);
-  const mp3Gain = writeMp3(
-    masterPath,
-    values.draft ? join(out, "draft.mp3") : join(out, "master.mp3"),
-    song,
-    { bitrate: values.draft ? "192k" : "320k" },
-  );
+  if (values.draft) encodeMp3(masterPath, join(out, "draft.mp3"), song, { bitrate: "192k" });
+  const mp3 = values.draft ? undefined : writeMp3(masterPath, join(out, "master.mp3"), song);
 
   writeFileSync(join(out, "events.json"), JSON.stringify(eventsJson(song, grid.length / SR)));
   if (!values.draft) {
@@ -212,7 +208,7 @@ export const produce = async (songPath: string): Promise<Report> => {
     part: (name) => readRaw(join(cache, "part", name + ".f32")),
     stem: (name) => readRaw(join(cache, "stem", name + ".f32")),
     masterGainDb: mastered.gainDb,
-    mp3GainDb: mp3Gain,
+    ...(mp3 === undefined ? {} : { mp3 }),
     stemTrimDb,
   });
   writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));

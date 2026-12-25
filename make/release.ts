@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { parentPort, Worker, workerData } from "node:worker_threads";
-import { ALBUM, loudness, readWav, SR, tagsOf, toDb, truePeak, waitOf, writeMp3, type Stereo } from "../common/src/index.ts";
+import { ALBUM, faithful, loudness, readWav, SR, tagsOf, toDb, truePeak, waitOf, writeMp3, type Stereo } from "../common/src/index.ts";
 import { fileName, folderOf, OUT, scoreOf } from "./finished.ts";
 import { ORDER, type Entry } from "./order.ts";
 
@@ -18,7 +18,7 @@ type Cut = Entry & {
   durationSec: number;
   lufs: number;
   truePeakDb: number;
-  mp3GainDb: number;
+  mp3Lufs: number;
 };
 
 const SILENT_DB = -66;
@@ -67,7 +67,8 @@ const release = (index: number, folder: string): Cut => {
   if (cut.left.length !== total) throw new Error(title + " の長さが合いません");
   if (!sameUntil(master, cut, entry.joined === true ? frames : end - fade)) throw new Error(title + " の音が変わっています");
   const cover = join(OUT, "cover.jpg");
-  const mp3GainDb = writeMp3(join(folder, "cut.wav"), join(folder, "cut.mp3"), place, existsSync(cover) ? { cover } : {});
+  const made = writeMp3(join(folder, "cut.wav"), join(folder, "cut.mp3"), place, existsSync(cover) ? { cover } : {});
+  if (!faithful(made)) throw new Error(title + " の MP3 の音量が WAV と合いません");
   writeFileSync(join(OUT, wav), readFileSync(join(folder, "cut.wav")));
   writeFileSync(join(OUT, mp3), readFileSync(join(folder, "cut.mp3")));
   const round = (value: number, digits: number): number => Number(value.toFixed(digits));
@@ -83,7 +84,7 @@ const release = (index: number, folder: string): Cut => {
     durationSec: round(total / SR, 3),
     lufs: round(loudness(cut).integrated, 2),
     truePeakDb: round(toDb(truePeak(cut)), 2),
-    mp3GainDb: round(mp3GainDb, 2),
+    mp3Lufs: round(loudness(cut).integrated + made.gapLu, 2),
   };
 };
 
