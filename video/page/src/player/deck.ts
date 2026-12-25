@@ -8,10 +8,13 @@ const HEAD = 120000;
 const RATE = 44100;
 const LOUD = 0.05;
 const KEPT = 3;
-const EARLY = LEAD - 0.06;
-const NEAT = 0.003;
-const PASSES = 3;
-const SLIDE = 0.42;
+const SOON = 0.6;
+const NEAR = 0.02;
+const ROUGH = 0.03;
+const PASSES = 2;
+const SETTLE = 200;
+const HELD = 130;
+const STEEP = 0.25;
 
 type Told = { changed: () => void; passed: () => void; over: () => void; failed: () => void };
 type Chain = { path: string; until: number; ready: boolean; on: boolean; taken: boolean; even: boolean };
@@ -68,6 +71,8 @@ export class Deck implements Voice {
   private readonly ready = new Map<string, string>();
   private chain?: Chain;
   private lead = LEAD;
+  private late = 0.08;
+  private timer?: ReturnType<typeof setTimeout>;
   private path = "";
   private waiting: number | undefined;
   private filling = false;
@@ -153,35 +158,47 @@ export class Deck implements Voice {
   }
 
   pump() {
-    const { chain, lead, audio, spare } = this;
+    const { chain, late, audio, spare } = this;
     if (!chain?.ready || chain.on) return;
     const [from, to] = chain.taken ? [spare, audio] : [audio, spare];
-    const left = chain.until + lead - from.currentTime;
-    if (from.paused || left > EARLY) return;
+    const due = chain.until - from.currentTime - late;
+    if (from.paused || due > SOON) return;
+    const at = Math.max(0, -due);
+    const moved = Math.abs(to.currentTime - at) > NEAR;
+    if (moved) to.currentTime = at;
+    if (due > 0.004) {
+      this.timer ??= setTimeout(() => {
+        this.timer = undefined;
+        this.pump();
+      }, due * 1000);
+      return;
+    }
     chain.on = true;
-    to.currentTime = Math.max(0, lead - left);
     to.play()
-      .then(() => this.level(chain, from, to))
+      .then(() => this.level(chain, from, to, !moved))
       .catch(() => {
         if (this.chain === chain) this.unlink();
       });
   }
 
-  private async level(chain: Chain, from: HTMLAudioElement, to: HTMLAudioElement) {
+  private async level(chain: Chain, from: HTMLAudioElement, to: HTMLAudioElement, learn: boolean) {
     const left = () => chain.until + this.lead - from.currentTime;
-    const fit = (least: number) => this.chain === chain && !document.hidden && !from.paused && !to.paused && left() > least;
+    const fit = (least: number) => this.chain === chain && !from.paused && !to.paused && left() > least;
     for (let pass = 0; pass < PASSES; pass++) {
-      await rest(70);
-      if (!fit(0.4)) break;
-      const misses: number[] = [];
+      const asked = performance.now();
+      await rest(SETTLE);
       const since = performance.now();
+      if (since - asked > SETTLE + HELD || !fit(0.2)) break;
+      const misses: number[] = [];
       do {
         misses.push(from.currentTime - chain.until - to.currentTime);
         await rest(6);
       } while (misses.length < 7 && performance.now() - since < 50);
       const miss = misses.sort((a, b) => a - b)[misses.length >> 1]!;
-      if (Math.abs(miss) < NEAT || !fit(0.3)) break;
-      const long = Math.min(SLIDE, left() - 0.22);
+      const rough = Math.abs(miss) > ROUGH;
+      if (learn && !pass) this.late = clamp(this.late + (rough ? miss : miss / 2), 0, 0.4);
+      if (!rough || !fit(0.3)) break;
+      const long = clamp(Math.abs(miss) / STEEP, 0.12, left() - 0.12);
       to.playbackRate = clamp(1 + miss / long, 0.5, 1.6);
       await rest(long * 1000);
       to.playbackRate = 1;
