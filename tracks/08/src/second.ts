@@ -1,6 +1,6 @@
 import { at, byTime, hits, loosen, midi, type Hit, type Note } from "../../../common/src/index.ts";
 import type { Chant, Stamp } from "./first.ts";
-import { EMPTIED, END, groove, hook, HOOK_CHORDS, line, skank, tagged, walk, whoa, type Chord } from "./score.ts";
+import { EMPTIED, END, groove, hook, HOOK_CHORDS, line, skank, SUNG_ALONE, tagged, walk, whoa, type Chord } from "./score.ts";
 
 const join = (rows: readonly string[]): string => rows.join(" | ");
 const span = (from: number, to: number): number[] => Array.from({ length: to - from }, (_, index) => from + index);
@@ -318,6 +318,8 @@ export const stamps: Stamp[] = [
   { step: at(END), vel: 1, people: 36000 },
 ];
 
+export const marching: Stamp[] = [4, 8, 12].map((step) => ({ step: at(SUNG_ALONE, step), vel: 0.6, people: 6000 }));
+
 const EVERY_BEAT = ["X...X...X...X...", "X...X...X...X.x.", "X...X...X...X...", "X...X..xX...X..x"] as const;
 const NIGHT_TWO = ["X.....X...X.....", "X.....X...X..x..", "X.....X...X.....", "X..X......X..x.."] as const;
 const TWO_STEP = ["X.........X.....", "X.....x...X.....", "X.........X.....", "X..x......X..x.."] as const;
@@ -444,7 +446,7 @@ export const chants: Chant[] = [
   { step: at(121), name: "everyone", vel: 1 },
   { step: at(123), name: "everyone", vel: 1 },
   ...[128, 132, 136, 140, 168, 172].flatMap((bar) => [
-    { step: at(bar), name: "caused-1", vel: 1 },
+    { step: at(bar), name: bar === SUNG_ALONE ? "caused-alone" : "caused-1", vel: 1 },
     { step: at(bar + 1), name: "caused-2", vel: 1 },
     { step: at(bar + 2), name: "everyone-3", vel: 1 },
     ...(bar === 140 || bar === 172 ? [] : [{ step: at(bar + 3, 10), name: "hey-all", vel: 1 }]),

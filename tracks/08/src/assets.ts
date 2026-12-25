@@ -341,12 +341,14 @@ const sing = (choir: Choir) => (): void => {
   console.log(makeChants(ASSETS, choir).join(" "));
 };
 
-const PIPER = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/vctk/medium/";
-const voices = async (): Promise<void> => {
-  const name = "en_GB-vctk-medium.onnx";
-  fetchTo(PIPER + name + ".json", "piper/" + name + ".json");
-  await speakAll(fetchTo(PIPER + name, "piper/" + name), ASSETS);
+const PIPER = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/";
+const speaker = (model: string): string => {
+  const name = model + ".onnx";
+  const url = PIPER + model.split("-").join("/") + "/" + name;
+  fetchTo(url + ".json", "piper/" + name + ".json");
+  return fetchTo(url, "piper/" + name);
 };
+const voices = async (): Promise<void> => speakAll(speaker, ASSETS);
 
 const jobs: Record<string, () => void | Promise<void>> = {
   horns, strings, piano, bows, drums, people, voices, shouts: sing("shouts"), whoas: sing("whoas"), words: sing("words"), floors: sing("floors"),

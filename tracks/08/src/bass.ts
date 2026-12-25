@@ -32,7 +32,7 @@ import {
   type Stereo,
 } from "../../../common/src/index.ts";
 import { ASSETS, calming, recorded } from "./band.ts";
-import { LEAD } from "./chant.ts";
+import { SUNG_LEAD } from "./score.ts";
 import type { Phrase } from "./second.ts";
 import { growl, level, read, subTone, type Curve, type Growl, type Mouth } from "./synth.ts";
 
@@ -320,7 +320,7 @@ export const speak = (grid: Grid, phrases: readonly Phrase[], tunes: Record<stri
       const places = [0, 3.12, 6, 10];
       const pitch = new Float32Array(voice.length);
       for (let index = 0; index < pitch.length; index += 1) {
-        const step = index / SR / grid.stepSec - LEAD;
+        const step = index / SR / grid.stepSec - SUNG_LEAD;
         const now = places.findLastIndex((place) => step >= place);
         const wanted = tune[Math.max(0, now)]!;
         const before = now <= 0 ? wanted - 2 : tune[now - 1]!;
@@ -337,12 +337,12 @@ export const speak = (grid: Grid, phrases: readonly Phrase[], tunes: Record<stri
     }
     const start = grid.sample(phrase.step);
     if (phrase.cuts === undefined) {
-      mixInto(out, line, start - Math.round(LEAD * grid.stepSec * SR), { gain: phrase.vel });
+      mixInto(out, line, start - Math.round(SUNG_LEAD * grid.stepSec * SR), { gain: phrase.vel });
       continue;
     }
     for (const [to, from, len] of phrase.cuts) {
       const ahead = 0.028;
-      const begin = Math.round(((from === 3 ? 3.12 : from) + LEAD) * grid.stepSec * SR - ahead * SR);
+      const begin = Math.round(((from === 3 ? 3.12 : from) + SUNG_LEAD) * grid.stepSec * SR - ahead * SR);
       const size = Math.round((len * grid.stepSec + ahead) * SR);
       const slice = { left: line.left.slice(begin, begin + size), right: line.right.slice(begin, begin + size) };
       const swung = to % 2 === 1 ? 0.12 : 0;

@@ -29,7 +29,7 @@ const ducked = (length: number, a: number, part: string, depth: number, release:
   }
   return out;
 };
-const BASE: MasterOptions = { lufs: -8, glueDb: 1.6, clipSoftness: 0.35, eq: [{ kind: "highShelf", hz: 5200, db: 2.5 }, { kind: "bell", hz: 75, db: 1, q: 1 }] };
+const BASE: MasterOptions = { lufs: -8, clipOverDb: 0, clipSoftness: 0.15, eq: [{ kind: "highShelf", hz: 5200, db: 0.8 }, { kind: "bell", hz: 75, db: 1, q: 1 }] };
 export const render = (a: number, b: number, variants: Record<string, Variant>, target?: number): void => {
   const names = [...readdirSync(C + "stem").map((n) => "stem/" + n), ...readdirSync(C + "return").map((n) => "return/" + n)];
   const stems = new Map(names.map((n) => [n.split("/")[1]!.replace(".f32", ""), slice(C + n, a, b)]));

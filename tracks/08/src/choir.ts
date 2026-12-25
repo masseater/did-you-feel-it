@@ -227,11 +227,33 @@ export type Syllable = {
   len: number;
   midi: number;
   from?: number;
+  burstMs?: number;
+  coda?: ReadonlyArray<readonly [phoneme: string, ms: number]>;
 };
 
 const find = (spans: readonly Span[], phoneme: string, after: number): number => {
   for (let index = after; index < spans.length; index += 1) if (spans[index]![0] === phoneme) return index;
   throw new Error("音素がありません: " + phoneme);
+};
+
+const burstIn = (audio: Float32Array, from: number, to: number): number => {
+  const start = Math.max(0, Math.round((from - 0.03) * SR));
+  const hiss = highpass(audio.slice(start, Math.round((to + 0.01) * SR)), 1500, 12);
+  const hop = 96;
+  const levels = Array.from({ length: Math.floor(hiss.length / hop) }, (_, frame) => {
+    let power = 1e-9;
+    for (let index = frame * hop; index < (frame + 1) * hop; index += 1) power += hiss[index]! ** 2;
+    return 10 * Math.log10(power / hop);
+  });
+  let best = 0;
+  let steepest = -Infinity;
+  for (let frame = 3; frame + 2 < levels.length; frame += 1) {
+    const rise = Math.max(-60, levels[frame]!, levels[frame + 1]!) - Math.max(-60, (levels[frame - 1]! + levels[frame - 2]! + levels[frame - 3]!) / 3);
+    if (rise <= steepest) continue;
+    steepest = rise;
+    best = frame;
+  }
+  return (start + best * hop) / SR;
 };
 
 export const alignTo = (
@@ -255,12 +277,25 @@ export const alignTo = (
     const vowelTo = spans[vowelEnd]![2];
     const consonantFrom = consonant < 0 ? vowelFrom : spans[consonant]![1];
     const ahead = Math.min(0.075, vowelFrom - consonantFrom);
-    if (consonant >= 0) anchors.push([vowelFrom - ahead, start - ahead]);
+    if (consonant >= 0 && word.burstMs !== undefined) {
+      const burst = burstIn(speech.audio, consonantFrom, vowelFrom);
+      const lead = word.burstMs / 1000;
+      anchors.push([burst - 0.03, start - lead - 0.03], [Math.min(burst, vowelFrom - 0.004), start - lead]);
+    } else if (consonant >= 0) {
+      anchors.push([vowelFrom - ahead, start - ahead]);
+    }
     anchors.push([vowelFrom, start]);
     const next = words[index + 1];
     const tail = next === undefined ? Math.min(0.16, (spans[spans.length - 1]?.[2] ?? vowelTo) - vowelTo) : 0;
     const end = start + word.len * stepSec;
     anchors.push([vowelTo, Math.max(start + 0.05, end - 0.02)]);
+    let closing = Math.max(start + 0.05, end - 0.02);
+    for (const [phoneme, ms] of word.coda ?? []) {
+      const place = find(spans, phoneme, cursor);
+      cursor = place + 1;
+      closing += ms / 1000;
+      anchors.push([spans[place]![2], closing]);
+    }
     if (next === undefined) anchors.push([vowelTo + tail, Math.max(start + 0.05, end - 0.02) + tail]);
   });
   const clean = anchors
@@ -287,6 +322,7 @@ export type Crowd = {
   people: number;
   seed: string;
   lateMs?: number;
+  spread?: number;
   detune?: number;
   near?: number;
   yell?: number;
@@ -320,7 +356,7 @@ export const assemble = (
     const distance = dice.next();
     const near = crowd.near ?? 0.5;
     const shaped = lowpass(sung, 9000 - 5500 * distance * (1 - near * 0.5), 12);
-    const late = dice.gauss() * ((crowd.lateMs ?? 16) / 1000) + distance * 0.02;
+    const late = dice.gauss() * ((crowd.lateMs ?? 16) / 1000) + distance * (crowd.spread ?? 0.02);
     mixInto(out, shaped, ((plan.anchors[0]?.[1] ?? 0) + late) * SR, {
       gain: db(-3 - 9 * distance),
       pan: dice.range(-0.95, 0.95),

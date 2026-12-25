@@ -18,7 +18,14 @@ const LINES = {
   oh: "ˈəʊ!",
   woah: "wˈəʊ!",
 } as const;
-export type Spoken = keyof typeof LINES;
+const ALONE = { alone: "kˈɔːzd bˈaɪ dˈɑːnsɪŋ!" } as const;
+export type Spoken = keyof typeof LINES | keyof typeof ALONE;
+
+type Cast = { model: string; every: number; slow: readonly [number, number]; noise: readonly [number, number]; lines: Readonly<Partial<Record<Spoken, string>>> };
+const CASTS: readonly Cast[] = [
+  { model: "en_GB-vctk-medium", every: 1, slow: [0.92, 1.12], noise: [0.8, 0.7], lines: LINES },
+  { model: "en_US-libritts_r-medium", every: 8, slow: [0.95, 1.15], noise: [0.5, 0.5], lines: ALONE },
+];
 
 type Take = { speaker: number; from: number; to: number; spans: Span[] };
 type Index = Record<Spoken, Take[]>;
@@ -105,25 +112,23 @@ const symbolsOf = (line: string, table: Record<string, number[]>): string[] => {
   return ["^", ...out, "$"];
 };
 
-export const speakAll = async (modelPath: string, assets: string): Promise<void> => {
+const speakWith = async (cast: Cast, modelPath: string, folder: string): Promise<Partial<Index>> => {
   const table = (JSON.parse(readFileSync(modelPath + ".json", "utf8")) as { phoneme_id_map: Record<string, number[]> }).phoneme_id_map;
   const patched = withDurations(readFileSync(modelPath));
   const session = await InferenceSession.create(patched.model);
-  const folder = join(assets, "voices");
-  mkdirSync(folder, { recursive: true });
   const dice = random("voices");
-  const index = {} as Index;
-  for (const [name, line] of Object.entries(LINES) as Array<[Spoken, string]>) {
+  const index: Partial<Index> = {};
+  for (const [name, line] of Object.entries(cast.lines) as Array<[Spoken, string]>) {
     const symbols = symbolsOf(line, table);
     const ids = symbols.flatMap((symbol, place) => (place === symbols.length - 1 ? table[symbol]! : [...table[symbol]!, 0]));
     const takes: Take[] = [];
     const pieces: Float32Array[] = [];
     let cursor = 0;
-    for (let speaker = 0; speaker < SPEAKERS; speaker += 1) {
+    for (let speaker = 0; speaker < SPEAKERS * cast.every; speaker += cast.every) {
       const result = await session.run({
         input: new Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]),
         input_lengths: new Tensor("int64", BigInt64Array.of(BigInt(ids.length)), [1]),
-        scales: new Tensor("float32", Float32Array.of(0.8, dice.range(0.92, 1.12), 0.7), [3]),
+        scales: new Tensor("float32", Float32Array.of(cast.noise[0], dice.range(...cast.slow), cast.noise[1]), [3]),
         sid: new Tensor("int64", BigInt64Array.of(BigInt(speaker)), [1]),
       });
       const audio = result["output"]!.data as Float32Array;
@@ -152,6 +157,14 @@ export const speakAll = async (modelPath: string, assets: string): Promise<void>
     });
     index[name] = takes;
   }
+  return index;
+};
+
+export const speakAll = async (modelAt: (model: string) => string, assets: string): Promise<void> => {
+  const folder = join(assets, "voices");
+  mkdirSync(folder, { recursive: true });
+  const index: Partial<Index> = {};
+  for (const cast of CASTS) Object.assign(index, await speakWith(cast, modelAt(cast.model), folder));
   writeFileSync(join(folder, "index.json"), JSON.stringify(index));
 };
 

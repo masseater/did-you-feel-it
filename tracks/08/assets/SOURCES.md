@@ -1,6 +1,6 @@
 # 素材の出どころ
 
-`node src/assets.ts` で全部を取り直して切り出せる。取った元ファイルは `.raw/` に残り、2回目からは取り直さない。
+`npm run fetch` で全部を取り直して切り出せる。取った元ファイルは `.raw/` に残り、2回目からは取り直さない。
 
 ## 楽器
 
@@ -52,7 +52,8 @@
 
 | フォルダ | 作り方 | 元 | ライセンス |
 | --- | --- | --- | --- |
-| voices | 読み上げ [Piper](https://github.com/rhasspy/piper) の [en_GB-vctk-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/vctk/medium) に、109人の声で7つの言葉を読ませた | [VCTK](https://datashare.ed.ac.uk/handle/10283/3443) | CC BY 4.0 |
-| chant | voices の声を `src/choir.ts` が譜面の音程と長さに合わせ、6人から数百人まで重ねた | 同上 | 同上 |
+| voices（alone のほか） | 読み上げ [Piper](https://github.com/rhasspy/piper) の [en_GB-vctk-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/vctk/medium) に、109人の声で7つの言葉を読ませた | [VCTK](https://datashare.ed.ac.uk/handle/10283/3443) | CC BY 4.0 |
+| voices/alone | 同じ Piper の [en_US-libritts_r-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/libritts_r/medium) に、904人から8人おきに選んだ109人の声で「Caused by dancing」を読ませた | [LibriTTS-R](https://www.openslr.org/141/) | CC BY 4.0 |
+| chant | voices の声を `src/choir.ts` が譜面の音程と長さに合わせ、6人から数百人まで重ねた。`caused-alone` だけが alone の声 | 上の2つ | 同上 |
 
 ノック、針、質問と答えの声は、アルバム共通の `common/hand` と `common/voice` にある。

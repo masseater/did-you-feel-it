@@ -27,11 +27,14 @@ export const HOLES = [32, 40, 96, 104, 160, END] as const;
 export const FILLED = [28, 56, 120, 136, 168] as const;
 export const EMPTIED = 78;
 export const holeEnd = (bar: number): number => at(bar, bar === END ? 16 : 4);
+export const SUNG_LEAD = 2;
+export const SUNG_ALONE = 128;
 
 export type Stop = { from: number; to: number; kept: readonly string[] };
 export const STOPS: readonly Stop[] = [
   ...FILLED.map((bar): Stop => ({ from: at(bar - 1), to: at(bar), kept: ["fill", "stage", "hall"] })),
-  { from: at(EMPTIED - 2), to: at(EMPTIED), kept: ["stairs", "stage", "hall"] },
+  { from: at(EMPTIED - 2), to: at(EMPTIED), kept: ["stairs", "stairwell", "stage", "hall"] },
+  { from: at(SUNG_ALONE), to: at(SUNG_ALONE + 1), kept: ["crowd", "feet", "stage", "hall"] },
 ];
 const SILENCES = [...HOLES.map((bar) => ({ from: at(bar), to: holeEnd(bar) })), ...STOPS];
 

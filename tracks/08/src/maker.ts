@@ -84,7 +84,7 @@ const straight = (sec: number, seed: string): Float32Array => {
   }
   const soft = lowpass(highpass(line, 900, 12), 7000, 12);
   const level = follow(soft.map(Math.abs), 14, 14);
-  const even = soft.map((value, index) => Math.tanh((value / (level[index]! + 1e-5)) * 0.42) * 0.12);
+  const even = soft.map((value, index) => Math.tanh((value / (level[index]! + 1e-5)) * 0.42) * 0.045);
   return fade(even.slice(early), 0.003, 0.004);
 };
 
