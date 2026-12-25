@@ -1,4 +1,5 @@
 import {
+  eq,
   fft,
   highpass,
   lowpass,
@@ -15,10 +16,20 @@ import { once } from "./kit.ts";
 
 export type Record = { station: Station; audio: Float32Array; first: number };
 
+const HUMMING = new Map<string, number>([["116-II.MSEY_BHZ.wav", 1492]]);
+
+const withoutHum = (audio: Float32Array, hz: number | undefined): Float32Array =>
+  hz === undefined
+    ? audio
+    : eq(audio, [
+        { kind: "bell", hz, db: -20, q: 30 },
+        { kind: "bell", hz, db: -20, q: 30 },
+      ]);
+
 export const record = (degree: number): Record => {
   const station = stationAt(degree);
   return once("record/" + station.file, () => {
-    const audio = toMono(readAudio(RECORDS + station.file));
+    const audio = withoutHum(toMono(readAudio(RECORDS + station.file)), HUMMING.get(station.file));
     return { station, audio, first: seconds(station.firstSec / SPEED) };
   });
 };

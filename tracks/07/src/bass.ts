@@ -43,7 +43,7 @@ import {
 } from "../../../common/src/index.ts";
 import { gapAt } from "./earth.ts";
 import { decay, once, raw } from "./kit.ts";
-import { DROP2 } from "./score.ts";
+import { CLOSING, DROP2, paceOf } from "./score.ts";
 import { quakeTable } from "./waves.ts";
 
 const barOf = (step: number): number => Math.floor(step / 16);
@@ -116,7 +116,7 @@ export const openness = (bar: number): number => {
 const growl = (note: Note, frequency: number, heldSec: number, length: number): Stereo => {
   const bar = barOf(note.step);
   const second = bar >= DROP2;
-  const open = openness(bar);
+  const open = paceOf(bar) > 1 ? 0.5 + 0.06 * (bar - CLOSING) : openness(bar);
   const step = place(note.step);
   const long = heldSec > 0.3;
   const table = second
@@ -128,7 +128,7 @@ const growl = (note: Note, frequency: number, heldSec: number, length: number): 
   const pitch = new Float32Array(length);
   const index1 = new Float32Array(length);
   const position = new Float32Array(length);
-  const period = Math.max(0.55, gapAt(bar).core ?? (second ? 2 : 4)) * (15 / 174);
+  const period = Math.max(0.55, gapAt(bar).core ?? (second ? 2 : 4)) * paceOf(bar) * (15 / 174);
   const wobble = new Float32Array(length);
   const settling = note.tag === "settle";
   const shake = settling ? settle(length, { depth: 1.3, delaySec: 0.03 }) : undefined;

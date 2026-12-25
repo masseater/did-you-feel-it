@@ -331,7 +331,7 @@ export const strikeLayers = (
   grid: Grid,
   events: readonly Hit[],
   layers: readonly Stereo[],
-  options: { velocityDb?: number; pan?: (hit: Hit, index: number) => number; wander?: number; seed: string },
+  options: { velocityDb?: number; pan?: (hit: Hit, index: number) => number; wander?: number; seed: string; rests?: (hit: Hit) => boolean },
 ): Stereo => {
   const out = stereo(grid.length);
   const chance = random(options.seed);
@@ -339,9 +339,10 @@ export const strikeLayers = (
   events.toSorted((first, second) => first.step - second.step).forEach((hit, index) => {
     const wanted = Math.min(1, hit.vel) * (layers.length - 1) + chance.range(-1, 1) * (options.wander ?? 1.2);
     const audio = layers[Math.max(0, Math.min(layers.length - 1, Math.round(wanted)))];
-    if (audio === undefined) return;
+    const gainDb = (Math.min(1, hit.vel) - 1) * range + chance.range(-0.8, 0.8);
+    if (audio === undefined || options.rests?.(hit) === true) return;
     mixInto(out, audio, grid.sample(hit.step), {
-      gain: db((Math.min(1, hit.vel) - 1) * range + chance.range(-0.8, 0.8)),
+      gain: db(gainDb),
       pan: options.pan?.(hit, index) ?? 0,
     });
   });
@@ -364,6 +365,24 @@ export const breakSlices = (name: "break-a" | "break-c", bpm: number): readonly 
     ]);
     return chop(normalize(thin, 0), bars, { fadeMs: 2 });
   });
+
+const punctual = (piece: Stereo): Stereo => {
+  const [first = 0] = onsets(piece, 1, 60);
+  const late = first - seconds(SLICE_LEAD - 0.001);
+  return late > 0 && first < seconds(0.026) ? slice(piece, late) : piece;
+};
+
+export const lowBreak = (bpm: number): readonly Stereo[] =>
+  once("break/low", () =>
+    breakSlices("break-c", bpm).map((piece) => {
+      const lower = fade(slice(pitched(punctual(piece), -4), 0, piece.left.length), 0.003, 0.004);
+      return eq(drive(lower, { shape: "tube", gainDb: 9, bias: 0.1, trimDb: -3 }), [
+        { kind: "lowCut", hz: 260, slope: 24 },
+        { kind: "bell", hz: 620, db: 3, q: 0.8 },
+        { kind: "highCut", hz: 9000, slope: 12 },
+      ]);
+    }),
+  );
 
 export const tok = (semitones: number, dark: boolean): Stereo =>
   once(["tok", semitones, dark].join("/"), () => {

@@ -34,6 +34,7 @@ import {
 } from "../../../common/src/index.ts";
 import { boxTap, once, raw, snare } from "./kit.ts";
 import { waveHit } from "./quake.ts";
+import { BRANCHES } from "./score.ts";
 import { arrival, record } from "./waves.ts";
 
 const HAND_HZ = 165;
@@ -147,9 +148,12 @@ export const writeBars = (grid: Grid, from: number, to: number, degreeOf: (bar: 
 
 const bright = (audio: Stereo): Stereo => eq(audio, [{ kind: "lowCut", hz: 260, slope: 24 }, { kind: "highShelf", hz: 4500, db: 2 }]);
 
+const SMOOTH_TAKES = new Map<number, string>([[BRANCHES, "/k"]]);
+
 export const writeHole = (degree: number, lengthSec: number): Stereo =>
   once(["hole", degree, lengthSec.toFixed(3)].join("/"), () => {
-    const line = needle(arrival(degree, lengthSec * 1.2), seconds(lengthSec), { seed: "hole/" + String(degree), exponent: 0.5, floor: 0.12 });
+    const seed = "hole/" + String(degree) + (SMOOTH_TAKES.get(degree) ?? "");
+    const line = needle(arrival(degree, lengthSec * 1.2), seconds(lengthSec), { seed, exponent: 0.5, floor: 0.12 });
     return normalize(bright(seated(fade(line, 0.004, 0.02), { roomDb: -14 })), 0);
   });
 
