@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 01 Ten-Kilometre Clarinet | 採用済み（23:58 の版） | なし |
 | 02 Thirty a Second（リード） | 採用済み。構成と全パートの発音時刻は凍結 | なし |
-| 03 Saturated | 採用済み（23:33 の版） | なし |
+| 03 Saturated | 採用済み（26日 2:49 の版） | なし |
 | 04 Fourteen Months | 採用済み（22:50 の版） | なし |
 | 05 Seven Passes | 採用済み | なし |
 | 06 Nine Days | 採用済み（23:43 の版） | なし |
