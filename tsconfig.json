@@ -11,6 +11,6 @@
     "types": ["node"],
     "skipLibCheck": true
   },
-  "include": ["common", "make"],
+  "include": ["common", "make", "video/trailer/sound"],
   "exclude": ["**/node_modules", "common/voice"]
 }

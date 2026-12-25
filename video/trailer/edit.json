@@ -1,0 +1,324 @@
+{
+  "durationSec": 123.0079,
+  "rows": [
+    {
+      "track": 1,
+      "title": "Ten-Kilometre Clarinet",
+      "bpm": 175.384615,
+      "wait": 16,
+      "bars": 4,
+      "start": 2.05,
+      "knock": 4.7868,
+      "drop": 6.1553,
+      "end": 11.6289,
+      "cuts": [
+        {
+          "at": 2.05,
+          "from": 214.8421,
+          "to": 224.851
+        }
+      ],
+      "gainDb": -0.06,
+      "file": "master.wav"
+    },
+    {
+      "track": 2,
+      "title": "Thirty a Second",
+      "bpm": 174,
+      "wait": 14,
+      "bars": 4,
+      "start": 12.6214,
+      "knock": 15.5525,
+      "drop": 16.7594,
+      "end": 22.2766,
+      "cuts": [
+        {
+          "at": 12.6214,
+          "from": 144.8276,
+          "to": 154.9127
+        }
+      ],
+      "gainDb": -2.33,
+      "file": "master.wav"
+    },
+    {
+      "track": 3,
+      "title": "Saturated",
+      "bpm": 174.6,
+      "wait": 12,
+      "bars": 4,
+      "start": 23.2316,
+      "knock": 26.3244,
+      "drop": 27.3553,
+      "end": 32.8536,
+      "cuts": [
+        {
+          "at": 23.2316,
+          "from": 39.8625,
+          "to": 43.9882
+        },
+        {
+          "at": 27.3533,
+          "from": 230.9258,
+          "to": 236.8561
+        }
+      ],
+      "gainDb": -2.03,
+      "file": "master.wav"
+    },
+    {
+      "track": 4,
+      "title": "Fourteen Months",
+      "bpm": 174,
+      "wait": 10,
+      "bars": 3,
+      "start": 33.7711,
+      "knock": 35.6677,
+      "drop": 36.5297,
+      "end": 40.6677,
+      "cuts": [
+        {
+          "at": 33.7711,
+          "from": 41.3793,
+          "to": 48.7059
+        }
+      ],
+      "gainDb": 0.23,
+      "file": "master.wav"
+    },
+    {
+      "track": 5,
+      "title": "Seven Passes",
+      "bpm": 172,
+      "wait": 9,
+      "bars": 3,
+      "start": 41.5664,
+      "knock": 43.5722,
+      "drop": 44.3571,
+      "end": 48.5432,
+      "cuts": [
+        {
+          "at": 41.5664,
+          "from": 142.3256,
+          "to": 149.7323
+        }
+      ],
+      "gainDb": -0.88,
+      "file": "master.wav"
+    },
+    {
+      "track": 6,
+      "title": "Nine Days",
+      "bpm": 167,
+      "wait": 8,
+      "bars": 3,
+      "start": 49.4232,
+      "knock": 51.5788,
+      "drop": 52.2974,
+      "end": 56.6088,
+      "cuts": [
+        {
+          "at": 49.4232,
+          "from": 181.0778,
+          "to": 188.6934
+        }
+      ],
+      "gainDb": -0.01,
+      "file": "master.wav"
+    },
+    {
+      "track": 7,
+      "title": "P′",
+      "bpm": 174,
+      "wait": 7,
+      "bars": 2,
+      "start": 57.47,
+      "knock": 60.039,
+      "drop": 60.6425,
+      "end": 63.4011,
+      "cuts": [
+        {
+          "at": 57.47,
+          "from": 40.9655,
+          "to": 44.1399
+        },
+        {
+          "at": 60.6405,
+          "from": 198.6187,
+          "to": 201.8093
+        }
+      ],
+      "gainDb": -0.8,
+      "file": "master.wav"
+    },
+    {
+      "track": 8,
+      "title": "Caused by Dancing",
+      "bpm": 176,
+      "wait": 6,
+      "bars": 3,
+      "start": 64.2436,
+      "knock": 65.0958,
+      "drop": 65.6072,
+      "end": 69.6981,
+      "cuts": [
+        {
+          "at": 64.2436,
+          "from": 216.8182,
+          "to": 218.1839
+        },
+        {
+          "at": 65.6052,
+          "from": 174.5435,
+          "to": 178.6384
+        },
+        {
+          "at": 69.6961,
+          "from": 218.1798,
+          "to": 218.6118
+        }
+      ],
+      "gainDb": -1.91,
+      "file": "master.wav"
+    },
+    {
+      "track": 9,
+      "title": "Twelve Bars Off Mayotte",
+      "bpm": 169.411765,
+      "wait": 4,
+      "bars": 2,
+      "start": 70.5031,
+      "knock": 75.8156,
+      "drop": 76.1698,
+      "end": 79.0031,
+      "cuts": [
+        {
+          "at": 70.5031,
+          "from": 45.3333,
+          "to": 54.2633
+        }
+      ],
+      "gainDb": -1,
+      "file": "master.wav"
+    },
+    {
+      "track": 10,
+      "title": "Two Slips a Day",
+      "bpm": 173,
+      "wait": 3,
+      "bars": 4,
+      "start": 79.7894,
+      "knock": 82.5258,
+      "drop": 82.7859,
+      "end": 87.6414,
+      "cuts": [
+        {
+          "at": 79.7894,
+          "from": 163.4775,
+          "to": 172.0131
+        }
+      ],
+      "gainDb": -3,
+      "file": "master.wav"
+    },
+    {
+      "track": 11,
+      "title": "Every Day Sunday",
+      "bpm": 170,
+      "wait": 2,
+      "bars": 2,
+      "start": 88.6725,
+      "knock": 92.7314,
+      "drop": 92.9078,
+      "end": 95.7314,
+      "cuts": [
+        {
+          "at": 88.6725,
+          "from": 193.4118,
+          "to": 200.4726
+        },
+        {
+          "at": 95.7294,
+          "from": 94.5862,
+          "to": 95.0182
+        }
+      ],
+      "gainDb": -0.39,
+      "file": "draft.mp3"
+    },
+    {
+      "track": 12,
+      "title": "Still Ringing",
+      "bpm": 172,
+      "wait": 0,
+      "bars": 4,
+      "start": 96.4614,
+      "knock": null,
+      "drop": 102.0428,
+      "end": 107.6241,
+      "cuts": [
+        {
+          "at": 96.4614,
+          "from": 139.5349,
+          "to": 151.1277
+        }
+      ],
+      "gainDb": 0.15,
+      "file": "draft.mp3"
+    }
+  ],
+  "extras": [
+    {
+      "kind": "voice",
+      "at": 0.497,
+      "until": 1.624,
+      "words": [
+        0.497,
+        0.698,
+        0.91,
+        1.247
+      ]
+    },
+    {
+      "kind": "voice",
+      "at": 108.9541,
+      "until": 110.6894,
+      "words": [
+        109.3041,
+        109.4785,
+        109.7401,
+        109.8273
+      ],
+      "track": 12,
+      "from": 278.7198,
+      "to": 280.4551
+    },
+    {
+      "kind": "title",
+      "at": 110.9394,
+      "until": 115.6394,
+      "words": [
+        110.9394,
+        111.8894,
+        112.8894,
+        114.0894
+      ],
+      "written": 114.5394
+    },
+    {
+      "kind": "sea",
+      "at": 115.4394,
+      "until": 121.6394,
+      "track": 12,
+      "from": 280.4651,
+      "to": 286.6651
+    },
+    {
+      "kind": "knock",
+      "at": 121.6394,
+      "until": 123.0079,
+      "track": 1,
+      "from": 217.5789
+    }
+  ]
+}
