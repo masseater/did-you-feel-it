@@ -54,12 +54,12 @@ export const checkHand = (
   const hidden = places.filter((place) => !place.heard);
   items.push({
     name: "癖 ほどけるフィル",
-    ok: places.length - hidden.length >= 3,
+    ok: places.length - hidden.length >= Math.max(3, Math.ceil(places.length * 0.8)),
     value:
       String(places.length) +
       " か所のうち、聞こえるのは " +
       String(places.length - hidden.length) +
-      " か所（3か所以上）" +
+      " か所（3か所以上で、8割以上）" +
       (hidden.length === 0 ? "" : "。埋もれている小節: " + hidden.map(({ bar, hits }) => String(bar) + "（" + String(hits) + "/6）").join("、")),
   });
 
