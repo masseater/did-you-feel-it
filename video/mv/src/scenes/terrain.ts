@@ -38,7 +38,7 @@ const survey = ({ song, moves, stage }: Kit, tall: boolean) => {
   const around = walker.pace * song.bar * 16;
   const pitch = 760;
   const slope = pitch / around;
-  const { halt, knock, asked, speed, rise } = hushed(song, { from: song.at(bar - 1), to: from, pace: walker.pace, scale: 43 });
+  const { halt, knock, asked, speed, rise } = hushed(song, { from: song.at(bar - 1), to: from, pace: walker.pace, scale: 38 });
 
   const lead = song.hits("lead", { from, to });
   const bass = song.hits("bass", { from, to }).filter((hit) => hit.tag === "answer" || hit.tag === "settle");
@@ -220,7 +220,7 @@ export const terrain = (kit: Kit): Scene => {
     if (now < song.at(bar + 6)) return { zoom: pick(2.5, 2.6), turn: 0.26, lean: 0.04 };
     if (now < song.at(bar + 8)) return { zoom: pick(0.94, 1.12), turn: 0.42, lean: 0.09 };
     if (now < song.at(bar + 12)) return { zoom: pick(0.52, 0.5), turn: 0.66, lean: 0.13 };
-    const close = pick(5.2, 5.2);
+    const close = pick(4.6, 5.2);
     if (now < song.at(bar + 14)) return { zoom: close, turn: 0.17, lean: 0.03 };
     const index = strikes.findLastIndex((hit) => hit.sec <= now + 1e-4);
     const gap = (strikes[index + 1]?.sec ?? to) - (strikes[index]?.sec ?? now);

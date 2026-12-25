@@ -307,8 +307,8 @@ export const record = ({ song, stage }: Kit): Scene => {
   const shots: Shot[] = [
     rolled(from, far, { radius: RADIUS, zoom: [0.45, 0.43], turn: 0.6, lean: 0.11, soft: 14, fresh: [7.8, 6.9, 6.1, 5.2], older: 1.8, label: true }),
     rolled(at(2), far, { radius: RADIUS, zoom: [0.6, 0.56], before: [0.45, 0.43], turn: 0.6, lean: 0.11, soft: 14, fresh: [7.2, 6.4, 5.6, 4.8], older: 2 }),
-    rolled(at(4), middle, { radius: 1400, zoom: [1.1, 1], turn: 0.34, lean: 0.07, soft: 10, fresh: [4.8, 4.4, 4], older: 2.3, past: 0.62 }),
-    rolled(at(6), middle, { radius: 1400, zoom: [1.45, 1.3], before: [1.1, 1], turn: 0.34, lean: 0.07, soft: 10, fresh: [5, 4.6, 4.2], older: 2.7, past: 0.52 }),
+    rolled(at(4), middle, { radius: 1400, zoom: [1.1, 1], turn: 0.34, lean: 0.07, soft: 10, fresh: [6, 4.4, 4], older: 2.3, past: 0.62 }),
+    rolled(at(6), middle, { radius: 1400, zoom: [1.45, 1.3], before: [1.1, 1], turn: 0.34, lean: 0.07, soft: 10, fresh: [6.2, 4.6, 4.2], older: 2.7, past: 0.52 }),
     rolled(at(8), near, { radius: 1300, zoom: [2.3, 2], turn: 0.28, lean: 0.05, soft: 7, fresh: [5.4, 5, 4.6], older: 3.4, past: 0.4 }),
     rolled(at(10), near, { radius: 1300, zoom: [3, 2.6], before: [2.3, 2], turn: 0.28, lean: 0.05, soft: 7, fresh: [6, 5.6, 5.2], older: 4.2, past: 0.3 }),
     rolled(at(12), close, { radius: 1300, zoom: [4.4, 3.6], turn: 0.2, lean: 0.04, soft: 5, fresh: [7.7, 7.2, 6.8], older: 5.8, past: 0.24 }),

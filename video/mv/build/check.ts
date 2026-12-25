@@ -25,6 +25,8 @@ const SPAN = 4;
 const AREA = 0.25;
 const WINDOW = 3;
 const LEADS = 2;
+const TENTH = 25.5;
+const DARK = 204;
 const VIEWED = [1024, 768] as const;
 const FIELD = [341, 256] as const;
 const BRIGHT = { width: { wide: "328", tall: "183" }, least: 170, step: 2 };
@@ -144,35 +146,46 @@ const order = async () => {
   return failed === 0;
 };
 
+const turner = (count: number) => {
+  const [top, low, way] = [new Float32Array(count).fill(-1), new Float32Array(count).fill(1e9), new Int8Array(count)];
+  return (values: ArrayLike<number>) =>
+    Int8Array.from({ length: count }, (_, index) => {
+      const value = values[index]!;
+      top[index] = Math.max(top[index]!, value);
+      low[index] = Math.min(low[index]!, value);
+      const turn = way[index]! >= 0 && top[index]! - value >= TENTH && value < DARK ? -1 : way[index]! <= 0 && value - low[index]! >= TENTH && low[index]! < DARK ? 1 : 0;
+      if (turn) {
+        way[index] = turn;
+        top[index] = low[index] = value;
+      }
+      return turn;
+    });
+};
+
 const flashesOf = (grids: Uint8Array[], times: number[], wide: number, high: number) => {
   const count = wide * high;
-  const [top, low, way] = [new Uint8Array(grids[0]!), new Uint8Array(grids[0]!), new Int8Array(count)];
   const [rises, falls] = [new Int32Array(count).fill(-99), new Int32Array(count).fill(-99)];
   const all = { x: 0, y: 0, wide, high };
   const fields = [all, all];
   const fit = Math.min(VIEWED[0] / wide, VIEWED[1] / high);
   const [w, h] = [Math.min(wide, Math.round(FIELD[0] / fit)), Math.min(high, Math.round(FIELD[1] / fit))];
   for (let y = 0; y + h <= high; y += 3) for (let x = 0; x + w <= wide; x += 3) fields.push({ x, y, wide: w, high: h });
-  const states = fields.map(() => ({ last: 0, marks: [] as number[] }));
+  const states = fields.map(() => ({ last: 0, marks: [] as number[], lights: [] as number[] }));
   const area = new Int32Array((wide + 1) * (high + 1));
   const at = (x: number, y: number) => area[y * (wide + 1) + x]!;
-  const shares = (lately: Int32Array, frame: number) => {
-    for (let y = 0, cell = 0; y < high; y++) for (let x = 0; x < wide; x++, cell++) area[(y + 1) * (wide + 1) + x + 1] = Number(frame - lately[cell]! < WINDOW) + at(x + 1, y) + at(x, y + 1) - at(x, y);
+  const means = (value: (cell: number) => number) => {
+    for (let y = 0, cell = 0; y < high; y++) for (let x = 0; x < wide; x++, cell++) area[(y + 1) * (wide + 1) + x + 1] = value(cell) + at(x + 1, y) + at(x, y + 1) - at(x, y);
     return fields.map((one) => (at(one.x + one.wide, one.y + one.high) - at(one.x + one.wide, one.y) - at(one.x, one.y + one.high) + at(one.x, one.y)) / one.wide / one.high);
   };
+  const [cells, lights] = [turner(count), turner(fields.length)];
+  const lately = (marks: number[], frame: number) => {
+    while (marks[0]! <= frame - FPS) marks.shift();
+    return marks.length / 2;
+  };
   return grids.map((grid, frame) => {
-    for (let cell = 0; cell < count; cell++) {
-      const value = grid[cell]!;
-      if (value > top[cell]!) top[cell] = value;
-      if (value < low[cell]!) low[cell] = value;
-      const fell = way[cell]! >= 0 && top[cell]! - value >= 25.5 && value < 204;
-      const rose = way[cell]! <= 0 && value - low[cell]! >= 25.5 && low[cell]! < 204;
-      if (!fell && !rose) continue;
-      way[cell] = rose ? 1 : -1;
-      top[cell] = low[cell] = value;
-      (rose ? rises : falls)[cell] = frame;
-    }
-    const [up, down] = [shares(rises, frame), shares(falls, frame)];
+    cells(grid).forEach((turn, cell) => turn && ((turn > 0 ? rises : falls)[cell] = frame));
+    const [up, down] = [rises, falls].map((marks) => means((cell) => Number(frame - marks[cell]! < WINDOW))) as [number[], number[]];
+    lights(means((cell) => grid[cell]!)).forEach((turn, index) => turn && states[index]!.lights.push(frame));
     const flashes = states.map((state, index) => {
       const [rising, falling, lead] = [up[index]!, down[index]!, index === 1 ? 1 : LEADS];
       const turn = rising >= AREA && rising > falling * lead ? 1 : falling >= AREA && falling > rising * lead ? -1 : 0;
@@ -180,16 +193,19 @@ const flashesOf = (grids: Uint8Array[], times: number[], wide: number, high: num
         state.last = turn;
         state.marks.push(frame);
       }
-      while (state.marks[0]! <= frame - FPS) state.marks.shift();
-      return Math.floor(state.marks.length / 2);
+      return { area: lately(state.marks, frame), light: lately(state.lights, frame) };
     });
-    return { time: times[frame]!, whole: flashes[0]!, field: Math.max(...flashes.slice(2)), motion: flashes[1]! };
+    const worst = (key: "area" | "light") => Math.max(...flashes.slice(2).map((one) => one[key]));
+    return { time: times[frame]!, whole: Math.max(flashes[0]!.area, flashes[0]!.light), field: worst("area"), light: worst("light"), motion: flashes[1]!.area };
   });
 };
+
+const COLUMNS = { whole: "whole picture", field: "any 10 degree field", light: "its mean light", motion: "picture with motion" };
 
 const flash = async () => {
   let failed = false;
   console.log("  a flash: a quarter of the area gets lighter by 10 % of white and darker again, or the reverse. More than " + MOST + " in a second fail");
+  console.log("  the mean light of a field may not change by 10 % of white more than " + MOST * 2 + " times in a second either");
   console.log("  a direction counts when it covers " + LEADS + " times the area of the other, because a figure moving past does both at once");
   for (const shape of shapes) {
     const parts = await walk(shape);
@@ -201,10 +217,10 @@ const flash = async () => {
     });
     const found = flashesOf(grids, rows.map((row) => row.time), wide, high);
     console.log("  flashes in the worst second, " + shape + ", " + rows.length + " frames");
-    const worst = (items: typeof found, key: "whole" | "field" | "motion") => items.reduce((most, item) => (item[key] > most[key] ? item : most));
-    const line = (label: string, items: typeof found) => [label, ...(["whole", "field", "motion"] as const).flatMap((key) => [worst(items, key)[key], worst(items, key)[key] ? clock(worst(items, key).time) : "-"])];
-    table([["scene", "whole picture", "at", "any 10 degree field", "at", "picture with motion", "at"], ...inScene(found).map(({ scene, items }) => line(scene.name, items)), line("film", found)]);
-    failed ||= Math.max(worst(found, "whole").whole, worst(found, "field").field) > MOST;
+    const worst = (items: typeof found, key: keyof typeof COLUMNS) => items.reduce((most, item) => (item[key] > most[key] ? item : most));
+    const line = (label: string, items: typeof found) => [label, ...(Object.keys(COLUMNS) as Array<keyof typeof COLUMNS>).flatMap((key) => [worst(items, key)[key], worst(items, key)[key] ? clock(worst(items, key).time) : "-"])];
+    table([["scene", ...Object.values(COLUMNS).flatMap((title) => [title, "at"])], ...inScene(found).map(({ scene, items }) => line(scene.name, items)), line("film", found)]);
+    failed ||= found.some((one) => Math.max(one.whole, one.field, one.light) > MOST);
   }
   return !failed;
 };

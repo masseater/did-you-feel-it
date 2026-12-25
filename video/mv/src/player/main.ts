@@ -4,7 +4,7 @@ import type { Area } from "./picture.ts";
 import { Player } from "./player.ts";
 import { Sound } from "./sound.ts";
 import { table } from "./source.ts";
-import { ALBUM, MAKER, MOTION, QUAKES, TITLE } from "./words.ts";
+import { ALBUM, DRAWN, MAKER, MOTION, QUAKES, TITLE } from "./words.ts";
 
 const find = <Kind extends Element>(name: string) => document.querySelector<Kind>(name)!;
 const room = find<HTMLElement>("main");
@@ -121,5 +121,5 @@ const failed = (error: Error) => {
   say(error.message === "webgl2" ? "このブラウザーでは WebGL2 を使えないため、映像を描けません。新しいブラウザーで開いてください。" : "読み込めませんでした。ページを読み込み直してください。");
 };
 
-find("#said").append(...[TITLE + " by " + MAKER + ", from the album " + ALBUM, MOTION, QUAKES].map((text) => Object.assign(document.createElement("p"), { textContent: text })));
+find("#said").append(...[TITLE + " by " + MAKER + ", from the album " + ALBUM, MOTION, QUAKES, DRAWN].map((text) => Object.assign(document.createElement("p"), { textContent: text })));
 load().catch(failed);

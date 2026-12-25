@@ -17,7 +17,7 @@ export const poseOf = (moves: Moves, name: Name, place: number, options: { lift?
   return posed(moves, name, place, { head: person.head + (BOW[name] ?? 0) + (options.lift ?? 0) });
 };
 
-export const meshOf = (name: Name, inner: number, options: { fine?: number; arms?: boolean } = {}): Mesh => {
+export const meshOf = (name: Name, inner: number, options: { fine?: number; arms?: boolean; neck?: [number, number] } = {}): Mesh => {
   const person: Person = PEOPLE[name];
   return engraved(inner, { prop: person.prop, ...options });
 };

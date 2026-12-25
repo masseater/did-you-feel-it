@@ -12,6 +12,7 @@ export const fray = (kit: Kit, options: Fray) => {
   const { song, moves, stage } = kit;
   const { bar, name, cycle, aim, zoom, speed, before = 1.9, whole = aim === "ground", flip = 1, rows = [{ y: 0, phase: 0 }], ahead = 150 } = options;
   const { gl } = stage;
+  const close = zoom > 2;
   const from = song.at(bar);
   const mid = song.at(bar + 1);
   const to = song.at(bar + 2);
@@ -20,7 +21,7 @@ export const fray = (kit: Kit, options: Fray) => {
   const unravel = song.hits("unravel", { from, to });
   const loosen = song.hits("loosen", { from: mid, to });
   const snare = song.hits("snare", { from, to });
-  const stop = bar === 144 ? song.at(145, 12) : to + 9;
+  const stop = bar === 144 ? loosen.at(-1)!.sec : to + 9;
   const track = new Track(from - before - 1, to + 0.3, (sec) => {
     const run = sec < from ? speed[0] : sec < mid ? glide(speed[0], speed[1], smooth(from + cut * 0.16, mid, sec)) : speed[2];
     return sec > stop - 0.05 ? run * Math.exp(-(sec - stop + 0.05) / 0.05) : run;
@@ -50,12 +51,12 @@ export const fray = (kit: Kit, options: Fray) => {
         spot[0] = roll(sec) - cup[0] * SIZE;
         spot[1] = -(cup[1] + 0.077) * SIZE;
       }
-      const look = loose < 0 ? { bold: 3.6, thin: (whole ? 1.05 : 0.8) + open * 1.1, body: whole ? 0.75 : 0, fade: 0.07 } : { bold: 5.4 - loose * 0.5, thin: 3.2 - loose * 0.36, body: 0.95, fade: 0.1 };
+      const look = loose < 0 ? { bold: 3.6, thin: (whole ? 1.05 : 0.8) + open * 1.1, body: whole ? 0.75 : 0, fade: 0.07 } : { bold: close ? 4.3 - loose * 0.4 : 5.4 - loose * 0.5, thin: 3.2 - loose * 0.36, body: 0.95, fade: 0.1 };
       press(cast, { pose, x: spot[0], y: spot[1], size: 1, flip, birth: sec, until: sec + Math.min(gap, 0.09), look });
     });
     return { ...row, cast, poses: cast.table(gl) };
   });
-  const near = meshOf(name, aim === "cup" ? 8 : 6, { fine: aim === "cup" ? 2 : 1 });
+  const near = meshOf(name, aim === "cup" ? 8 : 6, { fine: aim === "cup" ? 2 : 1, ...(close ? { neck: [3.4, 3.92] } : {}) });
   const far = meshOf(name, aim === "cup" ? 4 : 2);
 
   return {
@@ -65,7 +66,7 @@ export const fray = (kit: Kit, options: Fray) => {
       const shared = { size: stage.size, now, grain: stage.grain.texture };
       const thick = thickness(zoom);
       const beat = latest(snare, now);
-      const snap = beat ? beat.vel * Math.exp(-(now - beat.sec) / 0.11) : 0;
+      const snap = beat ? beat.vel * Math.exp(-(now - beat.sec) / 0.11) * (close ? 0.3 : 1) : 0;
       const past = track.when(track.x(now) - (layout.w / view.zoom) * 1.1);
       stage.begin();
       for (const strip of strips) {

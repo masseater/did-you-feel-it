@@ -80,7 +80,7 @@ export const fusion = ({ song, moves, stage }: Kit): Scene => {
 
   const fuse = (since: number): Shot => {
     const screams = song.hits("screams", { tag: "scream-2" });
-    const { halt, knock, asked, speed, rise } = hushed(song, { from, to, pace: walker.pace, scale: 43 });
+    const { halt, knock, asked, speed, rise } = hushed(song, { from, to, pace: walker.pace, scale: 38 });
     const around = walker.pace * song.bar * 9;
     const radius = around / (Math.PI * 2);
     const pitch = 640;

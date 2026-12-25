@@ -354,7 +354,7 @@ export const ash = ({ song, moves, stage }: Kit): Scene => {
     const heads = new Cast();
     const early = Array.from({ length: 24 }, (_, index) => ({ sec: since - (24 - index) * song.step * 4 }));
     reel(heads, [...early, ...exposed], { pose: dry, spot: place, end: until, bold: 2.5, thin: 1.5, trail: 0.8, subs: 3 });
-    const mesh = engraved(7, { prop: "cup", fine: 3, head: 7, neck: [3.4, 3.92] });
+    const mesh = engraved(7, { prop: "cup", fine: 3, head: 7, neck: [3.4, 3.92], crown: -0.1 });
     const poses = heads.table(gl);
     const surface = water.table(gl);
     return {

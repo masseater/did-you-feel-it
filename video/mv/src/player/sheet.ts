@@ -7,7 +7,7 @@ import type { Layout } from "../frame.ts";
 import type { Song } from "../song.ts";
 import { lay, pen, type Text } from "./letter.ts";
 import { goMark, ring, songLine, straight, type Span } from "./line.ts";
-import { ALBUM, MAKER, MOTION, QUAKES, TITLE } from "./words.ts";
+import { ALBUM, CAUTION, DRAWN, MAKER, MOTION, QUAKES, TITLE } from "./words.ts";
 
 export type Base = { view: View; paper: Paper };
 export type Page = "title" | "credits";
@@ -33,7 +33,7 @@ type Composed = {
   top: number;
   bottom: number;
   boxes: Record<Page, Record<Spot, Box>>;
-  plates: Record<"title" | "credits" | "words" | "back" | "line" | "song" | "mark" | "goRing" | "turnRing" | "backRing" | "songRing", Plate>;
+  plates: Record<"title" | "credits" | "care" | "words" | "back" | "line" | "song" | "mark" | "goRing" | "turnRing" | "backRing" | "songRing", Plate>;
 };
 
 export type Scene = {
@@ -78,7 +78,7 @@ export class Sheet {
     const mark: Span = { x: -gap - size * 0.86, y: 0, wide: size * 0.86, high: size };
     const pre = tall ? 34 : 52;
     const birth = (x: number) => clamp((x - left) / -left);
-    const traces = { title: new Trace(), credits: new Trace(), words: new Trace(), back: new Trace(), line: new Trace(), song: new Trace(), mark: new Trace(), goRing: new Trace(), turnRing: new Trace(), backRing: new Trace(), songRing: new Trace() };
+    const traces = { title: new Trace(), credits: new Trace(), care: new Trace(), words: new Trace(), back: new Trace(), line: new Trace(), song: new Trace(), mark: new Trace(), goRing: new Trace(), turnRing: new Trace(), backRing: new Trace(), songRing: new Trace() };
 
     const song: Span = { x: left, y: 0, wide: mark.x - pre - left, high: tall ? 58 : 62 };
     songLine(traces.song, this.song, song, tall ? 9.5 : 7.5, birth);
@@ -105,6 +105,8 @@ export class Sheet {
     };
     const turn = link(traces.words, traces.turnRing, "credits");
     const back = link(traces.back, traces.backRing, "back");
+    const care = lay(CAUTION, small, Infinity, 12);
+    pen(traces.care, care, (tall ? right : 0) - care.wide, low);
 
     const column = this.column(tall, right - left);
     const under = tall ? 190 : 118;
@@ -137,6 +139,7 @@ export class Sheet {
           { text: ALBUM, size: 33, before: 6 },
           { text: MOTION, size: body, before: 64 },
           { text: QUAKES, size: body, before: 38 },
+          { text: DRAWN, size: body, before: 38 },
         ]
       : [
           { text: TITLE, size: 54, before: 0 },
@@ -145,6 +148,7 @@ export class Sheet {
           { text: funding, size: body, before: 4 },
           { text: quakes, size: body, before: 34 },
           { text: source, size: body, before: 4 },
+          { text: DRAWN, size: body, before: 34 },
         ];
     return (share: number) => {
       const texts: Array<{ text: Text; y: number; step: number }> = [];
@@ -207,6 +211,7 @@ export class Sheet {
       put(plates.title, 0, { width: 4.1 * bold });
       if (written >= 1) {
         put(plates.words, 0, { width: 2.3 + near.turn * 1.1 });
+        put(plates.care, 0, { width: 2.3 });
         if (focus === "turn") put(plates.turnRing, 0, { width: 2.2, seed: 7.7 });
       }
       line(0, written);

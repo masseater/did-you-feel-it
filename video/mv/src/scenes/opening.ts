@@ -24,9 +24,9 @@ export const opening = ({ song, moves, stage }: Kit): Scene => {
   const crawl = 150;
   const to = intro.to + song.bar;
   const ask = song.hits("ask", { from: intro.from, to: intro.to });
-  const asked = question({ from: ask[0]!.sec, to: ask[3]!.sec + song.step * 1.6, scale: 46, swing: 40 });
+  const asked = question({ from: ask[0]!.sec, to: ask[3]!.sec + song.step * 1.6, scale: 39, swing: 40 });
   const easy = song.at(intro.bar + 4);
-  const speed = (sec: number) => (sec < easy ? mix(crawl, walker.pace * 0.74, smooth(hush, intro.from, sec)) : sec < asked.to ? fast : sec < intro.to ? 80 : walker.pace);
+  const speed = (sec: number) => (sec < easy ? mix(crawl, walker.pace * 0.74, smooth(hush, intro.from, sec)) : sec < asked.to ? fast : sec < intro.to ? 165 : walker.pace);
   const fused = scream.findIndex((hit, index) => index > 0 && hit.sec - scream[index - 1]!.sec < 1 / 28);
   const swayAt = (sec: number) => {
     if (sec < scream[fused]!.sec) return 0;
@@ -50,17 +50,21 @@ export const opening = ({ song, moves, stage }: Kit): Scene => {
   note(titles.tall, scribble("Thirty", 4), start - 40, -slope * start - 134, 43, () => -1e6, slope);
   note(titles.tall, scribble("a Second", 6), start - 40, -slope * start - 254, 43, () => -1e6, slope);
 
-  const nicks = new Trace();
-  scream.forEach((hit, index) => {
-    const tall = 58 * hit.vel ** 0.85 * (index % 2 ? 0.72 : 1);
-    const x = track.x(hit.sec);
-    const steps = 10;
-    for (let step = 0; step <= steps; step++) {
-      const s = 1 - (step / steps) * 1.42;
-      nicks.add(x - (s * s * tall * tall) / 1500 + Math.sin(index * 12.9 + s * 2) * 0.35, -slope * x + swayAt(hit.sec) + s * tall, 0.5 + 0.7 * (1 - Math.abs(s)) + 0.25 * s, hit.sec + step * 0.0011);
-    }
-    nicks.lift();
-  });
+  const nicked = (reach: number) => {
+    const nicks = new Trace();
+    scream.forEach((hit, index) => {
+      const tall = reach * hit.vel ** 0.85 * (index % 2 ? 0.72 : 1);
+      const x = track.x(hit.sec);
+      const steps = 10;
+      for (let step = 0; step <= steps; step++) {
+        const s = 1 - (step / steps) * 1.42;
+        nicks.add(x - (s * s * tall * tall) / 1500 + Math.sin(index * 12.9 + s * 2) * 0.35, -slope * x + swayAt(hit.sec) + s * tall, 0.5 + 0.7 * (1 - Math.abs(s)) + 0.25 * s, hit.sec + step * 0.0011);
+      }
+      nicks.lift();
+    });
+    return nicks;
+  };
+  const nicks = { wide: nicked(58), tall: nicked(96) };
 
   const cast = new Cast();
   const snare = song.hits("snare", { from: intro.from, to: intro.to });
@@ -99,7 +103,7 @@ export const opening = ({ song, moves, stage }: Kit): Scene => {
   const line = ground.table(gl);
   const written_ = marks.table(gl);
   const named = { wide: titles.wide.table(gl), tall: titles.tall.table(gl) };
-  const cuts = nicks.table(gl);
+  const cuts = { wide: nicks.wide.table(gl), tall: nicks.tall.table(gl) };
   const spoken = ground.upTo(asked.from);
   const end = track.y(to);
   const steps = [intro.bar, intro.bar + 4, intro.bar + 8, intro.bar + 12, intro.bar + 16];
@@ -134,13 +138,13 @@ export const opening = ({ song, moves, stage }: Kit): Scene => {
       stage.trace.draw({ ...shared, points: written_, first: 0, last: marks.count, line: { width: voice(zoom).width * 0.95, press: 0.25, shade: 1 }, tapered: true, seed: 3.1 });
       const shape = layout.tall ? "tall" : "wide";
       if (!layout.tall || now < song.at(steps[2]!)) stage.trace.draw({ ...shared, points: named[shape], first: 0, last: titles[shape].count, line: { width: zoom > 0.9 ? voice(zoom).width : 2.8 * thick, press: 0.25, shade: 1 }, tapered: true, seed: 3.1 });
-      if (early || at[0] < around) stage.trace.draw({ ...shared, points: cuts, first: 0, last: nicks.upTo(now), line: { width: 2.4, press: 0.2, shade: 1, fade: 0.09, thin: 0.72 }, tapered: true, seed: 5.3 });
+      if (early || at[0] < around) stage.trace.draw({ ...shared, points: cuts[shape], first: 0, last: nicks[shape].upTo(now), line: { width: 2.4, press: 0.2, shade: 1, fade: 0.09, thin: 0.72 }, tapered: true, seed: 5.3 });
       const scored = ground.upTo(now);
       const plain = Math.min(scored, spoken);
       const rough = { swing: 27, press: 0.32, shade: 1 };
       const which = seen(cast, now, view, layout, { wide: 1 });
       stage.trace.draw({ ...shared, points: line, first: Math.max(0, plain - 30000), last: plain, step: zoom < 0.7 ? 2 : 1, line: { ...ridge(zoom, 1.8), ...rough }, soft: 34 / Math.max(1, zoom) });
-      stage.trace.draw({ ...shared, points: line, first: spoken, last: scored, line: { ...voice(zoom), ...rough }, soft: 34 });
+      stage.trace.draw({ ...shared, points: line, first: spoken, last: scored, line: { ...ridge(zoom, 3.2, 6.9, 5), ...rough }, soft: 34 });
       stage.cast.draw({ ...shared, poses, mesh, which, heft: heft(cast, which, now, zoom), ink: { width: thick, veil: 0.85, press: 0.42 }, light: LIGHT });
       const jump = scream.findLast((hit) => hit.sec <= now);
       const kick = jump ? jump.vel * Math.exp(-(now - jump.sec) * 26) * Math.cos((now - jump.sec) * 210) : 0;

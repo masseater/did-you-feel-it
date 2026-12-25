@@ -1,7 +1,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
-import { ALBUM, MAKER, TITLE } from "../src/player/words.ts";
+import { ALBUM, CAUTION, DRAWN, MAKER, MOTION, QUAKES, TITLE } from "../src/player/words.ts";
 import { flags, HOME, openFilm, pack, readSong, songFile, summer, type Browser } from "./rig.ts";
 import { openWire } from "./wire.ts";
 
@@ -10,6 +10,7 @@ const TRIES = 3;
 const ALONE = 2.5;
 const RISE = 1.35;
 const LOOKS = 8;
+const HOLD = 2.5;
 
 type Part = { name: string; from: number; to: number };
 type Shot = { index: number; first: number; count: number; file: string };
@@ -25,12 +26,13 @@ const preset = text("preset", "medium");
 const track = text("track", "");
 const music = resolve(text("song", "") || songFile(track, "master.wav", "master.mp3"));
 const song = readSong(track);
-const frames = Math.ceil(song.seconds * fps - 1e-6);
+const drawn = Math.ceil(song.seconds * fps - 1e-6);
+const frames = drawn + Math.round(HOLD * fps);
 const chunks = Math.ceil(frames / chunk);
 const low = Math.max(0, Math.floor((number("from", 0) * fps + 1e-6) / chunk));
-const high = Math.min(chunks, Math.ceil((number("to", song.seconds) * fps - 1e-6) / chunk));
+const high = Math.min(chunks, Math.ceil((number("to", frames / fps) * fps - 1e-6) / chunk));
 const again = on("again");
-const label = shape + "-" + fps + (low > 0 || high < chunks ? "-" + ((low * chunk) / fps).toFixed(0) + "-" + Math.min(song.seconds, (high * chunk) / fps).toFixed(0) : "");
+const label = shape + "-" + fps + (low > 0 || high < chunks ? "-" + ((low * chunk) / fps).toFixed(0) + "-" + Math.min(frames / fps, (high * chunk) / fps).toFixed(0) : "");
 const out = resolve(text("out", HOME + "dist/film-" + label + ".mp4"));
 const place = w + "x" + h + "-" + fps + (chunk === 240 ? "" : "-" + chunk) + "/";
 const store = HOME + "dist/film/" + place;
@@ -87,7 +89,7 @@ const record = async (shots: Shot[], code: string) => {
     try {
       const got = wire.into(String(shot.index), coder.stdin);
       got.catch(() => {});
-      const times = Array.from({ length: shot.count }, (_, index) => (shot.first + index + 0.5) / fps);
+      const times = Array.from({ length: shot.count }, (_, index) => (Math.min(shot.first + index, drawn - 1) + 0.5) / fps);
       await browser.page.evaluate((job) => (window as unknown as { shoot: (job: unknown) => Promise<void> }).shoot(job), { url: wire.url + shot.index, times, w, h });
       if ((await got) !== shot.count * w * h * 4) throw new Error("frames were lost on the way");
       coder.stdin.end();
@@ -204,7 +206,7 @@ const shots = Array.from({ length: high - low }, (_, order): Shot => {
   const index = low + order;
   const first = index * chunk;
   const count = Math.min(chunk, frames - first);
-  const used = scenes.filter((scene: Part) => scene.from <= (first + count) / fps && scene.to >= first / fps).map((scene) => scene.name);
+  const used = scenes.filter((scene: Part) => scene.from <= (first + count) / fps && scene.to >= Math.min(first / fps, song.seconds)).map((scene) => scene.name);
   return { index, first, count, file: store + String(index).padStart(4, "0") + "-" + sum(used, first, count, fps, w, h, CODING, FILTER, renderer) + ".mp4" };
 });
 if (depot) {
@@ -226,7 +228,7 @@ if (missing.length) {
 }
 const list = store + "list-" + low + "-" + high + ".txt";
 writeFileSync(list, shots.map((shot) => "file '" + shot.file + "'").join("\n"));
-ffmpeg("-f", "concat", "-safe", "0", "-i", list, "-i", sound(from, to), "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", "-video_track_timescale", String(fps * 1000), "-metadata", "title=" + TITLE, "-metadata", "artist=" + MAKER, "-metadata", "album=" + ALBUM, out);
+ffmpeg("-f", "concat", "-safe", "0", "-i", list, "-i", sound(from, to), "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", "-video_track_timescale", String(fps * 1000), "-metadata", "title=" + TITLE, "-metadata", "artist=" + MAKER, "-metadata", "album=" + ALBUM, "-metadata", "comment=" + [CAUTION, MOTION, QUAKES, DRAWN].join(" "), out);
 const told = JSON.parse(run("ffprobe", ["-v", "error", "-count_packets", "-show_entries", "stream=codec_type,nb_read_packets,start_time,duration", "-of", "json", out]).toString()) as { streams: Array<{ codec_type: string; nb_read_packets: string; start_time: string; duration: string }> };
 for (const stream of told.streams) console.log("      " + stream.codec_type + " starts at " + Number(stream.start_time).toFixed(4) + " s, lasts " + Number(stream.duration).toFixed(3) + " s, " + stream.nb_read_packets + " packets");
 if (Number(told.streams[0]!.nb_read_packets) !== total) throw new Error("the film has " + told.streams[0]!.nb_read_packets + " frames instead of " + total);

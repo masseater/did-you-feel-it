@@ -215,8 +215,8 @@ const carried = (sketch: Sketch, prop: Prop, width: number) => {
   }
 };
 
-export const engraved = (inner: number, options: { prop?: Prop; fine?: number; head?: number; arms?: boolean; neck?: [number, number] } = {}): Mesh => {
-  const { prop, fine = 1, head = Math.round(inner * 0.6), arms = true, neck } = options;
+export const engraved = (inner: number, options: { prop?: Prop; fine?: number; head?: number; arms?: boolean; neck?: [number, number]; crown?: number } = {}): Mesh => {
+  const { prop, fine = 1, head = Math.round(inner * 0.6), arms = true, neck, crown = 0 } = options;
   const sketch = new Sketch();
   const bundle = (path: Path, profile: Profile, bundled: { count: number; far?: number; steps: number; width: number; along?: (u: number) => number; start?: number; end?: number; edges?: boolean; to?: number; ends?: number[] }) => {
     const span = path.joints.length - 1;
@@ -271,8 +271,8 @@ export const engraved = (inner: number, options: { prop?: Prop; fine?: number; h
     sketch.curve([[-0.016, -0.034], [0.004, -0.058], [0.036, -0.074], [0.066, -0.082]], { ...face, width: 0.75, lead: 1, bulge: 0.5, smooth: 2 * fine });
     sketch.curve([[0.02, 0.126], [0.05, 0.104], [0.062, 0.07], [0.058, 0.05]], { ...face, width: 0.7, lead: 1, bulge: 0.6, smooth: 2 * fine });
   }
-  sketch.curve(SKULL, { ...face, width: (u) => (neck ? 1 + 0.35 * Math.max(0, 1 - u * 4) : 1), bulge: -1, smooth: 3 * fine });
-  sketch.curve(PROFILE, { ...face, width: (u) => (neck ? 0.7 + 0.4 * Math.min(1, u * 5) : 1.1), bulge: 1, smooth: 3 * fine });
+  sketch.curve(SKULL, { ...face, width: (u) => 1 + crown * Math.max(0, 1 - u * 4), bulge: -1, smooth: 3 * fine });
+  sketch.curve(PROFILE, { ...face, width: (u) => 1.1 - crown * 1.15 * Math.max(0, 1 - u * 5), bulge: 1, smooth: 3 * fine });
   wholeLeg("Right", Math.round(inner * 0.75), 1, 0);
   if (prop) carried(sketch, prop, 1);
   if (arms) wholeArm("Right", Math.round(inner * 0.5), 1, 0);

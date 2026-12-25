@@ -118,7 +118,6 @@ export const settle = (kit: Kit): Scene => {
   };
 
   const halt = loosen.at(-1)!.sec;
-  const asked = question({ from: asks[0]!.sec, to: answer, words: [asks[1]!.sec, asks[2]!.sec], scale: 50, swing: 40 });
   const rest = trace + 0.75;
   const speed = (sec: number) => {
     if (sec < halt + 0.08) return slowing(sec);
@@ -128,11 +127,12 @@ export const settle = (kit: Kit): Scene => {
   };
   const bowed = (sec: number) => smooth(trace, trace + 0.62, sec) * 0.56;
 
-  const sheet = (layout: { bars: number }) => {
+  const sheet = ({ bars, scale, close, calm }: { bars: number; scale: number; close: number; calm: number }) => {
     const first = alone;
+    const asked = question({ from: asks[0]!.sec, to: answer, words: [asks[1]!.sec, asks[2]!.sec], scale, swing: 40 });
     const bodyAt = (track: Track) => (sec: number): number => (sec < turnTo ? track.x(sec) - 0.42 * SIZE : track.x(turnTo) - 0.42 * SIZE);
     const probe = new Track(first, to, speed, undefined, { start: walker.pace * first, writings: [asked.writing] });
-    const fold = foldOf(walker.pace * song.bar * layout.bars, probe.x(to - 0.1), 330);
+    const fold = foldOf(walker.pace * song.bar * bars, probe.x(to - 0.1), 330);
     const track = new Track(first, to, speed, (sec, x) => fold.y(x) + asked.settle(sec), { start: walker.pace * first, writings: [asked.writing] });
     const body = bodyAt(track);
     const { line: upper, cast, props } = strata(kit, fold, walker.pace, first);
@@ -196,14 +196,14 @@ export const settle = (kit: Kit): Scene => {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key)!.push(index);
     });
-    return { fold, track, upper, upperPoints: upper.table(gl), folded, foldedPoints: folded.table(gl), dots, dotPoints: dots.table(gl), title, titlePoints: title.table(gl), cast, poses: cast.table(gl), props, meshes };
+    return { close, calm, fold, track, upper, upperPoints: upper.table(gl), folded, foldedPoints: folded.table(gl), dots, dotPoints: dots.table(gl), title, titlePoints: title.table(gl), cast, poses: cast.table(gl), props, meshes };
   };
   type Sheet = ReturnType<typeof sheet>;
   const made = new Map<boolean, Sheet>();
   const sheetFor = (tall: boolean) => {
     const known = made.get(tall);
     if (known) return known;
-    const one = sheet({ bars: tall ? 10 : 18 });
+    const one = sheet(tall ? { bars: 10, scale: 50, close: 0.84, calm: 0.84 } : { bars: 18, scale: 40, close: 1.7, calm: 1.12 });
     made.set(tall, one);
     return one;
   };
@@ -213,9 +213,9 @@ export const settle = (kit: Kit): Scene => {
   const dry = to - 1.65;
 
   const flat = (now: number, layout: Layout) => {
-    const { fold, track, upper, upperPoints, folded, foldedPoints, dots, dotPoints, title, titlePoints, cast, poses, props, meshes } = sheetFor(layout.tall);
+    const { close, calm, fold, track, upper, upperPoints, folded, foldedPoints, dots, dotPoints, title, titlePoints, cast, poses, props, meshes } = sheetFor(layout.tall);
     const wide = now < song.at(bar + 12);
-    const zoom = (wide ? (layout.tall ? 0.46 : 0.5) : layout.tall ? 0.84 : 1.12) * layout.unit;
+    const zoom = (wide ? (layout.tall ? 0.46 : 0.5) : now < trace ? close : calm) * layout.unit;
     const held = Math.min(now, rest);
     const here = flatView(layout.tip, [fold.x(track.x(held)), track.y(held)], zoom);
     const bottom = fold.y(track.x(to - 0.1)) - 330;

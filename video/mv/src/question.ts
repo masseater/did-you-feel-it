@@ -48,6 +48,7 @@ export const question = ({ from, to, words, scale, seed = 11, swing = 44 }: { fr
 export const STRIDE = 7.83;
 export const DIP = 65;
 export const EASE = 0.052;
+const ADVANCE = 1264.7;
 
 export type Hush = { halt: number; knock: number; asked: Question; speed: (sec: number) => number; rise: (sec: number) => number };
 
@@ -58,7 +59,8 @@ export const hushed = (song: Song, options: { from: number; to: number; pace: nu
   const halt = song.at(hit.bar);
   const words = song.hits("question", { from: halt, to }).map((one) => one.sec);
   const asked = question({ from: words[0]!, to: words[3]!, words: [words[1]!, words[2]!], scale, swing });
-  const whip = 620 / (words[0]! - knock - 0.02);
+  const spoken = asked.writing.path.at(-1)!.x + STRIDE * (to - words[3]!);
+  const whip = (ADVANCE - scale * spoken) / (words[0]! - knock - 0.02);
   const jolt = (sec: number) => (sec < halt || sec > knock ? 0 : 34 * Math.sin((sec - halt) * Math.PI * 2 * 5.8) * 0.5 ** ((sec - halt) * 5.8));
   const dip = (sec: number) => DIP * smooth(to - 0.2, to - 0.05, sec) * (1 - smooth(to, to + EASE, sec));
   return {

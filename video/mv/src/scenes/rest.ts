@@ -221,8 +221,8 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
   const mesh = engraved(7, { fine: 2 });
   const plain = engraved(4);
   const small = engraved(2, { head: 0 });
-  const large = engraved(8, { fine: 3, head: 7, neck: LYING });
-  const contour = engraved(0, { neck: LYING });
+  const large = engraved(8, { fine: 3, head: 7, neck: LYING, crown: 0.35 });
+  const contour = engraved(0, { neck: LYING, crown: 0.35 });
   const lids = lidMesh();
   const spokes = spokeMesh();
   const saucer = cupMesh();
