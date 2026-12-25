@@ -24,7 +24,7 @@ const DIG = 0.5;
 const HANG = 0.8;
 
 export type Way = "heard" | "start" | "next";
-type Plan = { from: number; arrive: number; cut: number };
+type Plan = { from: number; arrive: number; cut: number; due: number };
 
 const song = (card: Card) => "songs/" + card.slug + ".mp3";
 
@@ -78,6 +78,10 @@ export class Player {
     return this.line === undefined ? undefined : this.cards[this.line];
   }
 
+  get overdue() {
+    return !!this.plan && this.transport.now > this.plan.due;
+  }
+
   get diving() {
     return this.dive > 0.02 || (!!this.plan && this.transport.now > this.plan.from + 0.02);
   }
@@ -117,7 +121,12 @@ export class Player {
   }
 
   private want(line: number) {
-    this.library?.want(line).catch(() => this.say("この曲の記録紙を読み込めませんでした。音だけを流します。"));
+    this.library?.want(line).catch(() => {
+      if (line !== this.line) return;
+      this.plan = undefined;
+      this.say("この曲の記録紙を読み込めませんでした。音だけを流します。");
+      this.ask();
+    });
   }
 
   private layout(share: number) {
@@ -269,7 +278,7 @@ export class Player {
     this.leave();
     this.line = line;
     this.aimed = undefined;
-    this.plan = this.film && { from: way === "next" ? 0 : from, arrive: way === "heard" ? card.arrive : cut, cut };
+    this.plan = this.film && { from: way === "next" ? 0 : from, arrive: way === "heard" ? card.arrive : cut, cut, due: cut };
     transport.sound = deck;
     transport.long = { seconds: card.seconds, step: card.bar * 4 };
     transport.cue(from);
@@ -283,7 +292,8 @@ export class Player {
     const { transport } = this;
     const { now } = transport;
     this.aimed = undefined;
-    this.plan = this.film && { from: now, arrive: now + DIG, cut: now + DIG };
+    const cut = now + DIG;
+    this.plan = this.film && { from: now, arrive: cut, cut, due: cut };
     if (!transport.going) transport.play();
     this.ask();
   }
@@ -292,7 +302,7 @@ export class Player {
     if (this.view === "song") {
       this.view = "cover";
       this.dive = this.calm() ? 0 : 1;
-      this.at = undefined;
+      this.at = this.cover && { ...this.spot() };
       this.lift = this.transport.lift;
     }
     this.plan = undefined;
@@ -324,8 +334,8 @@ export class Player {
   }
 
   private failed() {
-    this.say("音を読み込めませんでした。通信を確かめて、もう一度押してください。");
     this.stop();
+    this.say("音を読み込めませんでした。通信を確かめて、もう一度押してください。");
   }
 
   toggle() {

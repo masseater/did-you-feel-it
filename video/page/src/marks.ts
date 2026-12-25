@@ -4,9 +4,10 @@ import { Crowd, knock, lengthOf, lettering, place, TITLES } from "../../trailer/
 import { ink, wordOf } from "../../trailer/src/pen.ts";
 import { damped, dice, recordOf, SOLID } from "../../trailer/src/records.ts";
 import { arriving, cues, expose, hearing, PLAYS, stepped, type Desk, type Shot } from "../../trailer/src/rows.ts";
+import { returning, returnOf } from "./return.ts";
 import { inRow, type Phrase, type SongPath, type Tune } from "./sheet.ts";
 
-type Span = { from: number; to: number; line: number };
+type Span = { from: number; to: number; line: number; ahead: number };
 
 const GAP = 0.62;
 const NOTE = 62;
@@ -25,14 +26,16 @@ export const wordsOf = (tune: Tune, path: SongPath) => {
     const long = units * scale;
     const start = silent ? spot.x : Math.min(spot.x + AHEAD, path.wide - 90 - long);
     let free = start;
+    let ahead = 0;
     const y = spot.y + (silent ? 44 : tune.line === 6 ? OVER - 640 : OVER);
     words.forEach(([, sec], index) => {
       const x = silent ? Math.max(free, Math.min(path.spot(sec).x, start + long - drawn.slice(index).reduce((sum, word) => sum + word.end + GAP, -GAP) * scale)) : free;
       free = x + (drawn[index]!.end + GAP) * scale;
       const pace = Math.min(0.3, (words[index + 1]?.[1] ?? sec + 0.34) - sec);
+      ahead = Math.max(ahead, x + drawn[index]!.end * scale - spot.x - path.far(sec + pace) + path.far(words[0]![1]));
       ink(trace, drawn[index]!, x, y, scale, (u) => sec + u * pace);
     });
-    spans.push({ from: start - 90, to: start + long + (silent ? 0 : 60), line: spot.line });
+    spans.push({ from: start - 90, to: start + long + (silent ? 0 : 60), line: spot.line, ahead });
   });
   return { trace, spans };
 };
@@ -144,6 +147,7 @@ export const knocksOf = (tune: Tune, path: SongPath) => {
 };
 
 const MORE = ["snare", "kick"];
+const SUNG = ["flute", "soprano"];
 
 const strolling = (desk: Desk) => expose(desk, cues(desk, ["kick", "snare"]), (sec) => stepped(desk.moves, "walker", desk.path.far(sec)));
 
@@ -155,15 +159,18 @@ export const crowdOf = function* (tune: Tune, path: SongPath, moves: Moves, span
     const { x, line: on } = path.spot(strike);
     return spans.some((span) => span.line === on && x > span.from && x < span.to);
   };
+  const back = line === 11 ? returnOf(score, row) : undefined;
+  const until = back ? back.asked[0]![0]!.sec - 0.1 : Infinity;
   for (const phrase of phrases) {
-    const desk: Desk = { score, row: { ...row, from: phrase.from, knock: phrase.from, drop: phrase.from, end: phrase.to - 0.026 }, line, path, moves, flowing: !phrase.drop };
+    if (phrase.from > until) break;
+    const desk: Desk = { score, row: { ...row, from: phrase.from, knock: phrase.from, drop: phrase.from, end: phrase.to - 0.026 }, line, path, moves, flowing: !phrase.drop, ...(line === 11 && !phrase.beat ? { more: SUNG } : {}) };
     const play = line === 11 ? hearing : line === 1 && (!phrase.beat || phrases.indexOf(phrase) < opened) ? strolling : PLAYS[line]!;
     let shots = play(desk);
     const struck = new Set(shots.map((shot) => shot.strike)).size;
     if (phrase.beat && struck < phrase.bars * 1.8) shots = play({ ...desk, more: MORE });
-    place(crowd, shots.filter((shot) => !inside(shot)), line);
+    place(crowd, shots.filter((shot) => !inside(shot) && shot.strike < until), line);
     yield crowd;
   }
-  if (line === 11) place(crowd, arriving({ score, row, line, path, moves }), line);
+  if (line === 11) place(crowd, [...arriving({ score, row, line, path, moves }), ...(back ? returning({ score, row, line, path, moves }, back) : [])], line);
   return crowd;
 };

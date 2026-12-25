@@ -14,7 +14,7 @@ const linked = (text: string) => {
     const open = rest.lastIndexOf("[", middle);
     const close = rest.indexOf(")", middle);
     if (middle < 0 || open < 0 || close < 0) return out + safe(rest);
-    out += safe(rest.slice(0, open)) + '<a href="' + safe(rest.slice(middle + 2, close)) + '" target="_blank" rel="noopener">' + safe(rest.slice(open + 1, middle)) + "</a>";
+    out += safe(rest.slice(0, open)) + '<a href="' + safe(rest.slice(middle + 2, close)) + '">' + safe(rest.slice(open + 1, middle)) + "</a>";
     rest = rest.slice(close + 1);
   }
 };

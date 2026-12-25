@@ -3,7 +3,7 @@ import { table } from "../../../mv/src/player/source.ts";
 import { find, keepAwake, measure, media } from "../../../trailer/src/player/room.ts";
 import type { Card } from "../card.ts";
 import { Hands } from "./hands.ts";
-import { ALBUM, Player } from "./player.ts";
+import { Player } from "./player.ts";
 import { scrawl } from "./scrawl.ts";
 
 const room = find<HTMLElement>("main");
@@ -93,7 +93,10 @@ const picture = async () => {
     event.preventDefault();
     player.lose();
     room.classList.remove("drawn");
-    timer = window.setTimeout(() => say("描画が止まりました。ページを読み込み直してください。"), 6000);
+    timer = window.setTimeout(() => {
+      player.leave();
+      say("描画が止まりました。ページを読み込み直してください。");
+    }, 6000);
   });
   canvas.addEventListener("webglcontextrestored", () => {
     clearTimeout(timer);
@@ -115,8 +118,12 @@ document.addEventListener("visibilitychange", () => {
   awake();
   player.ask();
 });
-const asked = cards.findIndex(({ slug }) => location.hash === "#" + slug);
-if (asked >= 0 && asked < ALBUM) player.aim(asked);
+const asked = () => {
+  const line = cards.findIndex(({ slug }) => location.hash === "#" + slug);
+  if (line >= 0 && player.view === "cover") player.aim(line);
+};
+asked();
+addEventListener("hashchange", asked);
 const first = cards.reduce((least, card) => (card.mark > 0 && card.mark < least.mark ? card : least));
 player.deck.probe("songs/" + first.slug + ".mp3", first.mark);
 picture().catch((error: Error) => {

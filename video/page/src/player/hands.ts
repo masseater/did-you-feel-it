@@ -58,6 +58,7 @@ export class Hands {
     stage.addEventListener("pointerup", (event) => this.release(event));
     stage.addEventListener("pointercancel", (event) => this.release(event));
     stage.addEventListener("pointerleave", () => this.away());
+    room.addEventListener("click", () => player.overdue && player.leave());
     room.addEventListener("contextmenu", (event) => event.target instanceof HTMLAnchorElement || event.preventDefault());
     addEventListener("keydown", (event) => this.key(event));
   }

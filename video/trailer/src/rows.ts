@@ -221,7 +221,7 @@ export const sheared = (pose: Pose, lean: number): Pose => {
   return pose;
 };
 
-const standing = (moves: Moves, who: (typeof CAST)[number], since: number) => {
+export const standing = (moves: Moves, who: (typeof CAST)[number], since: number) => {
   const loop = clipOf(moves, PEOPLE[who.name].clip).loop;
   const at = who.turn + since * (loop ? 0.8 : 1);
   if (who.bare) {

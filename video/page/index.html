@@ -9,7 +9,6 @@
     <meta name="theme-color" content="#030303">
     <meta name="color-scheme" content="dark">
     <link rel="icon" href="data:,">
-    <link rel="artifact-thumbnail" href="thumb.png">
     <style>
       :root { --soot: #030303; --chalk: #dcd5c2; }
       html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--soot); color: var(--chalk); }
@@ -31,7 +30,7 @@
       #notch::before, #notch::after { content: ""; position: absolute; top: 18%; bottom: 18%; width: .95%; background: var(--soot); }
       #notch::before { left: 0; }
       #notch::after { right: 0; }
-      #caption { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; min-height: 0; padding: clamp(4px, 1.6cqh, 18px) 0; transition: opacity .16s; }
+      #caption { display: grid; grid-template-rows: minmax(0, 1fr); gap: 14px; min-height: 0; padding: clamp(4px, 1.6cqh, 18px) 0; transition: opacity .16s; }
       main:not([data-view="cover"]) #caption { opacity: 0; pointer-events: none; }
       #notes { min-height: 0; }
       article { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(10px, 2.4cqh, 24px); height: 100%; }
@@ -55,8 +54,8 @@
       #stage { position: absolute; inset: 0; touch-action: none; }
       #stage button, #stage input { position: absolute; appearance: none; margin: 0; border: 0; padding: 0; opacity: 0; outline: 0; background: none; cursor: inherit; touch-action: none; }
       #stage input { pointer-events: none !important; }
-      #note { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); background: var(--soot); font: 14px/1.7 "Hiragino Sans", "BIZ UDPGothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; text-align: center; text-wrap: balance; pointer-events: none; }
-      #note:not(:empty) { padding: 6px 12px; }
+      #note { margin: 0; font: 14px/1.7 "Hiragino Sans", "BIZ UDPGothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; text-wrap: pretty; }
+      #note:empty { display: none; }
       @container (max-aspect-ratio: 1/1) {
         #spread { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: clamp(8px, 1.8cqh, 26px); }
         #sleeve { width: min(100cqw, 60cqh); justify-self: center; }
@@ -86,6 +85,7 @@
             <div id="notes" aria-live="off">
               <!-- notes -->
             </div>
+            <p id="note" role="status"></p>
             <nav aria-label="再生と映像">
               <button id="all" type="button" aria-label="1曲目から順に再生"><i></i><span data-hand="play all"></span><span data-hand="play"></span><span data-hand="hold"></span></button>
               <a href="#trailer" data-hand="the trailer" aria-label="アルバムの紹介トレーラーを見る"></a>
@@ -99,7 +99,6 @@
         <button id="go" type="button" aria-label="一時停止"></button>
         <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="再生位置">
       </div>
-      <p id="note" role="status"></p>
     </main>
     <noscript>このページは JavaScript で描いています。JavaScript を有効にして開いてください。</noscript>
     <script type="module" src="./src/player/main.ts"></script>
