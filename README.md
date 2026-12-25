@@ -15,7 +15,7 @@ npm install
 npm run all
 ```
 
-`release/` に、曲間まで決めた12曲の WAV と MP3 ができる。
+`release/` に、曲間まで決めた12曲の WAV と MP3、曲ごとのパート別の音（FLAC）と MIDI をまとめた ZIP ができる。
 
 ## 1曲だけ作る
 

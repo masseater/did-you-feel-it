@@ -7,6 +7,7 @@
     "bring": "node make/bring.ts",
     "all": "node make/all.ts",
     "release": "node make/release.ts",
+    "parts": "node make/parts.ts",
     "verify": "tsc && node --test common/test/"
   },
   "devDependencies": {

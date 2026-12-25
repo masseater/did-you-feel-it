@@ -36,4 +36,4 @@ for (const { folder, installs, steps } of songs) {
   if (installs) install(folder);
   for (const step of steps) run(folder, "npm", "run", step);
 }
-if (wanted.length === 0) run(".", "node", "make/release.ts");
+if (wanted.length === 0) for (const step of ["make/release.ts", "make/parts.ts"]) run(".", "node", step);

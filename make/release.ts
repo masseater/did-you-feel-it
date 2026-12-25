@@ -2,13 +2,11 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { parentPort, Worker, workerData } from "node:worker_threads";
 import { ALBUM, loudness, readWav, SR, tagsOf, toDb, truePeak, waitOf, writeMp3, type Stereo } from "../common/src/index.ts";
-import type { Report } from "../common/src/check.ts";
+import { fileName, folderOf, OUT, scoreOf } from "./finished.ts";
 import { ORDER, type Entry } from "./order.ts";
 
-type Score = { title: string; bpm: number; durationSec: number };
 type Cut = Entry & {
   place: number;
   title: string;
@@ -23,14 +21,9 @@ type Cut = Entry & {
   mp3GainDb: number;
 };
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const OUT = join(ROOT, "release");
 const SILENT_DB = -66;
 const FADE_SEC = 0.5;
 const PAUSE = 30;
-
-const folderOf = (track: number): string => join(ROOT, "tracks", String(track).padStart(2, "0"), "out");
-const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
 
 const lastSound = ({ left, right }: Stereo): number => {
   const window = Math.round(SR * 0.05);
@@ -48,15 +41,6 @@ const sameUntil = (first: Stereo, second: Stereo, frames: number): boolean => {
     if (first.left[index] !== second.left[index] || first.right[index] !== second.right[index]) return false;
   }
   return true;
-};
-
-const fileName = (track: number, title: string): string => String(track).padStart(2, "0") + " " + title.replaceAll("/", "-");
-
-const scoreOf = (track: number): Score => {
-  const folder = folderOf(track);
-  const report = readJson<Pick<Report, "pass">>(join(folder, "report.json"));
-  if (!report.pass) throw new Error(String(track) + "曲目の report.json に不合格の項目があります");
-  return readJson<Score>(join(folder, "events.json"));
 };
 
 const release = (index: number, folder: string): Cut => {
