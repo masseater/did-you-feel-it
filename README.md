@@ -24,3 +24,11 @@ npm run all -- 03
 ```
 
 `tracks/03/out/` に、マスター、パート別の音、MIDI、発音時刻のデータ、検査の結果ができる。
+
+## 映像を作る
+
+全曲を作ってから、それぞれの手順で再生ページと動画を書き出す。
+
+- [「Thirty a Second」の MV](video/mv/README.md)
+- [アルバムの紹介トレーラーとジャケット](video/trailer/README.md)
+- [アルバムのページ](video/page/README.md)
