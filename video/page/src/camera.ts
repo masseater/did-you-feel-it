@@ -20,6 +20,7 @@ const QUIET: Pair[] = [
   { wide: [0.9, 0.7, 0.3], tall: [0.66, 0.78, 0.32] },
 ];
 const SPEAK: Pair = { wide: [0.78, 0.56, 0.3], tall: [0.56, 0.46, 0.32] };
+const BELOW: Frame = [0.78, 0.56, 0.5];
 const MARGIN = 70;
 const HOLD: Pair = { wide: [0.36, 0.8, 0.25], tall: [0.27, 0.84, 0.3] };
 const LAST: Pair = { wide: [0.22, 0.7, 0.2], tall: [0.17, 0.76, 0.24] };
@@ -44,15 +45,31 @@ const SHAKEN: Array<{ bar: number } & Pair> = [
   { bar: 4, wide: [0.5, 0.68, 0.18], tall: [0.46, 0.72, 0.28] },
   { bar: 7, wide: [0.6, 0.7, 0.18], tall: [0.6, 0.76, 0.3] },
   { bar: 11, wide: [0.66, 0.64, 0.16], tall: [0.7, 0.72, 0.3] },
-  { bar: 16, wide: [0.62, 0.8, 0.28], tall: [0.42, 0.9, 0.34] },
+  { bar: 16, wide: [0.5, 0.86, 0.26], tall: [0.36, 0.92, 0.34] },
   { bar: 20, wide: [0.3, 0.76, 0.24], tall: [0.24, 0.8, 0.28] },
   { bar: 26, wide: [0.46, 0.7, 0.2], tall: [0.4, 0.74, 0.28] },
   { bar: 32, wide: [0.28, 0.74, 0.22], tall: [0.22, 0.78, 0.26] },
 ];
 
-const DETAIL: Pair = { wide: [2.1, 0.82, 0.3], tall: [1.9, 0.86, 0.32] };
-const HUNG: Pair & { over: true } = { wide: [2.1, 0.82, 0.76], tall: [1.7, 0.86, 0.6], over: true };
+const FEET: Pair = { wide: [2.8, 0.84, 0.3], tall: [1.9, 0.86, 0.32] };
+const FACES: Pair = { wide: [2.1, 0.84, -0.16], tall: [1.7, 0.88, 0.3] };
+const HUNG: Array<Pair & { over: true }> = [
+  { wide: [2.8, 0.84, 0.72], tall: [1.7, 0.86, 0.6], over: true },
+  { wide: [2.1, 0.84, 1.16], tall: [1.4, 0.88, 0.58], over: true },
+];
 const RISEN = 0.16;
+const TALLEST = 620;
+const WHOLE = 1.45;
+const PART = 2.4;
+
+const upright = ([zoom, x, y]: Frame, high: number, over?: true): Frame => {
+  const face = over ? y > 1 : y < 0;
+  const near = face || zoom >= PART ? zoom : Math.min(zoom, (high * WHOLE) / 1080);
+  const foot = (face ? 0.95 : 0.985) - (near * TALLEST) / high;
+  if (face) return [near, x, over ? 1 - foot : foot];
+  if (foot < 0.05) return [zoom, x, y];
+  return [near, x, over ? Math.max(y, 1 - foot) : Math.min(y, foot)];
+};
 
 const framesOf = (line: number) =>
   CUTS[line] ? CUTS[line]!.flatMap(({ when, wide, tall, over }) => (typeof when === "number" ? [over ? { when, wide, tall: [tall[0], tall[1], tall[2] - RISEN] as const, over } : { when, wide, tall }] : [])) : HELD;
@@ -71,8 +88,8 @@ export class SongCamera {
     const all: Cut[] = [];
     const frames = framesOf(line);
     const steady = frames.filter(({ wide }) => wide[0] < 1.45 && wide[0] > 0.3);
-    const close = frames.filter(({ wide }) => wide[0] >= 1.45);
-    const plain = frames.some((frame) => "over" in frame) ? HUNG : DETAIL;
+    const own = frames.filter(({ wide }) => wide[0] >= 1.45);
+    const close: Pair[] = frames.some((frame) => "over" in frame) ? HUNG : own.length ? [...own.map(({ wide, tall }) => ({ wide, tall })), own.some(({ wide }) => wide[2] < 0) ? FEET : FACES] : [FEET, FACES];
     let quiet = 0;
     let beat = 0;
     phrases.forEach((phrase: Phrase, index) => {
@@ -85,8 +102,7 @@ export class SongCamera {
       if (phrase.beat) {
         const { when: _, ...frame } = steady[(beat * 2 + 1) % steady.length]!;
         all.push({ sec: from, ...frame });
-        const detail = close[beat % Math.max(1, close.length)];
-        if (beat % 2 === 1 && bars >= 4) all.push({ sec: from + (to - from) / 2, ...(detail ? { wide: detail.wide, tall: detail.tall } : plain) });
+        if (beat % 2 === 1 && bars >= 4) all.push({ sec: from + (to - from) / 2, ...close[((beat - 1) / 2) % close.length]! });
         beat++;
         return;
       }
@@ -109,7 +125,7 @@ export class SongCamera {
       const sec = Math.floor((first - 0.12) / bar) * bar;
       const until = words.at(-1)![1] + 0.9;
       for (let at = all.length - 1; at >= 0; at--) if (all[at]!.sec >= sec - 0.01 && all[at]!.sec < until) all.splice(at, 1);
-      if (!waits.some(([knock, drop]) => sec >= knock && sec < drop)) all.push({ sec, wide: written(SPEAK.wide, 1920, ahead[index]!), tall: written(SPEAK.tall, 1080, ahead[index]!) });
+      if (!waits.some(([knock, drop]) => sec >= knock && sec < drop)) all.push({ sec, wide: written(line === 6 ? BELOW : SPEAK.wide, 1920, ahead[index]!), tall: written(SPEAK.tall, 1080, ahead[index]!) });
     }
     for (const [knock, drop] of waits) if (drop > knock + 0.05) all.push({ sec: knock, ...HOLD });
     const fit = (across: number, room: number) => Math.min(0.9, Math.max(0.24, (across * room) / (NEAR * (wide + 420))));
@@ -132,7 +148,7 @@ export class SongCamera {
     }).sort((a, b) => a - b);
     const room = behind[Math.floor(SAMPLES * SHARE)]! + BODY;
     const fit = ([zoom, x, y]: Frame, width: number): Frame => [Math.min(zoom, Math.max(Math.min(zoom, FAR), (width * x) / room)), x, y];
-    return { ...cut, sec, wide: fit(cut.wide, 1920), tall: fit(cut.tall, 1080) };
+    return { ...cut, sec, wide: upright(fit(cut.wide, 1920), 1080, cut.over), tall: upright(fit(cut.tall, 1080), 1920, cut.over) };
   }
 
   shot(now: number, { w, h, tall, unit }: Layout): Shot {
