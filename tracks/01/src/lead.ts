@@ -237,6 +237,7 @@ export type PeckOptions = {
   pan: (note: Note, index: number) => number;
   octave?: number;
   rangeDb?: number;
+  cents?: number;
 };
 
 export const peck = (grid: Grid, notes: readonly Note[], options: PeckOptions): Stereo => {
@@ -251,7 +252,7 @@ export const peck = (grid: Grid, notes: readonly Note[], options: PeckOptions): 
     let audio = made.get(key);
     if (audio === undefined) {
       const source = tongued(midi, level, round);
-      const moved = varispeed(source.audio, tuned(midi) / source.hz);
+      const moved = varispeed(source.audio, (tuned(midi) * 2 ** ((options.cents ?? 0) / 1200)) / source.hz);
       const length = Math.min(moved.left.length, Math.round(options.lengthSec * SR));
       const cut = slice(moved, 0, length);
       const shape = new Float32Array(length);

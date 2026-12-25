@@ -4,6 +4,9 @@ import { BARS_PER_PULSE, CHORDS, type ChordName } from "./theory.ts";
 
 const LONG = 8;
 
+const ramp = (bar: number, from: number, to: number, low: number, high: number): number =>
+  low + (high - low) * Math.min(1, Math.max(0, (bar - from) / (to - from)));
+
 const settling = (list: readonly Note[]): Note[] => list.map((note) => (note.len >= LONG ? { ...note, tag: "settle" } : note));
 
 const line = (bar: number, text: string, vel: number, tag: string): Note[] => settling(notes(text, { bar, res: 2, vel, tag }));
@@ -91,16 +94,16 @@ const CREST_TOLD = [
 ] as const;
 
 const LAST_HIGH = [
-  "D6 - - - - - ~F6 - | - - - - ~D6 - ~C6 .",
-  "C6 - - - - - ~D6 - | - - - - ~C6 - ~G5 .",
-  "F6 - - - - - ~D6 - | - - - - ~C6 - ~A5 .",
+  "D6 - - ~F6 - - - - | - - ~D6 - ~F6 - - .",
+  "G6 - - - - - ~F6 - | - - ~D6 - ~F6 - - .",
+  "G6 - ~A6 - - - ~G6 - | ~F6 - - - - - - .",
   "G5 - - - - - - - | - - - - - - - .",
 ] as const;
 
 const LAST_LOW = [
-  "Bb5 - - - - - ~D6 - | - - - - ~Bb5 - ~A5 .",
-  "G5 - - - - - ~Bb5 - | - - - - ~G5 - ~D5 .",
-  "D6 - - - - - ~A5 - | - - - - ~A5 - ~F5 .",
+  "D6 - - - - ~C6 - - | - ~Bb5 - - - ~A5 - -",
+  "- ~G5 - - - - ~F5 - | - - - - ~Eb5 ~D5 - -",
+  "- ~C5 - - - ~A4 - - | - ~G4 - - ~F4 - - .",
   "Bb4 - - - - - - - | - - - - - - - .",
 ] as const;
 
@@ -116,7 +119,7 @@ export const crest: Note[] = byTime(
   phrase(216, LAST_HIGH, 1, "crest"),
 );
 
-export const harmony: Note[] = phrase(216, LAST_LOW, 0.9, "crest");
+export const harmony: Note[] = byTime(line(216, LAST_LOW.slice(0, 3).join(" | "), 1, "crest"), line(222, LAST_LOW[3], 0.9, "crest"));
 
 export const solo: Note[] = byTime(
   line(135, ". . . . Bb3 - ~C4 -", 0.55, "solo"),
@@ -153,6 +156,35 @@ const riffFor = (from: number, to: number): Note[] => {
 
 export const riff: Note[] = byTime(outsideHoles(riffFor(160, 168)), riffFor(176, 184));
 
+const PARTING = [
+  "D4 . . A5 . . D4 . A5 . . D5 . . C5 .",
+  "A3 . . D5 . . A3 . C5 . . D5 . . G5 .",
+  "Bb3 . . F5 . . Bb3 . F5 . . G5 . . F5 .",
+  "Bb3 . . D5 . . Bb3 . C5 . D5 . F5 . Bb5 .",
+  "C5 . . F6 . . C5 . F6 . . D6 . . D6 .",
+  "C5 . . F6 . . C5 . G6 . . F6 . . D6 .",
+  "Bb4 . . F6 . . Bb4 . F6 . . G6 . . F6 .",
+  "Bb4 . . D6 . . Bb4 . C6 . D6 . F6 . G6 .",
+] as const;
+
+const ANSWERS = [
+  "D3 - - ~D4 - - ~A4 - ~C5 - - ~D5 - - ~F5 - | - - ~G5 - - - - - ~A5 - - - - ~G5 ~F5 ~D5",
+  "Eb3 - - ~Eb4 - - ~Bb4 - ~D5 - - ~Eb5 - - ~G5 - | - - ~Bb5 - - - - - ~C6 - - - - ~Bb5 ~G5 ~F5",
+  "F3 - - ~F4 - - ~C5 - ~D5 - - ~F5 - - ~G5 - | - - ~A5 - - - - - ~C6 - - ~D6 - - . .",
+] as const;
+
+export const parting: Note[] = PARTING.flatMap((text, index) =>
+  notes(text, { bar: 176 + index, tag: "riff" }).map((note, place) => ({
+    ...note,
+    len: 1.5,
+    vel: ramp(index, 0, 7, 0.72, 0.95) * (place % 3 === 0 ? 1 : 0.86),
+  })),
+);
+
+export const answering: Note[] = ANSWERS.flatMap((text, index) => settling(notes(text, { bar: 184 + index * 2, tag: "hook" })));
+
+export const second: Note[] = byTime(parting, answering);
+
 const ARP_STEPS = [0, 3, 5, 7, 10, 12, 14, 17] as const;
 const ARP_TONES = [2, 0, 3, 1, 4, 2, 5, 3] as const;
 const ARP_ACCENT = [1, 0.62, 0.78, 0.58, 0.9, 0.66, 0.84, 0.6] as const;
@@ -176,10 +208,7 @@ const arpFor = (from: number, to: number, density: (bar: number) => number, vel:
   return out;
 };
 
-const ramp = (bar: number, from: number, to: number, low: number, high: number): number =>
-  low + (high - low) * Math.min(1, Math.max(0, (bar - from) / (to - from)));
-
-export const arp: Note[] = outsideHoles(
+export const arpHeld: Note[] = outsideHoles(
   byTime(
     arpFor(19, 56, (bar) => ramp(bar, 19, 48, 2, 8), (bar) => ramp(bar, 19, 48, 0.55, 0.9)),
     arpFor(56, 61, () => 8, (bar) => ramp(bar, 56, 61, 0.85, 0.5)),
@@ -191,6 +220,13 @@ export const arp: Note[] = outsideHoles(
     arpFor(224, 249, (bar) => ramp(bar, 224, 248, 8, 1), (bar) => ramp(bar, 224, 248, 0.8, 0.35)),
   ),
 );
+
+export const arpRise: Note[] = byTime(
+  arpFor(176, 184, (bar) => ramp(bar, 176, 183, 2, 8), (bar) => ramp(bar, 176, 183, 0.6, 0.85)),
+  arpFor(184, 190, () => 8, () => 0.85).filter(({ step }) => !arpHeld.some((held) => held.step === step)),
+);
+
+export const arp: Note[] = byTime(arpHeld, arpRise);
 
 const padSpans = [
   [19, 22],

@@ -1,4 +1,5 @@
 import { at, byTime, type Hit } from "../../../common/src/index.ts";
+import { kick, snare } from "./beats.ts";
 import { cutHits, cutsOf, type Cut } from "./drums.ts";
 import { loosening, outsideHoles, waiting, WINDOW } from "./form.ts";
 
@@ -57,3 +58,32 @@ const BARE = [
 ];
 
 export const breakBare: Hit[] = lay(WINDOW.from, WINDOW.to, BARE, 4, 1);
+
+const LAST = [
+  written(
+    "0 . 0 . 4 . 28@2 . 10 . 10 11 12 . 28@2 28@4 | 16 . 18 . 20 . 22 23 26 . 26 27 28 . 28@3 . | 0 . 2 . 4 . 28@3 7 10 11 26 27 12 . 28@2 28@-2 | 48 49 50 51 52 . 54 55 28 . 28@2 . 28@3 28@3 28@5 28@5",
+  ),
+  written("0 . 0 0 4 . 28@3 . 10 . 10 11 12 . 28@3 28@5 | 16 17 18 19 20 . 28 . 28@1 . 28@2 28@2 28@3 28@3 28@5 28@7"),
+];
+
+const struck = new Set([...kick, ...snare].map(({ step }) => step));
+
+export const breakLast: Hit[] = lay(WINDOW.to, 222, LAST, 4, 1).map((hit) => (struck.has(hit.step) ? { ...hit, vel: 0.8 } : hit));
+
+const NEARING = [
+  ". . . . . . . . . . . . 12 . . .",
+  ". . . . . . . . . . 10 . 12 . . .",
+  ". . . . 4 . . . . . 10 . 12 . . .",
+  ". . . . 4 . . 7 . . 10 11 12 . . 15",
+  "0 . 2 . 4 . . 7 . . 10 11 12 . . .",
+  "0 . 2 . 4 . . 7 . 9 10 11 12 . . 15",
+  "0 . 2 . 4 . 6 7 . 9 10 11 12 . 14 15",
+  "16 . 18 . 20 . 22 23 . 25 26 27 28 . 30 31",
+  "0 1 2 3 4 . 6 7 8 9 10 11 12 13 14 15",
+  "16 17 18 19 20 . 22 23 24 25 26 27 28 29 30 31",
+  "0 1 2 3 4 . 6 7 8 9 10 11 12 . . .",
+] as const;
+
+export const FAR = { from: 140, to: 140 + NEARING.length } as const;
+
+export const breakFar: Hit[] = NEARING.flatMap((text, index) => cutHits(written(text), FAR.from + index, 0.55 + (0.45 * index) / (NEARING.length - 1)));

@@ -25,8 +25,8 @@ import {
 } from "../../../common/src/index.ts";
 import { airFlow, inhales } from "./air.ts";
 import * as beats from "./beats.ts";
-import { breakAmen, breakBare, breakThink, breakTop } from "./chops.ts";
-import { crashShots, drumBus, floorShots, kickShots, playBreak, snareShots, strikeKit, throughTube } from "./drums.ts";
+import { breakAmen, breakBare, breakFar, breakLast, breakThink, breakTop } from "./chops.ts";
+import { approaching, crashShots, drumBus, floorShots, kickShots, playBreak, snareShots, strikeKit, throughTube } from "./drums.ts";
 import { earthBed, earthClimb } from "./earth.ts";
 import { DROPS, fills, HEADS, keys, loosening, plan, THIN, TRACK, WINDOW } from "./form.ts";
 import { impacts, liftRiser, pullRiser, QUAKE_STEPS, quakeRoar, swells, washes } from "./fx.ts";
@@ -93,7 +93,12 @@ const breezes = [
   { from: 96.25, to: 112, gainDb: -5, rate: 2, depth: 0.45 },
   { from: 112, to: 126, gainDb: -9, rate: 1, depth: 0.6 },
   { from: 134, to: 151, gainDb: -24, rate: 1, depth: 0 },
+  { from: 140, to: 144, gainDb: -20, rate: 1, depth: 0.8 },
+  { from: 144, to: 148, gainDb: -16, rate: 2, depth: 0.8 },
+  { from: 148, to: 150.75, gainDb: -12, rate: 2, depth: 0.8 },
   { from: 168, to: 176, gainDb: -8, rate: 2, depth: 0.5 },
+  { from: 176, to: 180, gainDb: -11, rate: 2, depth: 0.5 },
+  { from: 180, to: 184, gainDb: -8.5, rate: 2, depth: 0.5 },
   { from: 184, to: 190, gainDb: -7, rate: 2, depth: 0.5 },
   { from: 192.25, to: 208, gainDb: -5, rate: 2, depth: 0.45 },
   { from: 208, to: 216, gainDb: -10, rate: 1, depth: 0.8 },
@@ -119,14 +124,28 @@ const alternating = (_: Note, index: number): number => [-0.7, 0.5, -0.35, 0.75,
 
 const drumPan = (amount: number) => (hit: Hit): number => (Math.round(hit.step * 2) % 4 < 2 ? amount : -amount * 0.6);
 
-const lead = (events: readonly Note[], seed: string, far: number): Stereo => {
+const SEATS = { first: -0.32, second: 0.34 } as const;
+
+const underLast = (line: Grid, gainDb: number): Float32Array => inDb(line, [[at(215, 15), 0], [at(216), gainDb], [at(222, 8), gainDb], [at(223), 0]]);
+
+const lead = (events: readonly Note[], seed: string, far: number, seat = 0): Stereo => {
   const near = sing(grid, events, { seed });
   const left = sing(grid, events, { seed: seed + "/left", level: 2, detuneCents: 9, lateMs: 11 });
   const right = sing(grid, events, { seed: seed + "/right", level: 2, detuneCents: -8, lateMs: 17 });
   const out = stereo(grid.length);
-  mixInto(out, near, 0, { gain: 1 });
+  mixInto(out, near, 0, seat === 0 ? { gain: 1 } : { gain: 1, pan: seat });
   mixInto(out, left, 0, { gain: far, pan: -0.8 });
   mixInto(out, right, 0, { gain: far, pan: 0.8 });
+  return out;
+};
+
+const leaning = (audio: Stereo, seat: Float32Array): Stereo => {
+  const out = stereo(audio.left.length);
+  for (let index = 0; index < out.left.length; index += 1) {
+    const angle = ((seat[index]! + 1) * Math.PI) / 4;
+    out.left[index] = seat[index] === 0 ? audio.left[index]! : audio.left[index]! * Math.cos(angle) * Math.SQRT2;
+    out.right[index] = seat[index] === 0 ? audio.right[index]! : audio.right[index]! * Math.sin(angle) * Math.SQRT2;
+  }
   return out;
 };
 
@@ -183,7 +202,14 @@ export default defineSong({
       stem: "drums",
       kind: "drum",
       events: beats.crash,
-      render: () => scale(strikeKit(grid, beats.crash, crashShots(), { seed: "crash", rangeDb: 12, pan: () => 0.15 }), db(-7)),
+      render: () =>
+        scale(
+          sum(
+            strikeKit(grid, beats.crashHeld, crashShots(), { seed: "crash", rangeDb: 12, pan: () => 0.15 }),
+            strikeKit(grid, beats.crashLater, crashShots(), { seed: "crash/later", rangeDb: 12, pan: () => 0.15 }),
+          ),
+          db(-7),
+        ),
     },
     fill: { stem: "drums", kind: "drum", events: fills, render: () => scale(fillHits(grid), db(-1)) },
     breakTop: {
@@ -196,13 +222,13 @@ export default defineSong({
       stem: "breaks",
       kind: "drum",
       events: breakThink,
-      render: () => scale(playBreak(grid, breakThink, "think", { eq: [{ kind: "lowCut", hz: 420, slope: 24 }] }), db(-0.5)),
+      render: () => scale(scale(playBreak(grid, breakThink, "think", { eq: [{ kind: "lowCut", hz: 420, slope: 24 }] }), db(-0.5)), underLast(grid, -3)),
     },
     breakAmen: {
       stem: "breaks",
       kind: "drum",
       events: breakAmen,
-      render: () => scale(playBreak(grid, breakAmen, "amen", { eq: [{ kind: "lowCut", hz: 190, slope: 24 }] }), db(3.5)),
+      render: () => scale(scale(playBreak(grid, breakAmen, "amen", { eq: [{ kind: "lowCut", hz: 190, slope: 24 }] }), db(3.5)), underLast(grid, -8)),
     },
     breakBare: {
       stem: "drums",
@@ -214,21 +240,50 @@ export default defineSong({
         return scale(lowpass(raw, opening, 12), db(2));
       },
     },
+    breakLast: {
+      stem: "breaks",
+      kind: "drum",
+      events: breakLast,
+      render: () =>
+        scale(
+          playBreak(grid, breakLast, "amen", { eq: [{ kind: "lowCut", hz: 150, slope: 24 }] }),
+          inDb(grid, [[at(219, 7), 6], [at(219, 15), 8.5], [at(219, 15.7), 8.5], [at(219, 15.9), 6], [at(221, 5), 6], [at(221, 15), 9]]),
+        ),
+    },
+    breakFar: { stem: "breaks", kind: "fx", events: breakFar, render: () => approaching(grid, breakFar) },
     sub: { stem: "sub", kind: "note", events: lines.sub, render: () => subBass(grid, lines.sub) },
     throb: { stem: "bass", kind: "note", events: lines.throb, render: () => throbBass(grid, lines.throb) },
     reese: { stem: "bass", kind: "note", events: lines.reese, render: () => scale(reeseBass(grid, lines.reese), db(-2)) },
     bassAsk: { stem: "bass", kind: "note", events: lines.bassAsk, render: () => askingBass(grid, lines.bassAsk) },
     drone: { stem: "drone", kind: "note", events: droneNotes, render: () => sum(openingDrone(grid), middleDrone(grid), closingDrone(grid)) },
     riser: { stem: "drone", kind: "fx", render: () => sum(liftRiser(grid), pullRiser(grid)) },
-    hook: { stem: "clarinet", kind: "note", events: tunes.hook, render: () => lead(tunes.hook, "hook", 0.38) },
+    hook: {
+      stem: "clarinet",
+      kind: "note",
+      events: tunes.hook,
+      render: () => leaning(lead(tunes.hook, "hook", 0.38), automate(grid, [[at(183, 15), 0], [at(184), SEATS.first], [at(190), SEATS.first], [at(190, 8), 0]])),
+    },
     calls: { stem: "clarinet", kind: "note", events: tunes.calls, render: () => sing(grid, tunes.calls, { seed: "calls" }) },
     crest: {
       stem: "clarinet",
       kind: "note",
       events: tunes.crest,
-      render: () => sum(scale(lead(tunes.crest, "crest", 0.5), 0.7), scale(sing(grid, tunes.crest, { seed: "crest/low", octave: -1, level: 2 }), 0.4)),
+      render: () =>
+        leaning(
+          sum(scale(lead(tunes.crest, "crest", 0.5), 0.7), scale(sing(grid, tunes.crest, { seed: "crest/low", octave: -1, level: 2 }), 0.4)),
+          automate(grid, [[at(215, 15), 0], [at(216), SEATS.first], [at(221, 14), SEATS.first], [at(222), 0]]),
+        ),
     },
-    harmony: { stem: "clarinet", kind: "note", events: tunes.harmony, render: () => scale(lead(tunes.harmony, "harmony", 0.5), 0.54) },
+    harmony: {
+      stem: "clarinet",
+      kind: "note",
+      events: tunes.harmony,
+      render: () =>
+        scale(
+          leaning(scale(lead(tunes.harmony, "harmony", 0.5), 0.54), automate(grid, [[at(215, 15), 0], [at(216), SEATS.second], [at(221, 14), SEATS.second], [at(222), 0]])),
+          inDb(grid, [[at(216), 3], [at(221, 14), 6], [at(222), 0]]),
+        ),
+    },
     solo: { stem: "clarinet", kind: "note", events: tunes.solo, render: () => sing(grid, tunes.solo, { seed: "solo", settleDepth: 0.6 }) },
     question: { stem: "clarinet", kind: "note", events: tunes.question, render: () => wonder(grid, tunes.question) },
     gasp: { stem: "clarinet", kind: "fx", render: () => inhales(grid, gasps) },
@@ -236,13 +291,32 @@ export default defineSong({
       stem: "clarinet",
       kind: "note",
       events: tunes.riff,
-      render: () => peck(grid, tunes.riff, { seed: "riff", lengthSec: 0.26, decaySec: 0.16, pan: (note) => (note.midi < 68 ? -0.15 : 0.2) }),
+      render: () =>
+        scale(
+          peck(grid, tunes.riff, { seed: "riff", lengthSec: 0.26, decaySec: 0.16, pan: (note) => (note.step >= at(176) ? SEATS.first : note.midi < 68 ? -0.15 : 0.2) }),
+          inDb(grid, [[at(175), 0], [at(176), 1.5], [at(184), 4]]),
+        ),
+    },
+    second: {
+      stem: "clarinet",
+      kind: "note",
+      events: tunes.second,
+      render: () =>
+        sum(
+          scale(peck(grid, tunes.parting, { seed: "second", lengthSec: 0.26, decaySec: 0.16, cents: 6, pan: () => SEATS.second }), inDb(grid, [[at(176), 3], [at(184), 2]])),
+          scale(lead(tunes.answering, "second", 0.3, SEATS.second), db(1)),
+          scale(peck(grid, tunes.answering, { seed: "second/tongue", lengthSec: 0.2, decaySec: 0.1, cents: 6, pan: () => SEATS.second }), db(1.5)),
+        ),
     },
     arp: {
       stem: "arp",
       kind: "note",
       events: tunes.arp,
-      render: () => peck(grid, tunes.arp, { seed: "arp", lengthSec: 0.2, decaySec: 0.09, pan: alternating }),
+      render: () =>
+        sum(
+          peck(grid, tunes.arpHeld, { seed: "arp", lengthSec: 0.2, decaySec: 0.09, pan: alternating }),
+          scale(peck(grid, tunes.arpRise, { seed: "arp/rise", lengthSec: 0.2, decaySec: 0.09, pan: alternating }), inDb(grid, [[at(183, 15), 2], [at(184), 0]])),
+        ),
     },
     pads: {
       stem: "pads",
@@ -259,10 +333,10 @@ export default defineSong({
         const air = reedPad(grid, tunes.padVoices, { ...shared, seed: "air", level: 1, spread: 0.95, octave: 1 });
         const cutoff = automate(grid, [
           [at(0), 900], [at(40), 900], [at(56), 3200], [at(62), 600], [at(76), 1200], [at(80), 1300], [at(94), 2200], [at(96), 4200], [at(112), 3600], [at(126), 700],
-          [at(133), 800], [at(150), 2200], [at(152), 900], [at(159), 4200], [at(168), 1800], [at(190), 2600], [at(192), 5200], [at(222), 5200], [at(224), 2600], [at(246), 700],
+          [at(133), 800], [at(150), 2200], [at(152), 900], [at(159), 4200], [at(168), 1800], [at(176), 1800 + (800 * 8) / 22], [at(184), 3200], [at(189, 14), 4600], [at(190), 2600], [at(192), 5200], [at(222), 5200], [at(224), 2600], [at(246), 700],
         ]);
         const level = levelLine([[0, -4], [40, -6], [56, 0], [63, 0], [68, -8], [80, -3], [96, 0], [112, -2], [126, -8], [133, -3], [150, 0], [168, -4], [192, 0], [224, -3], [246, -14]], grid.length);
-        return scale(veil(sum(body, scale(air, 0.4)), cutoff, 150), level);
+        return scale(scale(veil(sum(body, scale(air, 0.4)), cutoff, 150), level), inDb(grid, [[at(176), 0], [at(184), 1], [at(189, 14), 1.8], [at(190), 0]]));
       },
     },
     pulse: { stem: "pulse", kind: "note", events: lines.pulses, render: () => pulsesOf(grid, lines.pulses, (bar) => (inDrop(bar) && !inWindow(bar) ? "under" : "bare")) },
@@ -291,7 +365,7 @@ export default defineSong({
         const bus = eq(drumBus(throughTube(audio, wet)), [{ kind: "bell", hz: 4500, db: -3.5, q: 0.6 }]);
         return scale(scale(bus, quiet(grid)), lean);
       },
-      sends: { room: -22, hall: -30, air: -14 },
+      sends: { room: -22, hall: -30, shine: -14 },
     },
     breaks: {
       gain: -7.5,
@@ -299,7 +373,7 @@ export default defineSong({
         const lift = inDb(grid, [[at(39), 0], [at(40), -5], [at(56), -5], [at(57), 0], ...THIN.flatMap((bar) => bump(at(bar, 8), at(bar + 1), 4))]);
         return scale(scale(audio, quiet(grid)), lift);
       },
-      sends: { room: -20, air: -4 },
+      sends: { room: -20, shine: -4 },
     },
     sub: { gain: -4.5, insert: (audio) => scale(scale(audio, quiet(grid)), duck(grid, beats.kick, { depthDb: 7, releaseMs: 95 })) },
     bass: { gain: -5.5, insert: (audio) => scale(scale(audio, quiet(grid)), duck(grid, beating, { depthDb: 5, releaseMs: 90 })), sends: { room: -30 } },
@@ -307,13 +381,13 @@ export default defineSong({
     clarinet: {
       gain: -7.5,
       insert: (audio) => scale(scale(scale(highpass(audio, 130, 12), quiet(grid)), duck(grid, beats.snare, { depthDb: 1.5 })), underVoice(grid)),
-      sends: { hall: -14, echo: -19, room: -28, air: -22 },
+      sends: { hall: -14, echo: -19, room: -28, shine: -22 },
     },
     arp: {
       gain: -9,
       insert: (audio) =>
         scale(scale(scale(highpass(audio, 300, 12), quiet(grid)), duck(grid, beating, { depthDb: 3 })), inDb(grid, bump(at(WINDOW.from), at(WINDOW.to), 1.5, 8))),
-      sends: { hall: -13, echo: -11, air: -14 },
+      sends: { hall: -13, echo: -11, shine: -14 },
     },
     pads: {
       gain: -11.5,
@@ -335,7 +409,7 @@ export default defineSong({
     hall: {
       process: (audio) => scale(eq(reverb(audio, { decaySec: 4.6, size: 1.3, preDelayMs: 28, dampHz: 4200, lowCutHz: 190 }), [{ kind: "bell", hz: 420, db: -3, q: 0.7 }]), fading(grid)),
     },
-    air: {
+    shine: {
       process: (audio) => scale(reverb(audio, { decaySec: 1.2, size: 0.75, preDelayMs: 7, dampHz: 15000, lowCutHz: 3200 }), fading(grid)),
     },
     echo: { process: (audio) => scale(lowpass(highpass(echo(audio, { sec: grid.sec(3), feedback: 0.42, pingPong: true }), 350, 12), 5200, 12), fading(grid)) },

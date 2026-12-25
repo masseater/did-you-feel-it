@@ -192,9 +192,13 @@ export const ride: Hit[] = loose(
   ]),
 );
 
-export const crash: Hit[] = byTime(
+export const crashLater: Hit[] = hits("X", { bar: 184, vel: 0.75 });
+
+export const crashHeld: Hit[] = byTime(
   ...[64, 80, 96, 106, 160, 176, 192, 200, 208, 216, 224].map((bar) =>
     hits("X", { bar, vel: bar === 64 || bar === 160 || bar === 192 || bar === 216 ? 1 : 0.75 }),
   ),
   hits("x", { bar: 40, vel: 0.6 }),
 );
+
+export const crash: Hit[] = byTime(crashHeld, crashLater);

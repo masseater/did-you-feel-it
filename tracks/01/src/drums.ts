@@ -1,5 +1,6 @@
 import {
   at,
+  automate,
   clip,
   comb,
   compress,
@@ -14,6 +15,7 @@ import {
   mixInto,
   peakOf,
   random,
+  reverb,
   rmsDb,
   sample,
   scale,
@@ -27,7 +29,7 @@ import {
   type Hit,
   type Stereo,
 } from "../../../common/src/index.ts";
-import { breakRate, breakSlice, onsetsOf, type BreakName } from "./breaks.ts";
+import { breakLayer, breakRate, breakSlice, LEAD, onsetsOf, roomOf, type BreakName } from "./breaks.ts";
 import { banked, kitShots, type Shot } from "./kit.ts";
 import { LOW_REED } from "./theory.ts";
 
@@ -66,8 +68,8 @@ export const kickShots = (): Shot[] =>
       const deep = drive(unit(crop(poised(varispeed(hard, 0.69), 0.4), 0.25, 0.17)), { shape: "tube", gainDb: 9, trimDb: -3 });
       const tops = stereo(Math.round(0.13 * SR));
       mixInto(tops, crop(poised(highpass(hard, 150, 24)), 0.12, 0.07), 0, { gain: 0.5 });
-      mixInto(tops, unit(crop(poised(highpass(breakSlice("eel", round % 2 === 0 ? 0 : 16, { rate: 1.12, steps: 2 }), 210, 24)), 0.13, 0.08)), 0, { gain: 0.36 });
-      mixInto(tops, unit(crop(poised(highpass(breakSlice("amen", [0, 32, 0, 32][round]!, { steps: 1 }), 1500, 24)), 0.075, 0.045)), 0, { gain: 0.34 });
+      mixInto(tops, unit(crop(poised(highpass(breakLayer("eel", round % 2 === 0 ? 0 : 16, { rate: 1.12, steps: 2 }), 210, 24)), 0.13, 0.08)), 0, { gain: 0.36 });
+      mixInto(tops, unit(crop(poised(highpass(breakLayer("amen", [0, 32, 0, 32][round]!, { steps: 1 }), 1500, 24)), 0.075, 0.045)), 0, { gain: 0.34 });
       mixInto(tops, unit(crop(poised(highpass(sample(PACK + "Jungle Kick 09.wav"), 800, 24)), 0.06, 0.04)), 0, { gain: 0.3 });
       const mix = stereo(Math.round(0.32 * SR));
       mixInto(mix, deep, 0, { gain: 1 });
@@ -91,8 +93,8 @@ export const snareShots = (): Shot[] =>
     audio: banked("made/snare_" + String(round), () => {
       const shots = kitShots("snare");
       const body = snapped(poised(varispeed(shots[shots.length - 1 - round]!.audio, 0.955)), 3, 3);
-      const amen = snapped(poised(highpass(unit(breakSlice("amen", [4, 20, 12, 28][round]!, { steps: 2 })), 260, 24)), 4, 2);
-      const think = snapped(poised(highpass(unit(breakSlice("think", round % 2 === 0 ? 4 : 12, { rate: 1.3, steps: 2 })), 900, 24)), 5, 2);
+      const amen = snapped(poised(highpass(unit(breakLayer("amen", [4, 20, 12, 28][round]!, { steps: 2 })), 260, 24)), 4, 2);
+      const think = snapped(poised(highpass(unit(breakLayer("think", round % 2 === 0 ? 4 : 12, { rate: 1.3, steps: 2 })), 900, 24)), 5, 2);
       const mix = stereo(Math.round(0.5 * SR));
       mixInto(mix, crop(body, 0.42, 0.26), 0, { gain: 1 });
       mixInto(mix, crop(unit(amen), 0.3, 0.17), 0, { gain: 0.62 });
@@ -189,13 +191,6 @@ export const cutHits = (cuts: readonly Cut[], bar: number, vel = 1): Hit[] =>
     tag: String(cut.slice) + (cut.pitch === undefined ? "" : "@" + String(cut.pitch)) + (cut.steps === undefined ? "" : "x" + String(cut.steps)),
   }));
 
-const untilNext = (name: BreakName, step: number, gap: number): number => {
-  const list = onsetsOf(name);
-  const here = list[step];
-  const after = list[step + gap];
-  return here === undefined || after === undefined || gap === 0 ? Number.POSITIVE_INFINITY : after.at - here.at;
-};
-
 export const playBreak = (
   grid: Grid,
   events: readonly Hit[],
@@ -204,6 +199,7 @@ export const playBreak = (
 ): Stereo => {
   const out = stereo(grid.length);
   const ordered = events.toSorted((first, second) => first.step - second.step);
+  const numberOf = (hit: Hit): number => Number.parseInt(hit.tag!, 10);
   ordered.forEach((hit, index) => {
     const [head, long] = hit.tag!.split("x");
     const [number, pitch] = head!.split("@");
@@ -213,13 +209,11 @@ export const playBreak = (
     const semitones = (options.semitones ?? 0) + Number(pitch ?? 0);
     const rate = breakRate(name) * 2 ** (semitones / 12);
     const audio = breakSlice(name, Number(number), { rate, steps: 4, ...(options.eq === undefined ? {} : { eq: options.eq }) });
-    const lead = Math.round(0.0008 * SR);
-    const early = Math.max(0, anchorOf(audio, 0.6, 14) - lead);
-    const doubled = untilNext(name, Number(number), Math.round(steps)) / rate;
-    const reach = Math.min(Math.round(grid.sec(steps) * SR) + early, Number.isFinite(doubled) ? Math.round(doubled) - Math.round(0.002 * SR) : Number.POSITIVE_INFINITY);
-    const length = Math.min(lengthOf(audio), Math.max(Math.round(0.02 * SR), reach));
+    const lead = Math.round(LEAD / rate);
+    const room = Math.round(roomOf(name, Number(number), steps, next === undefined ? Number(number) : numberOf(next), rate));
+    const length = Math.min(lengthOf(audio), lead + Math.max(Math.round(0.02 * SR), room));
     const cut = fade(slice(audio, 0, length), 0.0003, Math.min(0.006, length / SR / 4));
-    mixInto(out, cut, grid.sample(hit.step) - lead - early, { gain: db((Math.min(1, hit.vel) - 1) * (options.rangeDb ?? 20)) });
+    mixInto(out, cut, grid.sample(hit.step) - lead, { gain: db((Math.min(1, hit.vel) - 1) * (options.rangeDb ?? 20)) });
   });
   return out;
 };
@@ -237,6 +231,18 @@ export const throughTube = (audio: Stereo, wet: Float32Array, options: { frequen
     out.right[index] = audio.right[index]! * dry + far.right[index]! * through;
   }
   return out;
+};
+
+export const approaching = (grid: Grid, events: readonly Hit[]): Stereo => {
+  const from = Math.min(...events.map((hit) => hit.step));
+  const to = Math.max(...events.map((hit) => hit.step));
+  const raw = playBreak(grid, events, "amen", { eq: [{ kind: "lowCut", hz: 260, slope: 24 }], rangeDb: 14 });
+  const tube = throughTube(raw, automate(grid, [[from, 1], [to, 0.5]]));
+  const near = scale(lowpass(tube, automate(grid, [[from, 1400], [to, 5600]]), 12), automate(grid, [[from, 2.5], [to, 5]]).map((value) => db(value)));
+  const out = stereo(grid.length);
+  mixInto(out, near, 0);
+  mixInto(out, reverb(near, { decaySec: 3.4, size: 1.3, preDelayMs: 40, dampHz: 3600, lowCutHz: 260 }), 0, { gain: 0.6 });
+  return scale(out, automate(grid, [[to + 1, 0], [Math.ceil(to / 16) * 16, -70]]).map((value) => db(value)));
 };
 
 export const drumBus = (audio: Stereo): Stereo => {
