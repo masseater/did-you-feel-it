@@ -4,11 +4,11 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { build } from "vite";
 import { Song } from "../src/song.ts";
+import { editionOf, trackFile } from "./source.ts";
 
 export const HOME = resolve(import.meta.dirname, "..") + "/";
 
 export const PLACES = { "song.bin": HOME + "data/song.bin", "clips.bin": HOME + "stage/clips.bin" };
-const TRACKS = [HOME + "../../tracks/02", "/mnt/project-files/album/tracks/02"];
 
 export type Pack = { code: string; graph: Map<string, string[]>; prints: Map<string, string> };
 
@@ -43,16 +43,14 @@ export const pack = async (entry: string, options: { small?: boolean } = {}): Pr
 
 export const data = (name: keyof typeof PLACES) => readFileSync(PLACES[name]).toString("base64");
 
-export const readSong = () => {
-  const raw = readFileSync(PLACES["song.bin"]);
-  return new Song(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer);
+export const readSong = (track = "") => {
+  const raw = existsSync(PLACES["song.bin"]) ? readFileSync(PLACES["song.bin"]) : undefined;
+  const song = raw && new Song(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer);
+  if (song?.edition !== editionOf(track)) throw new Error("data/song.bin is not from the current song: npm run song");
+  return song;
 };
 
-export const songFile = (track: string, ...names: string[]) => {
-  const found = names.flatMap((name) => [...(track ? [track] : []), ...TRACKS].map((place) => resolve(place, "out", name))).find((file) => existsSync(file));
-  if (!found) throw new Error("no " + names.join(" or ") + ", pass --track <folder of track 2>");
-  return found;
-};
+export const songFile = (track: string, ...names: string[]) => trackFile(track, ...names.map((name) => "out/" + name));
 
 for (const name of ["SIGINT", "SIGTERM"] as const) process.once(name, () => setTimeout(() => process.exit(1), 1000));
 

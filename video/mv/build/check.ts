@@ -42,7 +42,7 @@ const again = on("again");
 const store = HOME + "dist/check/";
 mkdirSync(store, { recursive: true });
 
-const song = readSong();
+const song = readSong(text("track", ""));
 const from = number("from", 0);
 const to = Math.min(song.seconds, number("to", song.seconds));
 

@@ -2,6 +2,7 @@ export type Hit = { sec: number; long: number; vel: number; midi: number; tag: s
 export type Section = { name: string; bar: number; bars: number; sec: number };
 
 type Head = {
+  edition: string;
   bpm: number;
   seconds: number;
   sections: Section[];
@@ -15,6 +16,7 @@ type Head = {
 };
 
 export class Song {
+  readonly edition: string;
   readonly bpm: number;
   readonly seconds: number;
   readonly bars: number;
@@ -32,6 +34,7 @@ export class Song {
   constructor(buffer: ArrayBuffer) {
     const size = new DataView(buffer).getUint32(0, true);
     const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, size))) as Head;
+    this.edition = head.edition;
     this.bpm = head.bpm;
     this.seconds = head.seconds;
     this.bars = head.bars;

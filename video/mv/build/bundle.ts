@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { LEAD } from "../src/player/lead.ts";
-import { data, flags, HOME, launch, pack, PLACES, songFile } from "./rig.ts";
+import { data, flags, HOME, launch, pack, PLACES, readSong, songFile } from "./rig.ts";
 
 const RATE = 44100;
 const TAIL = 0.4;
@@ -133,7 +133,7 @@ const write = (file: string, html: string, limit: number) => {
 if (only) {
   const made = spawnSync(process.execPath, [resolve(import.meta.dirname, "song.ts"), PLACES["song.bin"], ...(track ? [track] : [])], { stdio: "inherit" });
   if (made.status !== 0) throw new Error("song.ts could not make " + PLACES["song.bin"]);
-}
+} else readSong(track);
 mkdirSync(HOME + "dist", { recursive: true });
 const mark = await voice();
 if (!only) {

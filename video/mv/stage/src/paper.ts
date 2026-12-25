@@ -118,19 +118,26 @@ void main(){
   vec2 m=texelFetch(uMarks,ivec2(px),0).rg;
   ivec2 lean=ivec2(1+int(macro*1.5));
   vec2 slope=texelFetch(uMarks,ivec2(px)+ivec2(-lean.x,lean.y),0).rg-texelFetch(uMarks,ivec2(px)+ivec2(lean.x,-lean.y),0).rg;
+  bool white=uAsh.x>=1.&&uAsh.y<=0.&&uTide.w<=0.&&uLayer.x<=0.;
+  bool pale=uAsh.x>0.||uLayer.x>0.||uFront.w>0.;
+  float sooted=1.;
+  vec3 dark=vec3(0.),light=vec3(0.);
+  if(!white){
   vec3 raw=bare(p,bite,macro);
   float ragged=(texture(uGrain,p/vec2(1900.,700.)).r-.5)*uEdge.z*2.4+(texture(uGrain,p/vec2(620.,150.)+.3).r-.5)*uEdge.z*1.3;
   float edge=min(min(p.y-uEdge.x,uEdge.y-p.y),min(p.x-uSides.x,uSides.y-p.x))+ragged;
   float rim=exp(-max(edge,0.)/uEdge.z);
   float speck=bite*.62+texture(uGrain,p/260.+.1).g*.38;
   float thick=clamp(edge/(uEdge.z*2.6)+.42,0.,1.);
-  float sooted=edge>uEdge.z*3.?1.:smoothstep(speck-.07,speck+.07,thick*1.16-.08);
-  vec3 dark=dusted(p,bite,raw,rim,macro);
+  sooted=edge>uEdge.z*3.?1.:smoothstep(speck-.07,speck+.07,thick*1.16-.08);
+  dark=dusted(p,bite,raw,rim,macro);
   vec3 line=raw*(.97+.05*bite);
   dark=mix(dark,line,pow(m.r,uEdge.w));
   dark*=1.-.5*clamp(m.g,0.,1.)*(1.-macro*.5);
   dark+=vec3(.05,.049,.047)*(slope.r*(1.-m.r*.5)+slope.g*macro*1.1);
   dark=mix(raw*(1.-.10*m.r),dark,sooted);
+  }
+  if(pale){
 
   float blown=texture(uGrain,vec2(p.x/5200.+.4,p.y/1300.+.2)).r*.6+texture(uGrain,vec2(p.x/2100.,p.y/330.)).r*.4;
   float cloud=texture(uGrain,p/3300.+.4).g;
@@ -143,7 +150,8 @@ void main(){
   float heap=mix(smoothstep(.40,.54,pow(m.r,.8)*.94+(bite-.5)*.5)*step(.015,m.r),clamp(pow(m.r,.72)*1.08,0.,1.),smoothstep(.75,.4,zoom));
   float spill=smoothstep(.60,.86,m.g*.55+(bite-.5)*.9+.12)*.5*step(.03,m.g);
   float loose=smoothstep(.86-.12*film,.97-.1*film,bite*.74+cloud*.34)*.8;
-  vec3 light=mix(snow,vec3(.078,.073,.072)*(.85+.4*bite),clamp(max(heap,max(spill,loose)),0.,1.));
+  light=mix(snow,vec3(.078,.073,.072)*(.85+.4*bite),clamp(max(heap,max(spill,loose)),0.,1.));
+  }
 
   float ash=uAsh.x;
   if(uLayer.x>0.){

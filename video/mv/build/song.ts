@@ -1,14 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { editionOf, trackFile } from "./source.ts";
 
-const [out = resolve(import.meta.dirname, "../data/song.bin"), ...places] = process.argv.slice(2);
-const tracks = [...places, resolve(import.meta.dirname, "../../../tracks/02"), "/mnt/project-files/album/tracks/02"];
-const find = (path: string) => {
-  const found = tracks.map((track) => track + "/" + path).find((one) => existsSync(one));
-  if (!found) throw new Error(path);
-  return found;
-};
+const [out = resolve(import.meta.dirname, "../data/song.bin"), track = ""] = process.argv.slice(2);
+const find = (path: string) => trackFile(track, path);
 const audio = find("out/master.mp3");
 const WAVE_RATE = 800;
 const HIGH = 4800;
@@ -90,6 +86,7 @@ for (let cell = 0; cell < cells; cell++) overview[cell] = Math.round((loud[cell]
 
 const tags = [...new Set(parts.flatMap((part) => part.events.map((event) => event.tag ?? "")))];
 const head = {
+  edition: editionOf(track),
   bpm: song.bpm,
   seconds: song.durationSec,
   sections: song.sections,
