@@ -1,0 +1,16 @@
+{
+  "name": "did-you-feel-it-trailer",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "data": "node build/data.ts",
+    "dev": "vite .. --config vite.config.ts --host 127.0.0.1 --port 5299 --strictPort",
+    "stills": "node lab/stills.ts",
+    "check": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
