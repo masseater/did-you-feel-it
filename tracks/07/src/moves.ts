@@ -1,6 +1,6 @@
 import { at, automate, hush, lowpass, scale, SR, waitOf, type Grid, type Stereo } from "../../../common/src/index.ts";
 import { gapAt } from "./earth.ts";
-import { DIFFRACTION, DROP1, DROPS, HOLES, RETURN, SHADOW, TRACK } from "./score.ts";
+import { DIFFRACTION, DROP1, DROPS, HOLES, REPLY, RETURN, SHADOW, TRACK } from "./score.ts";
 
 const bars = (points: ReadonlyArray<readonly [bar: number, value: number, bend?: number]>): Array<readonly [number, number, number?]> =>
   points.map(([bar, value, bend]) => [bar * 16, value, bend ?? 0] as const);
@@ -79,6 +79,8 @@ export const stillness = (grid: Grid): Float32Array => {
   const waits = hush(grid, DROPS.map((bar) => bar - 1), { from: 16 - waitOf(TRACK) - 0.7, until: 16 });
   return holes.map((value, index) => value * waits[index]!);
 };
+
+export const replying = (grid: Grid): Float32Array => hush(grid, [REPLY.bar], REPLY);
 
 export const distant = (audio: Stereo, grid: Grid): Stereo => {
   const to = grid.sample(at(DROP1));

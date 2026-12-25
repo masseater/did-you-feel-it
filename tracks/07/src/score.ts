@@ -34,6 +34,7 @@ export const HOLES = [
   { bar: DROP2, until: 4 },
   { bar: BRANCHES, until: 16 },
 ] as const;
+export const REPLY = { bar: 171, from: 8, until: 16 } as const;
 export const THIRDS = [15, 23, 39, 47, 55, 71, 87, 95, 151, 167] as const;
 export const FILLS = [24, SILENT1, 48, CLOSING, 80, BRANCHES, ANTIPODE, RETURN] as const;
 
@@ -56,6 +57,10 @@ const fine = <T extends Hit | Note>(event: T): T => ({ ...event, free: true });
 const barOf = (event: { step: number }): number => Math.floor(event.step / 16);
 
 export const halved = (event: { step: number }): boolean => atHalfSpeed(barOf(event));
+
+export const inReply = (event: { step: number }): boolean => barOf(event) === REPLY.bar && event.step - at(REPLY.bar) > REPLY.from - 0.6;
+
+const apart = <T extends { step: number }>(events: readonly T[]): T[] => events.filter((event) => !inReply(event));
 
 const fillBars = new Set<number>(FILLS.filter((bar) => bar > DROP1).map((bar) => bar - 1));
 
@@ -117,9 +122,9 @@ export const kick: Hit[] = byTime(
   [48, 79, BRANCHES - 1, ANTIPODE - 1, RETURN - 1].flatMap((bar) => hits("X", { bar })),
   hits("X", { bar: SILENT1 - 1 }),
   hits("X", { bar: RETURN }),
-);
+).filter((hit) => !inReply(hit));
 
-export const snare: Hit[] = outsideFills(
+export const snare: Hit[] = apart(outsideFills(
   byTime(
     loop(24, SILENT1 - 1, ["....X.......X..."]),
     loop(DROP1, CLOSING, ["....X.......X..."]),
@@ -127,7 +132,7 @@ export const snare: Hit[] = outsideFills(
     loop(RESUME, SHADOW, ["....X.......X..."]),
     loop(DROP2, RETURN - 1, ["....X.......X..."]),
   ),
-);
+));
 
 export const rim: Hit[] = loop(17, 23, ["....X.......X..."]);
 
@@ -180,7 +185,8 @@ export const ghostTakes: Hit[] = groove(
     takenHoles,
   ).filter((hit) => barOf(hit) !== 23),
 );
-export const ghost: Hit[] = rested(ghostTakes);
+export const ghostless = (hit: Hit): boolean => resting(hit) || inReply(hit);
+export const ghost: Hit[] = ghostTakes.filter((hit) => !ghostless(hit));
 
 const HATS = ["5.8.4.9.6.7.4.9.", "5.8.4.9.6.7.4.94", "5.8.4.936.7.4.9.", "5.8.4.9.6.7.4395"] as const;
 const HATS_FULL = ["638393945373839.", "6383939463738394", "6383939453738393", "6383939463748495"] as const;
@@ -207,10 +213,10 @@ export const hatTakes: Hit[] = groove(
     takenHoles,
   ),
 );
-export const hatless = (hit: Hit): boolean => resting(hit) || hit.tag === SKIPPED || (barOf(hit) > 80 && barOf(hit) < 84) || yielding(hit);
+export const hatless = (hit: Hit): boolean => resting(hit) || inReply(hit) || hit.tag === SKIPPED || (barOf(hit) > 80 && barOf(hit) < 84) || yielding(hit);
 export const hat: Hit[] = hatTakes.filter((hit) => !hatless(hit));
 
-export const open: Hit[] = outsideFills(
+export const open: Hit[] = apart(outsideFills(
   byTime(
     loop(40, 48, ["................", "..............x."]),
     loop(56, CLOSING, ["......x.......x."]),
@@ -219,16 +225,16 @@ export const open: Hit[] = outsideFills(
     loop(DROP2 + 8, BRANCHES, ["..x...x...x...x."]),
     loop(BRANCHES + 8, RETURN - 1, ["..x...x...x...x."]),
   ),
-);
+));
 
-export const ride: Hit[] = outsideFills(
+export const ride: Hit[] = apart(outsideFills(
   byTime(
     loop(80, THICKEST, ["X...x...X...x..."]),
     loop(THICKEST, 96, ["X.x.X.x.X.x.X.x."]),
     loop(BRANCHES + 8, 172, ["X...x...X...x..."]),
     loop(172, RETURN - 1, ["X.x.X.x.X.x.X.x."]),
   ),
-);
+));
 
 export const crash: Hit[] = [
   hits("X", { bar: DROP1, tag: "1" }),
@@ -267,7 +273,7 @@ export const loose: Hit[] = outsideFills(
     slices(BRANCHES, ANTIPODE, [BREAK_B, BREAK_A, BREAK_B, BREAK_A], 0.95),
     slices(ANTIPODE, RETURN - 1, [BREAK_B, BREAK_A], 1),
   ),
-).filter((hit) => !yielding(hit));
+).filter((hit) => !yielding(hit) && !inReply(hit));
 
 const runOf = (bar: number): number[] => Array.from({ length: 16 }, (_, step) => bar * 16 + step);
 
@@ -343,7 +349,7 @@ export const box: Hit[] = byTime(
     ),
   ),
   every(CLOSING, RESUME, (bar, index) => [fine<Hit>({ step: at(bar, 8) + coreGap(bar), vel: 0.7, tag: boxed(bar, index) })]),
-);
+).filter((hit) => !inReply(hit));
 
 const RIFF_A = "C1! - - - . . C2 . . . Eb1 - . C1 . Bb1?";
 const RIFF_B = "C1! - - - . . C2 . . . G1! - . F1 . Eb1";
@@ -368,6 +374,7 @@ const AB_B = "Ab1! Eb1 . F1 . . F#1! - - . C2 . . . . .";
 const AB_A = "Ab1! F#1 . Ab1 . . Eb1 - - . C2 . . . . .";
 const BB_B = "Bb1! Eb1 . F1 . . F#1! - - . C2 . . . . .";
 const BB_A = "Bb1! Ab1 . Bb1 . . F1 - - . D2 . . . . .";
+const BB_REPLY = "Bb1! Ab1 . Bb1 . . F1 - . . . . . . . .";
 const D_B = "D1! D2 . F1 . . F#1! - - . C2 . . . . .";
 const D_END = "D1! D2 . F1 . . . . . . . . . . . .";
 const D_A = "D1! C2 . D1 . . F#1! - - . C2 . . . . .";
@@ -403,16 +410,18 @@ const FLOOR = new Map<string, string>([
   [AB_A, "Ab1! - - - - - Eb1 - - - C2 ~Ab1 - - - ."],
   [BB_B, "Bb1! - - - - - ~F#1! - - - C2 ~Bb1 - - - ."],
   [BB_A, "Bb1! - - - - - F1 - - - D2 ~Bb1 - - - ."],
+  [BB_REPLY, "Bb1! - - - - - F1 - . . . . . . . ."],
   [D_B, "D1! - - - - - ~F#1! - - - D2 ~D1 - - - ."],
   [D_A, "D1! - - - - - F#1! - - - C2 ~D1 - - - ."],
   [D_END, "D1! - - - - - . . . . . . . . . ."],
 ]);
 
-const FLOOR_SETTLING = new Map<string, number>([...SETTLING, [RIFF_CREAK, 6], [BACK_CREAK, 6]]);
+const FLOOR_SETTLING = new Map<string, number>([...SETTLING, [RIFF_CREAK, 6], [BACK_CREAK, 6], [D_END, 0]]);
 
 const riffs = {
   a: [RIFF_A, RIFF_B, RIFF_A, RIFF_C, RIFF_A, RIFF_B, RIFF_A, RIFF_CREAK],
   b: [RIFF_A, RIFF_B, RIFF_LONG, RIFF_B, RIFF_A, RIFF_B, RIFF_A, RIFF_CREAK],
+  answer: [RIFF_A, RIFF_LONG, RIFF_A, RIFF_C, RIFF_A, RIFF_LONG, RIFF_A, RIFF_CREAK],
   low: [RIFF_LOW, RIFF_LOW, RIFF_LOW, RIFF_C, RIFF_A, RIFF_B, RIFF_A, RIFF_CREAK],
   thin: [RIFF_A, RIFF_LOW, RIFF_LONG, RIFF_LOW, RIFF_C, RIFF_LOW, RIFF_LONG, RIFF_CREAK],
   climb: [RIFF_UP, RIFF_DOWN, RIFF_UP, RIFF_TOP, RIFF_DOWN, RIFF_UP, RIFF_OVER, RIFF_CREAK],
@@ -424,7 +433,7 @@ const LINES: ReadonlyArray<readonly [from: number, bars: readonly string[]]> = [
   [DROP1, riffs.a],
   [DROP1 + 8, riffs.b],
   [DROP1 + 16, riffs.low],
-  [DROP1 + 24, riffs.a],
+  [DROP1 + 24, riffs.answer],
   [RESUME - 1, [RIFF_CREAK]],
   [RESUME, riffs.a],
   [80, riffs.thin],
@@ -434,7 +443,7 @@ const LINES: ReadonlyArray<readonly [from: number, bars: readonly string[]]> = [
   [DROP2, [BACK_HIT, ...riffs.back.slice(1)]],
   [DROP2 + 8, riffs.backLong],
   [BRANCHES, [AB_B, AB_A, BB_B, BB_A, BACK_B, BACK_A, BACK_B, BACK_CREAK]],
-  [BRANCHES + 8, [AB_B, AB_A, BB_B, BB_A, D_B, D_A, D_B, D_END]],
+  [BRANCHES + 8, [AB_B, AB_A, BB_B, BB_REPLY, D_B, D_A, D_B, D_END]],
   [ANTIPODE, [BACK_B, BACK_A, BACK_A, "C1! . . . . . . . . . . . . . . ."]],
 ];
 

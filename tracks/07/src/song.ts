@@ -33,7 +33,7 @@ import * as bass from "./bass.ts";
 import * as iron from "./iron.ts";
 import * as kit from "./kit.ts";
 import * as maker from "./maker.ts";
-import { distant, graze, lastStop, reflect, ride, stillness, sweep } from "./moves.ts";
+import { distant, graze, lastStop, reflect, replying, ride, stillness, sweep } from "./moves.ts";
 import { BPM, grid, plan, TAIL_SEC } from "./plan.ts";
 import * as quake from "./quake.ts";
 import * as score from "./score.ts";
@@ -54,7 +54,10 @@ const ending = lastStop(grid, 4);
 
 const shadowLift = (amount: number): Float32Array => ride(grid, [[103.9, 0], [104, amount], [119.8, amount], [120, 0]]);
 
-const stops = (audio: Stereo): Stereo => scale(scale(audio, still), ending);
+const alone = replying(grid);
+
+const rests = (audio: Stereo): Stereo => scale(scale(audio, still), ending);
+const stops = (audio: Stereo): Stereo => scale(rests(audio), alone);
 
 const spots = (list: ReadonlyArray<readonly [bar: number, step: number, tag: string, vel: number]>): Hit[] =>
   list.map(([bar, step, tag, vel]) => ({ step: at(bar, step), vel, tag }));
@@ -154,7 +157,7 @@ export default defineSong({
           wander: 2,
           seed: "ghost",
           pan: (_, index) => (index % 2 === 0 ? -0.08 : 0.1),
-          rests: score.resting,
+          rests: score.ghostless,
         }),
     },
     hat: {
@@ -427,7 +430,7 @@ export default defineSong({
       sends: { room: -8.5 },
     },
     loose: { gain: -8.5, insert: (audio) => stops(drums(scale(audio, duck(grid, score.snare, { depthDb: 4, releaseMs: 50 })))), sends: { room: -7 } },
-    paper: { gain: -9, insert: (audio) => stops(drums(transient(audio, { attackDb: 2 }))), sends: { box: -15, room: -14 } },
+    paper: { gain: -9, insert: (audio) => rests(drums(transient(audio, { attackDb: 2 }))), sends: { box: -15, room: -14 } },
     quake: { gain: -7, insert: (audio) => stops(graze(audio, grid)), sends: { box: -17, mantle: -20 } },
     bed: {
       gain: 2,
