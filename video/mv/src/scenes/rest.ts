@@ -16,6 +16,7 @@ const AROUND = RADIUS * Math.PI * 2;
 const SWING = 62;
 const EARLY = 3e-3;
 const THIN = 0.92;
+const LYING: [number, number] = [3.78, 3.72];
 
 export const rest = ({ song, moves, stage }: Kit): Scene => {
   const { from, to, bar } = song.section("break");
@@ -125,7 +126,7 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
       return facing(pose, Math.max(-0.34, Math.min(-0.16, leaning(pose))) + raised(sec) * 0.36);
     }
     if (index === 2) return asleep(lying(sec), 0, raised(sec) * 0.7);
-    if (index === 3) return handOnBelly(asleep(6.3, breath(sec), raised(sec)), breath(sec));
+    if (index === 3) return handOnBelly(asleep(6.3, breath(sec), 0), breath(sec));
     const clip = rising(sec);
     const pose = asleep(clip, 0, 0);
     if (clip < 11) return pose;
@@ -163,7 +164,7 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
       subs: tight || stop ? 1 : 3,
       gap: 0.03,
       bold: stop ? 1.9 : tight ? 1.9 : hit.heart ? 1.55 : 1.3,
-      thin: tight ? 0.62 : hit.heart ? THIN : THIN * 0.84,
+      thin: tight ? 0 : hit.heart ? THIN : THIN * 0.84,
       hold: stop ? 0.5 : 0.03,
       fade: tight ? 0.9 : 0.5,
       body: stop ? 0.75 : 0.5,
@@ -220,8 +221,8 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
   const mesh = engraved(7, { fine: 2 });
   const plain = engraved(4);
   const small = engraved(2, { head: 0 });
-  const large = engraved(8, { fine: 3, head: 7 });
-  const contour = engraved(0);
+  const large = engraved(8, { fine: 3, head: 7, neck: LYING });
+  const contour = engraved(0, { neck: LYING });
   const lids = lidMesh();
   const spokes = spokeMesh();
   const saucer = cupMesh();
@@ -278,12 +279,12 @@ export const rest = ({ song, moves, stage }: Kit): Scene => {
       if (night) lay(which, 0.9);
       else {
         if (!afar) lay(which.filter((one) => people.strikes[one]! < lately), 0.06);
-        lay(which.filter((one) => people.strikes[one]! >= lately), 0.9);
+        lay(which.filter((one) => people.strikes[one]! >= lately), index === 3 ? 1 : 0.9);
       }
       if (index === 3) stage.cast.draw({ ...shared, view: nearer, poses, mesh: lids, which: which.slice(-1), ink, light: LIGHT });
       const newest = blocks.map((_, group) => pots.births.findLastIndex((birth, one) => birth <= now && pots.groups[one] === group)).filter((one) => one >= 0 && (night || pots.groups[one] === index));
       stage.cast.draw({ ...shared, poses: cups, mesh: saucer, which: newest, heft: newest.map(() => Math.max(1, 5 / (2.2 * thick * zoom))), ink, light: LIGHT });
-      stage.finish(view, { bottom: levels[last]! - (night ? (layout.tall ? 690 : 360) : 1e5), top: night ? 1100 : 1e5, soft: 34, ash: 0, gain: gainOf(zoom), needle: needle(now, layout, zoom, { lift: night && now > asked.to && now < down ? 1 : 0 }), lamp: LAMP });
+      stage.finish(view, { bottom: -1e5, top: 1e5, soft: 34, ash: 0, gain: gainOf(zoom), needle: needle(now, layout, zoom, { lift: night && now > asked.to && now < down ? 1 : 0 }), lamp: LAMP });
     },
   };
 };

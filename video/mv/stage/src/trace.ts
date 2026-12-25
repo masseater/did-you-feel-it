@@ -115,9 +115,9 @@ export class TracePainter {
     this.vao = gl.createVertexArray()!;
   }
 
-  draw(options: { view: View; size: [number, number]; now: number; points: WebGLTexture; grain: WebGLTexture; first: number; last: number; step?: number; line: Line; soft?: number; liveSince?: number; seed?: number; tapered?: boolean }) {
+  draw(options: { view: View; size: [number, number]; now: number; points: WebGLTexture; grain: WebGLTexture; first: number; last: number; step?: number; line: Line; soft?: number; liveSince?: number; seed?: number; tapered?: boolean; flat?: boolean }) {
     const { gl, program } = this;
-    const { view, size, now, points, grain, last, step = 1, line, soft = 0, liveSince = -1e6, seed = 1.7, tapered = false } = options;
+    const { view, size, now, points, grain, last, step = 1, line, soft = 0, liveSince = -1e6, seed = 1.7, tapered = false, flat = false } = options;
     const first = Math.floor(options.first / step) * step;
     const count = Math.ceil((last - first) / step);
     if (count <= 0) return;
@@ -132,7 +132,9 @@ export class TracePainter {
     gl.uniform4f(program.spot("uLive"), liveSince, soft, seed, tapered ? 1 : 0);
     gl.uniform4f(program.spot("uAge"), line.fade ?? 0, line.thin ?? 1, 0, 0);
     gl.bindVertexArray(this.vao);
+    if (flat) gl.blendEquation(gl.MAX);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    if (flat) gl.blendEquation(gl.FUNC_ADD);
     gl.bindVertexArray(null);
   }
 }

@@ -85,7 +85,7 @@ export const record = ({ song, stage }: Kit): Scene => {
     return {
       track,
       spot: (now: number): [number, number] => [track.x(now), track.y(now)],
-      draw: (now: number, view: View, layout: Layout, line: { fresh: number[]; older: number; step?: number; soft: number }) => {
+      draw: (now: number, view: View, layout: Layout, line: { fresh: number[]; older: number; step?: number; soft: number; past?: number }) => {
         const px = (layout.unit * (layout.tall ? 1.12 : 1)) / (view.zoom * LENS);
         const [left, right] = span(view, layout);
         const rows = Math.ceil((layout.h - view.tip[1]) / (pitch * view.zoom * LENS)) + 3;
@@ -103,7 +103,8 @@ export const record = ({ song, stage }: Kit): Scene => {
             first,
             last,
             step: line.step ?? 1,
-            line: { width: (line.fresh[row] ?? line.older) * px, swing: 1, press: 0.3, shade: row < line.fresh.length ? 1 : Math.max(0.5, 0.94 - 0.07 * (row - line.fresh.length)) },
+            line: { width: (line.fresh[row] ?? line.older) * px, swing: 1, press: 0.3, shade: (row && line.past) || (row < line.fresh.length ? 1 : Math.max(0.5, 0.94 - 0.07 * (row - line.fresh.length))) },
+            flat: row > 0 && line.past !== undefined,
             soft: line.soft,
             liveSince: row ? 1e6 : now - 0.06,
             seed: 1.7 + row,
@@ -159,7 +160,7 @@ export const record = ({ song, stage }: Kit): Scene => {
   note(label, scribble("Redoubt, 28 March 2009", 5), start - 880, far.track.y(from) + 880 * SLOPE - 168, 54, () => -1e6, SLOPE);
   const labelled = label.table(gl);
 
-  const rolled = (since: number, source: typeof far, options: { radius: number; zoom: [number, number]; before?: [number, number]; turn: number; lean: number; soft: number; fresh: number[]; older: number; label?: boolean; step?: number }): Shot => ({
+  const rolled = (since: number, source: typeof far, options: { radius: number; zoom: [number, number]; before?: [number, number]; turn: number; lean: number; soft: number; fresh: number[]; older: number; label?: boolean; step?: number; past?: number }): Shot => ({
     from: since,
     draw: (now, layout) => {
       const { radius, zoom, before, turn, lean, soft, fresh, older } = options;
@@ -169,7 +170,7 @@ export const record = ({ song, stage }: Kit): Scene => {
       const view = drumView(layout, source.spot(now), { zoom: size, radius, turn, lean });
       stage.begin();
       if (options.label) stage.trace.draw({ view, size: stage.size, now, grain: stage.grain.texture, points: labelled, first: 0, last: label.count, line: { width: 5 / (size * LENS), press: 0.22, shade: 1 }, tapered: true, seed: 3.1 });
-      source.draw(now, view, layout, { fresh, older, soft, step: options.step ?? 1 });
+      source.draw(now, view, layout, { fresh, older, soft, step: options.step ?? 1, past: options.past });
       const jolt = whip(now);
       stage.finish(view, { bottom: -1e5, top: 1e5, soft: 34, ash: 0, gain: gainOf(size), needle: { angle: 0.13, scale: needleSize(layout, size), lift: 0, show: 1, flex: [jolt * 24, jolt * 36] }, lamp: LAMP });
     },
@@ -306,13 +307,13 @@ export const record = ({ song, stage }: Kit): Scene => {
   const shots: Shot[] = [
     rolled(from, far, { radius: RADIUS, zoom: [0.45, 0.43], turn: 0.6, lean: 0.11, soft: 14, fresh: [7.8, 6.9, 6.1, 5.2], older: 1.8, label: true }),
     rolled(at(2), far, { radius: RADIUS, zoom: [0.6, 0.56], before: [0.45, 0.43], turn: 0.6, lean: 0.11, soft: 14, fresh: [7.2, 6.4, 5.6, 4.8], older: 2 }),
-    rolled(at(4), middle, { radius: 1400, zoom: [1.1, 1], turn: 0.34, lean: 0.07, soft: 10, fresh: [4.8, 4.4, 4], older: 2.3 }),
-    rolled(at(6), middle, { radius: 1400, zoom: [1.45, 1.3], before: [1.1, 1], turn: 0.34, lean: 0.07, soft: 10, fresh: [5, 4.6, 4.2], older: 2.7 }),
-    rolled(at(8), near, { radius: 1300, zoom: [2.3, 2], turn: 0.28, lean: 0.05, soft: 7, fresh: [5.4, 5, 4.6], older: 3.4 }),
-    rolled(at(10), near, { radius: 1300, zoom: [3, 2.6], before: [2.3, 2], turn: 0.28, lean: 0.05, soft: 7, fresh: [6, 5.6, 5.2], older: 4.2 }),
-    rolled(at(12), close, { radius: 1300, zoom: [4.4, 3.6], turn: 0.2, lean: 0.04, soft: 5, fresh: [7.7, 7.2, 6.8], older: 5.8 }),
-    rolled(at(13), close, { radius: 1300, zoom: [5.6, 4.6], before: [4.4, 3.6], turn: 0.2, lean: 0.04, soft: 5, fresh: [9.6, 9, 8.4], older: 7.4 }),
-    rolled(at(14), tight, { radius: 1300, zoom: [8.4, 6.6], turn: 0.16, lean: 0.03, soft: 4, fresh: [14, 13, 12], older: 11 }),
+    rolled(at(4), middle, { radius: 1400, zoom: [1.1, 1], turn: 0.34, lean: 0.07, soft: 10, fresh: [4.8, 4.4, 4], older: 2.3, past: 0.62 }),
+    rolled(at(6), middle, { radius: 1400, zoom: [1.45, 1.3], before: [1.1, 1], turn: 0.34, lean: 0.07, soft: 10, fresh: [5, 4.6, 4.2], older: 2.7, past: 0.52 }),
+    rolled(at(8), near, { radius: 1300, zoom: [2.3, 2], turn: 0.28, lean: 0.05, soft: 7, fresh: [5.4, 5, 4.6], older: 3.4, past: 0.4 }),
+    rolled(at(10), near, { radius: 1300, zoom: [3, 2.6], before: [2.3, 2], turn: 0.28, lean: 0.05, soft: 7, fresh: [6, 5.6, 5.2], older: 4.2, past: 0.3 }),
+    rolled(at(12), close, { radius: 1300, zoom: [4.4, 3.6], turn: 0.2, lean: 0.04, soft: 5, fresh: [7.7, 7.2, 6.8], older: 5.8, past: 0.24 }),
+    rolled(at(13), close, { radius: 1300, zoom: [5.6, 4.6], before: [4.4, 3.6], turn: 0.2, lean: 0.04, soft: 5, fresh: [9.6, 9, 8.4], older: 7.4, past: 0.2 }),
+    rolled(at(14), tight, { radius: 1300, zoom: [8.4, 6.6], turn: 0.16, lean: 0.03, soft: 4, fresh: [14, 13, 12], older: 11, past: 0.2 }),
     ending(),
   ];
   return { from, to, draw: (now, layout) => shots.findLast((shot) => now >= shot.from - 1e-4)!.draw(now, layout) };

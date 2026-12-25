@@ -150,6 +150,8 @@ const instep = (v: number) => {
   return a[1] + ((b[1] - a[1]) * (v - a[0])) / (b[0] - a[0]);
 };
 
+const COLLAR = [3.46, 3.29, 3.11, 3.05, 3.18, 3.29, 3.35, 3.36];
+
 const swell = (start: number, end: number) => (u: number) => Math.min(1, start + u * 7) * Math.min(1, end + (1 - u) * 7) * (0.78 + 0.34 * Math.sin(Math.PI * u));
 
 export type Prop = "cup" | "broom" | "rake" | "umbrella" | "suitcase" | "baby" | "axe" | "headphones" | "hammer" | "saw" | "roller" | "cloth";
@@ -213,12 +215,12 @@ const carried = (sketch: Sketch, prop: Prop, width: number) => {
   }
 };
 
-export const engraved = (inner: number, options: { prop?: Prop; fine?: number; head?: number; arms?: boolean } = {}): Mesh => {
-  const { prop, fine = 1, head = Math.round(inner * 0.6), arms = true } = options;
+export const engraved = (inner: number, options: { prop?: Prop; fine?: number; head?: number; arms?: boolean; neck?: [number, number] } = {}): Mesh => {
+  const { prop, fine = 1, head = Math.round(inner * 0.6), arms = true, neck } = options;
   const sketch = new Sketch();
-  const bundle = (path: Path, profile: Profile, bundled: { count: number; far?: number; steps: number; width: number; along?: (u: number) => number; start?: number; end?: number; edges?: boolean; to?: number }) => {
+  const bundle = (path: Path, profile: Profile, bundled: { count: number; far?: number; steps: number; width: number; along?: (u: number) => number; start?: number; end?: number; edges?: boolean; to?: number; ends?: number[] }) => {
     const span = path.joints.length - 1;
-    const { count, far = 0, width, along, start = 1, end = 1, edges = true, to = span } = bundled;
+    const { count, far = 0, width, along, start = 1, end = 1, edges = true, to = span, ends = [] } = bundled;
     const steps = bundled.steps * fine;
     const front = between(profile, span, 1);
     const back = between(profile, span, -1);
@@ -227,7 +229,7 @@ export const engraved = (inner: number, options: { prop?: Prop; fine?: number; h
     for (let index = 1; index <= count; index++) {
       const s = -1 + (2 * index) / (count + 1);
       const squeeze = Math.sin((s * Math.PI) / 2);
-      sketch.strand(path, between(profile, span, squeeze * 0.98), { from: (1 - Math.abs(s)) * 0.05, to, steps, width: (u) => width * 0.85 * shape(u), far, lead: 1, bulge: squeeze, along });
+      sketch.strand(path, between(profile, span, squeeze * 0.98), { from: (1 - Math.abs(s)) * 0.05, to: ends.length ? lerpList(ends, (s + 7 / 9) * (9 / 14)) : to, steps, width: (u) => width * 0.85 * shape(u), far, lead: 1, bulge: squeeze, along });
     }
     if (edges) for (const s of [-1, 1]) sketch.strand(path, between(profile, span, s), { to, steps, width: (u) => width * shape(u), far, bulge: s, along });
   };
@@ -253,13 +255,15 @@ export const engraved = (inner: number, options: { prop?: Prop; fine?: number; h
   };
   if (arms) wholeArm("Left", Math.round(inner * 0.35), 0.8, 1);
   wholeLeg("Left", Math.round(inner * 0.5), 0.85, 1);
-  bundle(trunk, TRUNK, { count: inner, steps: 18, width: 1.05, start: 0.1 });
+  bundle(trunk, TRUNK, { count: inner, steps: 18, width: 1.05, start: 0.1, edges: !neck, ends: neck ? COLLAR : [] });
   if (inner > 1) sketch.strand(trunk, (v) => -0.064 + (v - 3.44) * 12.2, { lead: 1, from: 3.44, to: 3.45, steps: 6, width: (u) => 0.55 + 0.5 * Math.sin(Math.PI * u), bulge: 0.3, along: (u) => -0.03 * Math.sin(Math.PI * u ** 0.8) - 0.012 * u });
   const face = { a: "Skull", b: "HeadEnd", c: "Face" } as const;
   sketch.curve([...SKULL.toReversed(), ...PROFILE.slice(1)].map(([x, y]) => [x * 0.5, 0.012 + (y - 0.012) * 0.55]), { ...face, width: 0.108, lead: 1, smooth: 1, mask: true });
+  neck?.forEach((to, index) => sketch.strand(trunk, between(TRUNK, 4, index * 2 - 1), { to, steps: 18 * fine, width: (u) => 1.05 * swell(0.1, 1)(u), bulge: index * 2 - 1 }));
+  const tip = (u: number) => (neck ? Math.min(1, 0.3 + Math.min(u, 1 - u) * 9) : 1);
   for (let index = 1; index <= head; index++) {
     const keep = 1 - index / (head + 1.4);
-    sketch.curve(SKULL.slice(0, 7).map(([x, y]) => [-0.012 + (x + 0.012) * keep, 0.012 + (y - 0.012) * keep]), { ...face, width: 0.8, lead: 1, bulge: -keep, smooth: 2 * fine });
+    sketch.curve(SKULL.slice(0, 7).map(([x, y]) => [-0.012 + (x + 0.012) * keep, 0.012 + (y - 0.012) * keep]), { ...face, width: (u) => 0.8 * tip(u), lead: 1, bulge: -keep, smooth: 2 * fine });
   }
   if (head > 0) {
     sketch.curve([[-0.008, 0.032], [-0.026, 0.03], [-0.03, 0.008], [-0.02, -0.018], [-0.008, -0.03], [-0.002, -0.014]], { ...face, width: 0.9, lead: 1, bulge: 0.6, smooth: 2 * fine });
@@ -267,8 +271,8 @@ export const engraved = (inner: number, options: { prop?: Prop; fine?: number; h
     sketch.curve([[-0.016, -0.034], [0.004, -0.058], [0.036, -0.074], [0.066, -0.082]], { ...face, width: 0.75, lead: 1, bulge: 0.5, smooth: 2 * fine });
     sketch.curve([[0.02, 0.126], [0.05, 0.104], [0.062, 0.07], [0.058, 0.05]], { ...face, width: 0.7, lead: 1, bulge: 0.6, smooth: 2 * fine });
   }
-  sketch.curve(SKULL, { ...face, width: 1, bulge: -1, smooth: 3 * fine });
-  sketch.curve(PROFILE, { ...face, width: 1.1, bulge: 1, smooth: 3 * fine });
+  sketch.curve(SKULL, { ...face, width: (u) => (neck ? 1 + 0.35 * Math.max(0, 1 - u * 4) : 1), bulge: -1, smooth: 3 * fine });
+  sketch.curve(PROFILE, { ...face, width: (u) => (neck ? 0.7 + 0.4 * Math.min(1, u * 5) : 1.1), bulge: 1, smooth: 3 * fine });
   wholeLeg("Right", Math.round(inner * 0.75), 1, 0);
   if (prop) carried(sketch, prop, 1);
   if (arms) wholeArm("Right", Math.round(inner * 0.5), 1, 0);

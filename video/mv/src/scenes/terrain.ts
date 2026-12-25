@@ -214,7 +214,9 @@ export const terrain = (kit: Kit): Scene => {
 
   const shot = (now: number, layout: Layout) => {
     const pick = (wide: number, tall: number) => (layout.tall ? tall : wide);
-    if (now < song.at(bar + 4)) return { zoom: pick(1, 1.05), turn: 0.36, lean: 0.07 };
+    if (now < song.at(bar + 1, layout.tall ? 4 : 0)) return { zoom: pick(1, 1.05), turn: 0.36, lean: 0.07 };
+    if (now < song.at(bar + 2)) return { zoom: pick(2.5, 2.6), turn: 0.26, lean: 0.04 };
+    if (now < song.at(bar + 4)) return { zoom: pick(0.7, 0.72), turn: 0.5, lean: 0.1 };
     if (now < song.at(bar + 6)) return { zoom: pick(2.5, 2.6), turn: 0.26, lean: 0.04 };
     if (now < song.at(bar + 8)) return { zoom: pick(0.94, 1.12), turn: 0.42, lean: 0.09 };
     if (now < song.at(bar + 12)) return { zoom: pick(0.52, 0.5), turn: 0.66, lean: 0.13 };
@@ -238,8 +240,8 @@ export const terrain = (kit: Kit): Scene => {
       const view = drumView(layout, [track.x(now), track.y(now)], { zoom, radius: land.radius, turn, lean });
       const thick = thickness(zoom);
       const shared = { view, size: stage.size, now, grain: stage.grain.texture };
-      const mesh = zoom > 1.8 ? macro : zoom > 0.75 ? near : far;
-      const first = now < song.at(bar + 4);
+      const mesh = zoom > 1.8 ? macro : zoom > 0.6 ? near : far;
+      const first = now < song.at(bar + (layout.tall ? 2 : 4));
       const rough = { swing: 27, press: 0.26, shade: 1 };
       const step = zoom < 0.8 ? 3 : 1;
       const soft = 30 / Math.max(1, zoom);
