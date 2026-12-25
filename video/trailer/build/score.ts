@@ -22,8 +22,12 @@ export const heard = (given = "") => resolve(given || find(...placed("video/trai
 export const idOf = (track: number) => String(track).padStart(2, "0");
 
 export const readSong = (track: number, folder?: string): Song => {
-  const path = "tracks/" + idOf(track) + "/out/events.json";
-  const song = JSON.parse(readFileSync(find(...(folder ? [folder + "/" + idOf(track) + "/events.json"] : []), ...placed(path)), "utf8")) as Omit<Song, "parts"> & { parts: Record<string, Part> | Array<Part & { name: string }> };
+  const own = folder + "/" + idOf(track) + "/events.json";
+  const both = placed("tracks/" + idOf(track) + "/out/events.json");
+  const texts = (folder && existsSync(own) ? [own] : both.filter((place) => existsSync(place))).map((place) => readFileSync(place, "utf8"));
+  if (!texts.length) throw new Error("none of " + both.join(", "));
+  if (new Set(texts).size > 1) throw new Error(both.join(" and ") + " differ");
+  const song = JSON.parse(texts[0]!) as Omit<Song, "parts"> & { parts: Record<string, Part> | Array<Part & { name: string }> };
   const parts = Array.isArray(song.parts) ? Object.fromEntries(song.parts.map((part) => [part.name, part])) : song.parts;
   return { ...song, parts };
 };
