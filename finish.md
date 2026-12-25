@@ -12,7 +12,7 @@
 | 06 Nine Days | 採用済み | なし |
 | 07 P′ | 採用済み | 直し2つ |
 | 08 Caused by Dancing | 完成版を測定済み | 直し3つ |
-| 09 Twelve Bars Off Mayotte | 採用済み | なし |
+| 09 Twelve Bars Off Mayotte | 採用済み（22:56 の版） | なし |
 | 10 Two Slips a Day | 採用済み | なし |
 | 11 Every Day Sunday | 仮音源を測定済み | 直し2つ |
 | 12 Still Ringing | 仮音源を測定済み。全項目合格 | 1〜11曲目が確定してから切り直して書き出すだけ |
