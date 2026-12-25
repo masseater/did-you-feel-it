@@ -2,11 +2,11 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileS
 import { resolve } from "node:path";
 import { filled, held, inline, linksOf, MODULE } from "./page.ts";
 import { CLIPS, coded, flags, HOME, pack, SCORE } from "./rig.ts";
-import { find, SHARED } from "./score.ts";
+import { heard } from "./score.ts";
 import { tapeOf } from "./tape.ts";
 
 const { text } = flags(process.argv.slice(2));
-const music = resolve(text("sound", "") || find(SHARED + "/video/trailer/trailer.wav"));
+const music = heard(text("sound", ""));
 const out = resolve(text("out", HOME + "dist/page"));
 const known = existsSync(HOME + "dist/links.json") ? (JSON.parse(readFileSync(HOME + "dist/links.json", "utf8")) as Record<string, string>) : {};
 

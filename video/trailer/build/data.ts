@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { find, pack, readSong, SHARED, type Event, type RowSource } from "./score.ts";
+import { heard, pack, readSong, type Event, type RowSource } from "./score.ts";
 import { wordsOf, type Note } from "./words.ts";
 
 type Cut = { at: number; from: number; to: number };
@@ -14,7 +14,7 @@ type Edit = {
 const { values } = parseArgs({ options: { edit: { type: "string" }, sound: { type: "string" }, songs: { type: "string" }, out: { type: "string" } } });
 const here = resolve(import.meta.dirname, "..");
 const edit = JSON.parse(readFileSync(values.edit ?? here + "/edit.json", "utf8")) as Edit;
-const audio = values.sound ?? find(SHARED + "/video/trailer/trailer.wav");
+const audio = heard(values.sound);
 const out = resolve(values.out ?? here + "/data/trailer.bin");
 
 const EDGE = 0.004;

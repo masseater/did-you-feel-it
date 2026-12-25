@@ -1,7 +1,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { flags, launch, SCORE } from "../build/rig.ts";
-import { find, SHARED } from "../build/score.ts";
+import { heard } from "../build/score.ts";
 import type { Film } from "../src/film.ts";
 import { Score } from "../src/score.ts";
 
@@ -12,7 +12,7 @@ const RATE = 48000;
 
 const given = flags(process.argv.slice(2));
 const order = given.on("order");
-const music = given.text("sound", "") || find(SHARED + "/video/trailer/trailer.wav");
+const music = heard(given.text("sound", ""));
 const page = async (url: string) => {
   const browser = await launch();
   const tab = await browser.newPage({ viewport: { width: 200, height: 200 } });

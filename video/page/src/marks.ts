@@ -17,12 +17,12 @@ const AHEAD = 110;
 export const wordsOf = (tune: Tune, path: SongPath) => {
   const trace = new Trace();
   const spans: Span[] = [];
-  tune.said.forEach(({ words, silent }, turn) => {
+  tune.said.forEach(({ words, silent, until }, turn) => {
     const drawn = words.map(([text], index) => wordOf(text, tune.line * 13 + turn * 3 + index * 5 + 2));
     const spot = path.spot(words[0]![1]);
     const units = drawn.reduce((sum, word) => sum + word.end + GAP, -GAP);
-    const held = silent && tune.waits.find(([knock, drop]) => words[0]![1] >= knock - 0.05 && words[0]![1] < drop);
-    const scale = held ? Math.min(84, (path.spot(held[1]).x - spot.x - 70) / units) : NOTE;
+    const room = until ?? (silent && tune.waits.find(([knock, drop]) => words[0]![1] >= knock - 0.05 && words[0]![1] < drop)?.[1]);
+    const scale = room ? Math.min(84, (path.spot(room).x - spot.x - (until ? 200 : 70)) / units) : NOTE;
     const long = units * scale;
     const start = silent ? spot.x : Math.min(spot.x + AHEAD, path.wide - 90 - long);
     let free = start;
@@ -31,7 +31,8 @@ export const wordsOf = (tune: Tune, path: SongPath) => {
     words.forEach(([, sec], index) => {
       const x = silent ? Math.max(free, Math.min(path.spot(sec).x, start + long - drawn.slice(index).reduce((sum, word) => sum + word.end + GAP, -GAP) * scale)) : free;
       free = x + (drawn[index]!.end + GAP) * scale;
-      const pace = Math.min(0.3, (words[index + 1]?.[1] ?? sec + 0.34) - sec);
+      const next = words[index + 1]?.[1];
+      const pace = until ? (next ?? sec + (until - sec) * 0.7) - sec : Math.min(0.3, (next ?? sec + 0.34) - sec);
       ahead = Math.max(ahead, x + drawn[index]!.end * scale - spot.x - path.far(sec + pace) + path.far(words[0]![1]));
       ink(trace, drawn[index]!, x, y, scale, (u) => sec + u * pace);
     });

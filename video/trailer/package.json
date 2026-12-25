@@ -4,14 +4,16 @@
   "type": "module",
   "engines": { "node": ">=26" },
   "scripts": {
+    "cut": "node sound/cut.ts",
     "data": "node build/data.ts",
     "dev": "vite .. --config vite.config.ts --host 127.0.0.1 --port 5299 --strictPort",
     "stills": "node lab/stills.ts",
     "titles": "rolldown lab/titles.ts --platform node --format esm --file dist/lab/titles.mjs && node dist/lab/titles.mjs",
-    "sync": "node lab/check.ts",
     "bundle": "node build/bundle.ts",
     "export": "node build/export.ts",
-    "check": "tsc"
+    "cover": "node ../cover/build/cover.ts",
+    "check": "node lab/check.ts",
+    "types": "tsc"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

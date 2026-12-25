@@ -4,7 +4,7 @@ import { dirname, resolve } from "node:path";
 import { openWire } from "../../mv/build/wire.ts";
 import type { Film } from "../src/film.ts";
 import { CLIPS, coded, digest, flags, HOME, launch, pack, SCORE } from "./rig.ts";
-import { find, SHARED } from "./score.ts";
+import { heard } from "./score.ts";
 
 const SHAPES: Record<string, [number, number]> = { wide: [1920, 1080], tall: [1080, 1920] };
 const TRIES = 3;
@@ -20,7 +20,7 @@ const crf = number("crf", 17);
 const workers = number("workers", 4);
 const chunk = number("chunk", 240);
 const preset = text("preset", "medium");
-const music = resolve(text("sound", "") || find(SHARED + "/video/trailer/trailer.wav"));
+const music = heard(text("sound", ""));
 const out = resolve(text("out", HOME + "dist/trailer-" + shape + ".mp4"));
 
 const COLOURS = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"];

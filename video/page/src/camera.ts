@@ -22,6 +22,7 @@ const QUIET: Pair[] = [
 const SPEAK: Pair = { wide: [0.78, 0.56, 0.3], tall: [0.56, 0.46, 0.32] };
 const BELOW: Frame = [0.78, 0.56, 0.5];
 const MARGIN = 70;
+const SUNG: Pair = { wide: [1.2, 0.76, 0.36], tall: [0.74, 0.86, 0.38] };
 const HOLD: Pair = { wide: [0.36, 0.8, 0.25], tall: [0.27, 0.84, 0.3] };
 const LAST: Pair = { wide: [0.22, 0.7, 0.2], tall: [0.17, 0.76, 0.24] };
 const HELD: Array<{ when: number } & Pair> = [
@@ -119,9 +120,13 @@ export class SongCamera {
       all.sort((a, b) => a.sec - b.sec);
     }
     const written = ([zoom, x, y]: Frame, width: number, far: number): Frame => [Math.min(zoom, (width * (1 - x) - MARGIN) / far), x, y];
-    for (const [index, { words, silent }] of said.entries()) {
-      if (silent) continue;
+    for (const [index, { words, silent, until: end }] of said.entries()) {
       const first = words[0]![1];
+      if (end) {
+        for (const cut of all) if (cut.sec >= first - 0.01 && cut.sec < end) cut.sec = end;
+        all.push({ sec: first, ...SUNG });
+      }
+      if (silent) continue;
       const sec = Math.floor((first - 0.12) / bar) * bar;
       const until = words.at(-1)![1] + 0.9;
       for (let at = all.length - 1; at >= 0; at--) if (all[at]!.sec >= sec - 0.01 && all[at]!.sec < until) all.splice(at, 1);

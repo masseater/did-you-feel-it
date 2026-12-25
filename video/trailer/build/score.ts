@@ -15,11 +15,15 @@ export const find = (...places: string[]) => {
   return found;
 };
 
+export const placed = (path: string) => [REPO + "/" + path, SHARED + "/" + path];
+
+export const heard = (given = "") => resolve(given || find(...placed("video/trailer/trailer.wav")));
+
 export const idOf = (track: number) => String(track).padStart(2, "0");
 
 export const readSong = (track: number, folder?: string): Song => {
   const path = "tracks/" + idOf(track) + "/out/events.json";
-  const song = JSON.parse(readFileSync(find(...(folder ? [folder + "/" + idOf(track) + "/events.json"] : []), REPO + "/" + path, SHARED + "/" + path), "utf8")) as Omit<Song, "parts"> & { parts: Record<string, Part> | Array<Part & { name: string }> };
+  const song = JSON.parse(readFileSync(find(...(folder ? [folder + "/" + idOf(track) + "/events.json"] : []), ...placed(path)), "utf8")) as Omit<Song, "parts"> & { parts: Record<string, Part> | Array<Part & { name: string }> };
   const parts = Array.isArray(song.parts) ? Object.fromEntries(song.parts.map((part) => [part.name, part])) : song.parts;
   return { ...song, parts };
 };

@@ -7,7 +7,7 @@ export const BAR = 940;
 const INSET = 150;
 const PHRASE = 4;
 
-export type Said = { words: Array<[string, number]>; silent?: true };
+export type Said = { words: Array<[string, number]>; silent?: true; until?: number };
 export type Phrase = { from: number; to: number; bar: number; bars: number; beat: boolean; drop: boolean };
 
 type Head = { waits: Array<[number, number]>; said: Said[]; sections: Array<[number, number]>; seam: number; turn: number };

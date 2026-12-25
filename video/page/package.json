@@ -4,6 +4,7 @@
   "type": "module",
   "engines": { "node": ">=26" },
   "scripts": {
+    "dev": "npm --prefix ../trailer run dev",
     "songs": "node build/songs.ts",
     "bundle": "node build/bundle.ts"
   }

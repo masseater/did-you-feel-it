@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { flags } from "../../trailer/build/rig.ts";
-import { find, idOf, pack, readSong, SHARED } from "../../trailer/build/score.ts";
+import { find, idOf, pack, placed, readSong } from "../../trailer/build/score.ts";
 import { tapeOf } from "../../trailer/build/tape.ts";
 import { barOf, cardOf, dropsOf, gapOf, listedBar, seamOf, turnOf, waitsOf } from "./cards.ts";
 import { saidOf } from "./said.ts";
@@ -14,16 +14,16 @@ const kbps = number("kbps", 256);
 const mute = on("mute");
 const wanted = rest.length ? rest.map(Number) : Array.from({ length: 12 }, (_, index) => index + 1);
 
-const RELEASE = SHARED + "/release";
-const placed = existsSync(RELEASE + "/album.json") ? (JSON.parse(readFileSync(RELEASE + "/album.json", "utf8")) as { tracks: Array<{ soundSec: number; gapSec: number }> }).tracks : [];
+const release = local ? undefined : placed("release").find((place) => existsSync(place + "/album.json"));
+const cuts = release ? (JSON.parse(readFileSync(release + "/album.json", "utf8")) as { tracks: Array<{ soundSec: number; gapSec: number }> }).tracks : [];
 
 mkdirSync(out, { recursive: true });
 for (const track of wanted) {
   const id = idOf(track);
   const song = readSong(track, local || undefined);
-  const folders = [...(local ? [local + "/" + id] : []), SHARED + "/tracks/" + id + "/out"];
-  const final = RELEASE + "/wav/" + id + " " + song.title.replaceAll("/", "-") + ".wav";
-  const cut = existsSync(final) ? placed[track - 1] : undefined;
+  const folders = [...(local ? [local + "/" + id] : []), ...placed("tracks/" + id + "/out")];
+  const final = release + "/wav/" + id + " " + song.title.replaceAll("/", "-") + ".wav";
+  const cut = existsSync(final) ? cuts[track - 1] : undefined;
   const long = cut ? { seconds: cut.soundSec, gap: cut.gapSec } : { seconds: song.durationSec, gap: gapOf(track, readSong((track % 12) + 1, local || undefined)) };
   const source = find(...(cut ? [final] : []), ...["master.wav", "draft.mp3"].flatMap((name) => folders.map((folder) => folder + "/" + name)));
   const bar = barOf(song);
