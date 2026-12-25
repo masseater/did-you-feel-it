@@ -11,7 +11,8 @@ import { damped } from "./records.ts";
 import { MARGIN, SIZE } from "./sheet.ts";
 import { REACH, type Layout, type Shot } from "./shots.ts";
 
-export type Table = { trace: Trace; points: WebGLTexture };
+type Piece = { first: number; last: number; from: number; to: number };
+export type Table = { trace: Trace; points: WebGLTexture; pieces: () => Piece[] };
 export type Look = { now: number; scale: number; far: number; thick: number; above: number; shot: Shot };
 export type Pull = { width: number; bold?: number; fade?: number; press?: number; first?: number; last?: number; live?: true };
 export type Whip = { sec: number; vel: number };
@@ -34,6 +35,37 @@ type Level = "near" | "far" | "tiny";
 
 const VOID = LAMP[3];
 const SWAY = 0.34;
+const SIDE = 1.62;
+const WRAPS = Math.PI * 2 - SIDE;
+const LONG = 700;
+
+const piecesOf = (trace: Trace) => {
+  const cells = trace["cells"];
+  const pieces: Piece[] = [];
+  let open: Piece | undefined;
+  for (let index = 0; index < trace.count; index++) {
+    const [x, y] = [cells[index * 4]!, cells[index * 4 + 1]!];
+    if (y > 1e8) {
+      open = undefined;
+      continue;
+    }
+    if (open) Object.assign(open, { last: index, from: Math.min(open.from, x), to: Math.max(open.to, x) });
+    if (!open || open.to - open.from > LONG) pieces.push((open = { first: index, last: index, from: x, to: x }));
+  }
+  return pieces;
+};
+
+const runsOf = (pieces: Piece[], from: number, to: number, first: number, last: number) => {
+  const runs: Array<[number, number]> = [];
+  for (const piece of pieces) {
+    if (piece.first >= last) break;
+    if (piece.last <= first || piece.to < from || piece.from > to) continue;
+    const run = runs.at(-1);
+    if (run && piece.first - run[1] < 6) run[1] = Math.min(last, piece.last);
+    else runs.push([Math.max(first, piece.first), Math.min(last, piece.last)]);
+  }
+  return runs;
+};
 
 export class Bench {
   readonly stage: Stage;
@@ -46,7 +78,8 @@ export class Bench {
   }
 
   table(trace: Trace): Table {
-    return { trace, points: trace.table(this.stage.gl) };
+    let pieces: Piece[] | undefined;
+    return { trace, points: trace.table(this.stage.gl), pieces: () => (pieces ??= piecesOf(trace)) };
   }
 
   mesh(level: Level, prop?: Prop) {
@@ -174,20 +207,22 @@ export class Scroll {
     const shared = { view, size: stage.size, now, grain: stage.grain.texture };
     const far = shot.flat ? 0 : smooth(0.62, 0.36, scale);
     const look: Look = { now, scale, far, thick, above: (layout.h - shot.tip[1]) / shot.zoom, shot };
+    const side = shot.flat ? layout.w / shot.zoom + 400 : shot.drum * SIDE;
+    const middle = shot.flat ? view.at[0] + (layout.w / 2 - shot.tip[0]) / shot.zoom : view.at[0] - shot.turn * shot.drum;
+    const wraps = !shot.flat && this.leaf.round > shot.drum * WRAPS;
     for (const { table, pull } of strokes) {
       const wanted = pull(look);
       if (!wanted) continue;
-      const { trace, points } = table;
+      const { trace, points, pieces } = table;
       const { width, bold = 0, fade = 1, press = 0.2, live, first = 0, last = live ? Math.min(trace.count, trace.upTo(now) + 1) : trace.count } = wanted;
-      stage.trace.draw({ ...shared, points, first, last, line: { ...ridge(scale, width * struck, shot.flat ? 0 : bold, fade), swing: 1 + 1.8 * shaken, press, shade: 1 }, soft: live ? 90 : 0, liveSince: live ? now - 0.6 : 1e9 });
+      const line = { ...ridge(scale, width * struck, shot.flat ? 0 : bold, fade), swing: 1 + 1.8 * shaken, press, shade: 1 };
+      for (const [from, to] of wraps ? runsOf(pieces(), middle - side, middle + side, first, last) : [[first, last] as const]) stage.trace.draw({ ...shared, points, first: from, last: to, line, soft: live ? 90 : 0, liveSince: live ? now - 0.6 : 1e9 });
     }
     const tall = SIZE * 1.75 * shot.zoom;
     const level: Level = tall > 300 ? "near" : tall > 92 ? "far" : "tiny";
     const slack = shot.drum ? shot.drum * 0.12 : 0;
     const up = (layout.h - shot.tip[1]) / shot.zoom + 200 + slack;
     const down = shot.tip[1] / shot.zoom + 200 + slack;
-    const side = shot.flat ? layout.w / shot.zoom + 400 : shot.drum * 1.62;
-    const middle = shot.flat ? view.at[0] + (layout.w / 2 - shot.tip[0]) / shot.zoom : view.at[0] - shot.turn * shot.drum;
     let prop: Prop | undefined;
     let loud = false;
     let which: number[] = [];

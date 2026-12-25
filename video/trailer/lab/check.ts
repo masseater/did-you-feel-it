@@ -65,7 +65,7 @@ const flashesOf = (grids: Uint8Array[], fps: number, wide: number, high: number)
   const lately = [1, -1].map(() => new Int32Array(count).fill(-99));
   const turns = Array.from({ length: fps }, () => new Uint8Array(count));
   const second = new Uint8Array(count);
-  const [w, h] = [Math.round(wide / 3), Math.round(high / 3)];
+  const [w, h] = [Math.round(wide * (wide > high ? 1 / 3 : 3 / 4)), Math.round(high / 3)];
   const fields: Array<{ x: number; y: number; w: number; h: number }> = [{ x: 0, y: 0, w: wide, h: high }];
   for (let y = 0; y + h <= high; y += 3) for (let x = 0; x + w <= wide; x += 3) fields.push({ x, y, w, h });
   const states = fields.map(() => ({ last: 0, marks: [] as number[] }));
@@ -199,7 +199,7 @@ for (const film of given.rest) {
   });
   const found = flashesOf(grids, Math.round(fps), across, tall);
   console.log(film, width + "x" + height, fps + " fps", frames + " frames");
-  console.log("  a quarter of a third of the screen flashes as one at most " + Math.max(...found.map((one) => one.together)) + " times a second; more than " + MOST + ": " + spansOf(found.map((one) => (one.together > MOST ? one.together : 0)), fps));
+  console.log("  a quarter of the field flashes as one at most " + Math.max(...found.map((one) => one.together)) + " times a second; more than " + MOST + ": " + spansOf(found.map((one) => (one.together > MOST ? one.together : 0)), fps));
   console.log("  strokes pass one spot more than " + MOST + " times a second: " + spansOf(found.map((one) => (one.passing > MOST ? one.passing : 0)), fps));
   if (found.some((one) => one.together > MOST)) process.exitCode = 1;
   const last = Math.floor((score.extras.find((extra) => extra.kind === "sea")?.until ?? score.seconds) * fps) - 2;
