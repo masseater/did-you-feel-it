@@ -53,6 +53,11 @@ export const defineSong = (song: Song): Song => {
       throw new Error("パート " + name + " の行き先のステムがありません: " + part.stem);
     }
   }
+  for (const name of Object.keys(song.returns ?? {})) {
+    if (song.stems[name] !== undefined) {
+      throw new Error("ステムとリターンが同じ名前なので、パート別の音声の片方が消えます: " + name);
+    }
+  }
   for (const [name, stem] of Object.entries(song.stems)) {
     for (const target of Object.keys(stem.sends ?? {})) {
       if (song.returns?.[target] === undefined) {
