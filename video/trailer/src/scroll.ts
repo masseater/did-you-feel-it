@@ -39,6 +39,8 @@ const SWAY = 0.34;
 const SIDE = 1.62;
 const WRAPS = Math.PI * 2 - SIDE;
 const LONG = 700;
+const PROBES = 24;
+const SPARE = 520;
 const FAINT = 0.24;
 const WEAK = { loud: 0.16, plain: 0.3 };
 const COOLED = 0.2;
@@ -70,6 +72,23 @@ const runsOf = (pieces: Piece[], from: number, to: number, first: number, last: 
     else runs.push([Math.max(first, piece.first), Math.min(last, piece.last)]);
   }
   return runs;
+};
+
+const shownIn = (view: View, [left, right]: readonly [number, number], ys: number[]): [number, number] => {
+  const middle = view.at[0] - view.turn * view.drum;
+  const side = view.drum * SIDE;
+  const step = side / PROBES;
+  const spare = SPARE * view.zoom;
+  let [from, to] = [Infinity, -Infinity];
+  for (let probe = -PROBES; probe <= PROBES; probe++) {
+    const x = middle + probe * step;
+    const shown = ys.some((y) => {
+      const across = project(view, x, y)[0];
+      return across > left - spare && across < right + spare;
+    });
+    if (shown) [from, to] = [Math.min(from, x - step), Math.max(to, x + step)];
+  }
+  return [Math.max(from, middle - side), Math.min(to, middle + side)];
 };
 
 const upper = (sorted: number[], value: number) => {
@@ -145,7 +164,7 @@ export class Scroll {
     return { tip: shot.tip, at: shot.at, zoom: shot.zoom, drum: shot.drum, turn: shot.turn, lean: shot.lean, reach: shot.drum ? shot.drum * REACH : 1e6 };
   }
 
-  private strips({ w, h }: Layout, shot: Shot, draw: (view: View) => void) {
+  private strips({ w, h }: Layout, shot: Shot, draw: (view: View, edges: readonly [number, number]) => void) {
     const { gl } = this.bench.stage;
     const { round, seam } = this.leaf;
     const view = this.viewOf(shot);
@@ -156,7 +175,7 @@ export class Scroll {
       const long = cuts[index + 1]! - cuts[index]!;
       if (long <= 0) return;
       gl.scissor(cuts[index]!, 0, long, h);
-      draw({ ...view, at: [view.at[0] - turn * round, view.at[1]] });
+      draw({ ...view, at: [view.at[0] - turn * round, view.at[1]] }, [cuts[index]!, cuts[index + 1]!]);
     });
     gl.disable(gl.SCISSOR_TEST);
   }
@@ -166,8 +185,8 @@ export class Scroll {
     stage.resize(layout.w, layout.h);
     const view = this.viewOf(shot);
     stage.begin();
-    this.strips(layout, shot, (on) => {
-      this.marks(now, layout, on, shot);
+    this.strips(layout, shot, (on, edges) => {
+      this.marks(now, layout, on, shot, edges);
       extra?.(view);
     });
   }
@@ -223,7 +242,7 @@ export class Scroll {
     return { angle: 0.13 + this.whip(now) * 0.006, scale: needleSize({ ...layout, tip: shot.tip }, scale), lift, show, flex: [own[0] + flex[0], own[1] + flex[1]] };
   }
 
-  private marks(now: number, layout: Layout, view: View, shot: Shot) {
+  private marks(now: number, layout: Layout, view: View, shot: Shot, edges: readonly [number, number]) {
     const { stage } = this.bench;
     const { crowd, strokes, lit } = this.leaf;
     const shaken = shot.sway === undefined ? 0 : damped(shot.sway);
@@ -255,6 +274,7 @@ export class Scroll {
     const slack = shot.drum ? shot.drum * 0.12 : 0;
     const up = (layout.h - shot.tip[1]) / shot.zoom + 200 + slack;
     const down = shot.tip[1] / shot.zoom + 200 + slack;
+    const [from, to] = shot.flat ? [middle - side, middle + side] : shownIn(view, edges, [view.at[1] - down, view.at[1], view.at[1] + up]);
     const close = shot.flat ? 0 : smooth(1.3, 1.9, scale);
     const faint = mix(1, FAINT, close);
     const weigh = () => {
@@ -284,7 +304,7 @@ export class Scroll {
       if (level === "tiny" && mark.trail) continue;
       const dy = crowd.cast.ys[index]! - view.at[1];
       if (dy - SIZE * 2 > up || dy + SIZE * 2.4 < -down) continue;
-      if (Math.abs(crowd.cast.xs[index]! - middle) > side) continue;
+      if (crowd.cast.xs[index]! < from || crowd.cast.xs[index]! > to) continue;
       if (which.length && (mark.prop !== prop || mark.loud !== loud)) flush();
       prop = mark.prop;
       loud = mark.loud;
