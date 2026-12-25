@@ -1,0 +1,549 @@
+{
+  "track": 9,
+  "title": "Twelve Bars Off Mayotte",
+  "pass": true,
+  "items": [
+    {
+      "name": "音割れ",
+      "ok": true,
+      "value": "0 サンプル"
+    },
+    {
+      "name": "トゥルーピーク",
+      "ok": true,
+      "value": "-1.10 dBTP（上限 -1.0）"
+    },
+    {
+      "name": "直流の偏り",
+      "ok": true,
+      "value": "-82 dB"
+    },
+    {
+      "name": "統合ラウドネス",
+      "ok": true,
+      "value": "-9.02 LUFS（目標 -9.0）"
+    },
+    {
+      "name": "打点 kick",
+      "ok": true,
+      "value": "339/339 打、中央値 3.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 snare",
+      "ok": true,
+      "value": "289/289 打、中央値 0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "打点 stick",
+      "ok": true,
+      "value": "58/58 打、中央値 1.5 ms、ばらつき 0.5 ms"
+    },
+    {
+      "name": "打点 ghost",
+      "ok": true,
+      "value": "388/388 打、中央値 3.5 ms、ばらつき 2.0 ms"
+    },
+    {
+      "name": "打点 tom",
+      "ok": true,
+      "value": "34/34 打、中央値 4.5 ms、ばらつき 2.0 ms"
+    },
+    {
+      "name": "打点 hat",
+      "ok": true,
+      "value": "1724/1724 打、中央値 0.0 ms、ばらつき 1.0 ms"
+    },
+    {
+      "name": "打点 openHat",
+      "ok": true,
+      "value": "207/207 打、中央値 0.0 ms、ばらつき 1.0 ms"
+    },
+    {
+      "name": "打点 ride",
+      "ok": true,
+      "value": "338/338 打、中央値 0.5 ms、ばらつき 1.0 ms"
+    },
+    {
+      "name": "打点 sticksLead",
+      "ok": true,
+      "value": "136/136 打、中央値 1.0 ms、ばらつき 1.0 ms"
+    },
+    {
+      "name": "打点 msindrio",
+      "ok": true,
+      "value": "331/331 打、中央値 3.0 ms、ばらつき 1.5 ms"
+    },
+    {
+      "name": "打点 fumba",
+      "ok": true,
+      "value": "569/569 打、中央値 5.0 ms、ばらつき 2.0 ms"
+    },
+    {
+      "name": "打点 dori",
+      "ok": true,
+      "value": "708/708 打、中央値 5.5 ms、ばらつき 2.0 ms"
+    },
+    {
+      "name": "打点 foot",
+      "ok": true,
+      "value": "38/38 打、中央値 -0.5 ms、ばらつき 1.0 ms"
+    },
+    {
+      "name": "打点 knock",
+      "ok": true,
+      "value": "2/2 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+    },
+    {
+      "name": "拍の格子から外れた音",
+      "ok": true,
+      "value": "0 個"
+    },
+    {
+      "name": "半音のぶつかり",
+      "ok": true,
+      "value": "0 組（許可済み 0）"
+    },
+    {
+      "name": "帯域の釣り合い（two riffs）",
+      "ok": true,
+      "value": "sub -6.2、bass -5.5、lowMid -7.9、mid -7.1、highMid -12.0、presence -14.3、air -16.5"
+    },
+    {
+      "name": "100 Hz 以下の広がり",
+      "ok": true,
+      "value": "-31.3 dB"
+    },
+    {
+      "name": "左右の相関",
+      "ok": true,
+      "value": "0.89"
+    },
+    {
+      "name": "発音時刻から離れた鋭い段差",
+      "ok": true,
+      "value": "2 か所。継ぎ目の「プツッ」でないか確かめる: 289.155 秒（-8 dB）、291.732 秒（-9 dB）"
+    },
+    {
+      "name": "癖 ほどけるフィル",
+      "ok": true,
+      "value": "10 か所のうち、聞こえるのは 10 か所（3か所以上）"
+    },
+    {
+      "name": "癖 ノックと待ち",
+      "ok": true,
+      "value": "36 小節目の 4 個前 差 21 dB、120 小節目の 4 個前 差 22 dB（この曲の待ちは 4、差は 6 dB 以上）"
+    },
+    {
+      "name": "癖 一撃のあとの静止",
+      "ok": true,
+      "value": "36 小節目 18 dB、120 小節目 14 dB（8 dB 以上下がる）"
+    },
+    {
+      "name": "落ちで大きくなる",
+      "ok": true,
+      "value": "36 小節目 +3.1 LU、120 小節目 +3.1 LU（直前の8小節より 2 LU 以上大きい）"
+    },
+    {
+      "name": "癖 四音の問い",
+      "ok": true,
+      "value": "4 回、最後は 286.7 秒、譜面の高さが周りより 14 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）"
+    },
+    {
+      "name": "癖 揺れてから止まる音",
+      "ok": true,
+      "value": "298 個（8個以上）"
+    },
+    {
+      "name": "癖 針の音",
+      "ok": true,
+      "value": "落ちの穴で 36 小節目 -9 dB、120 小節目 -5 dB（落ちの高域と比べて -18 dB 以上）"
+    }
+  ],
+  "loudness": {
+    "integrated": -9.02,
+    "shortTermMax": -6.44,
+    "momentaryMax": -5.43,
+    "truePeakDb": -1.1,
+    "masterGainDb": 5.39
+  },
+  "stemTrimDb": -9.03,
+  "sections": [
+    {
+      "name": "call",
+      "sec": 0,
+      "lufs": -14.3,
+      "bands": {
+        "sub": -9.5,
+        "bass": -6.7,
+        "lowMid": -5.4,
+        "mid": -4.7,
+        "highMid": -15.7,
+        "presence": -19.8,
+        "air": -20.7
+      }
+    },
+    {
+      "name": "one answers",
+      "sec": 17,
+      "lufs": -12.6,
+      "bands": {
+        "sub": -14.6,
+        "bass": -5.5,
+        "lowMid": -6,
+        "mid": -5.4,
+        "highMid": -12.5,
+        "presence": -14.1,
+        "air": -13.4
+      }
+    },
+    {
+      "name": "gathering",
+      "sec": 34,
+      "lufs": -10.8,
+      "bands": {
+        "sub": -15.3,
+        "bass": -6.9,
+        "lowMid": -5.5,
+        "mid": -5.6,
+        "highMid": -9.5,
+        "presence": -12.5,
+        "air": -13.7
+      }
+    },
+    {
+      "name": "drop 1",
+      "sec": 51,
+      "lufs": -7.6,
+      "bands": {
+        "sub": -5.2,
+        "bass": -5,
+        "lowMid": -8.7,
+        "mid": -8.8,
+        "highMid": -12.2,
+        "presence": -15,
+        "air": -16.7
+      }
+    },
+    {
+      "name": "box zither",
+      "sec": 68,
+      "lufs": -7.2,
+      "bands": {
+        "sub": -4.1,
+        "bass": -7.7,
+        "lowMid": -8.2,
+        "mid": -8,
+        "highMid": -11.9,
+        "presence": -13.9,
+        "air": -16.4
+      }
+    },
+    {
+      "name": "open chords",
+      "sec": 85,
+      "lufs": -8.2,
+      "bands": {
+        "sub": -3.2,
+        "bass": -8,
+        "lowMid": -9.3,
+        "mid": -8.3,
+        "highMid": -12.6,
+        "presence": -15.6,
+        "air": -17.1
+      }
+    },
+    {
+      "name": "trading fours",
+      "sec": 102,
+      "lufs": -7.8,
+      "bands": {
+        "sub": -4.6,
+        "bass": -5.9,
+        "lowMid": -8.5,
+        "mid": -9,
+        "highMid": -12.4,
+        "presence": -14,
+        "air": -15.6
+      }
+    },
+    {
+      "name": "the record",
+      "sec": 119,
+      "lufs": -11.5,
+      "bands": {
+        "sub": -3.6,
+        "bass": -8.8,
+        "lowMid": -6.5,
+        "mid": -7.5,
+        "highMid": -19.2,
+        "presence": -22.6,
+        "air": -18.5
+      }
+    },
+    {
+      "name": "lament",
+      "sec": 136,
+      "lufs": -9.7,
+      "bands": {
+        "sub": -20.8,
+        "bass": -8.4,
+        "lowMid": -6.8,
+        "mid": -2.7,
+        "highMid": -10.8,
+        "presence": -18.4,
+        "air": -21.6
+      }
+    },
+    {
+      "name": "halving",
+      "sec": 153,
+      "lufs": -12.3,
+      "bands": {
+        "sub": -6.5,
+        "bass": -10.1,
+        "lowMid": -7.3,
+        "mid": -5.8,
+        "highMid": -7.1,
+        "presence": -15.1,
+        "air": -23.5
+      }
+    },
+    {
+      "name": "drop 2",
+      "sec": 170,
+      "lufs": -7.7,
+      "bands": {
+        "sub": -4.7,
+        "bass": -6.2,
+        "lowMid": -8.4,
+        "mid": -8.5,
+        "highMid": -11.9,
+        "presence": -14.2,
+        "air": -15.1
+      }
+    },
+    {
+      "name": "two and three",
+      "sec": 187,
+      "lufs": -7.6,
+      "bands": {
+        "sub": -4.6,
+        "bass": -6.1,
+        "lowMid": -8.2,
+        "mid": -8.8,
+        "highMid": -12.1,
+        "presence": -14.1,
+        "air": -15.7
+      }
+    },
+    {
+      "name": "lament, loud",
+      "sec": 204,
+      "lufs": -7.8,
+      "bands": {
+        "sub": -4.4,
+        "bass": -8.6,
+        "lowMid": -8.5,
+        "mid": -6.6,
+        "highMid": -11.2,
+        "presence": -14.5,
+        "air": -16.3
+      }
+    },
+    {
+      "name": "two riffs",
+      "sec": 221,
+      "lufs": -6.8,
+      "bands": {
+        "sub": -6.2,
+        "bass": -5.5,
+        "lowMid": -7.9,
+        "mid": -7.1,
+        "highMid": -12,
+        "presence": -14.3,
+        "air": -16.5
+      }
+    },
+    {
+      "name": "everyone",
+      "sec": 238,
+      "lufs": -6.9,
+      "bands": {
+        "sub": -4.7,
+        "bass": -7.2,
+        "lowMid": -8.3,
+        "mid": -7.1,
+        "highMid": -12.1,
+        "presence": -14.1,
+        "air": -16.3
+      }
+    },
+    {
+      "name": "hands only",
+      "sec": 255,
+      "lufs": -11.2,
+      "bands": {
+        "sub": -12,
+        "bass": -8.2,
+        "lowMid": -5.8,
+        "mid": -4.4,
+        "highMid": -11.2,
+        "presence": -12.3,
+        "air": -16.3
+      }
+    },
+    {
+      "name": "one again",
+      "sec": 272,
+      "lufs": -14.7,
+      "bands": {
+        "sub": -19,
+        "bass": -7.2,
+        "lowMid": -5.3,
+        "mid": -3.9,
+        "highMid": -13.4,
+        "presence": -14.1,
+        "air": -18.6
+      }
+    }
+  ],
+  "timing": [
+    {
+      "part": "kick",
+      "hits": 339,
+      "found": 339,
+      "medianMs": 3.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "snare",
+      "hits": 289,
+      "found": 289,
+      "medianMs": 0.5,
+      "jitterMs": 0
+    },
+    {
+      "part": "stick",
+      "hits": 58,
+      "found": 58,
+      "medianMs": 1.5,
+      "jitterMs": 0.5
+    },
+    {
+      "part": "ghost",
+      "hits": 388,
+      "found": 388,
+      "medianMs": 3.5,
+      "jitterMs": 2
+    },
+    {
+      "part": "tom",
+      "hits": 34,
+      "found": 34,
+      "medianMs": 4.5,
+      "jitterMs": 2
+    },
+    {
+      "part": "hat",
+      "hits": 1724,
+      "found": 1724,
+      "medianMs": 0,
+      "jitterMs": 1
+    },
+    {
+      "part": "openHat",
+      "hits": 207,
+      "found": 207,
+      "medianMs": 0,
+      "jitterMs": 1
+    },
+    {
+      "part": "ride",
+      "hits": 338,
+      "found": 338,
+      "medianMs": 0.5,
+      "jitterMs": 1
+    },
+    {
+      "part": "sticksLead",
+      "hits": 136,
+      "found": 136,
+      "medianMs": 1,
+      "jitterMs": 1
+    },
+    {
+      "part": "msindrio",
+      "hits": 331,
+      "found": 331,
+      "medianMs": 3,
+      "jitterMs": 1.5
+    },
+    {
+      "part": "fumba",
+      "hits": 569,
+      "found": 569,
+      "medianMs": 5,
+      "jitterMs": 2
+    },
+    {
+      "part": "dori",
+      "hits": 708,
+      "found": 708,
+      "medianMs": 5.5,
+      "jitterMs": 2
+    },
+    {
+      "part": "foot",
+      "hits": 38,
+      "found": 38,
+      "medianMs": -0.5,
+      "jitterMs": 1
+    },
+    {
+      "part": "knock",
+      "hits": 2,
+      "found": 2,
+      "medianMs": -0.5,
+      "jitterMs": 0
+    }
+  ],
+  "clashes": [],
+  "offGrid": [],
+  "lines": [
+    "",
+    "09 Twelve Bars Off Mayotte  合格",
+    "  ✓ 音割れ: 0 サンプル",
+    "  ✓ トゥルーピーク: -1.10 dBTP（上限 -1.0）",
+    "  ✓ 直流の偏り: -82 dB",
+    "  ✓ 統合ラウドネス: -9.02 LUFS（目標 -9.0）",
+    "  ✓ 打点 kick: 339/339 打、中央値 3.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 snare: 289/289 打、中央値 0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 stick: 58/58 打、中央値 1.5 ms、ばらつき 0.5 ms",
+    "  ✓ 打点 ghost: 388/388 打、中央値 3.5 ms、ばらつき 2.0 ms",
+    "  ✓ 打点 tom: 34/34 打、中央値 4.5 ms、ばらつき 2.0 ms",
+    "  ✓ 打点 hat: 1724/1724 打、中央値 0.0 ms、ばらつき 1.0 ms",
+    "  ✓ 打点 openHat: 207/207 打、中央値 0.0 ms、ばらつき 1.0 ms",
+    "  ✓ 打点 ride: 338/338 打、中央値 0.5 ms、ばらつき 1.0 ms",
+    "  ✓ 打点 sticksLead: 136/136 打、中央値 1.0 ms、ばらつき 1.0 ms",
+    "  ✓ 打点 msindrio: 331/331 打、中央値 3.0 ms、ばらつき 1.5 ms",
+    "  ✓ 打点 fumba: 569/569 打、中央値 5.0 ms、ばらつき 2.0 ms",
+    "  ✓ 打点 dori: 708/708 打、中央値 5.5 ms、ばらつき 2.0 ms",
+    "  ✓ 打点 foot: 38/38 打、中央値 -0.5 ms、ばらつき 1.0 ms",
+    "  ✓ 打点 knock: 2/2 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 拍の格子から外れた音: 0 個",
+    "  ✓ 半音のぶつかり: 0 組（許可済み 0）",
+    "  ✓ 帯域の釣り合い（two riffs）: sub -6.2、bass -5.5、lowMid -7.9、mid -7.1、highMid -12.0、presence -14.3、air -16.5",
+    "  ✓ 100 Hz 以下の広がり: -31.3 dB",
+    "  ✓ 左右の相関: 0.89",
+    "  ✓ 発音時刻から離れた鋭い段差: 2 か所。継ぎ目の「プツッ」でないか確かめる: 289.155 秒（-8 dB）、291.732 秒（-9 dB）",
+    "  ✓ 癖 ほどけるフィル: 10 か所のうち、聞こえるのは 10 か所（3か所以上）",
+    "  ✓ 癖 ノックと待ち: 36 小節目の 4 個前 差 21 dB、120 小節目の 4 個前 差 22 dB（この曲の待ちは 4、差は 6 dB 以上）",
+    "  ✓ 癖 一撃のあとの静止: 36 小節目 18 dB、120 小節目 14 dB（8 dB 以上下がる）",
+    "  ✓ 落ちで大きくなる: 36 小節目 +3.1 LU、120 小節目 +3.1 LU（直前の8小節より 2 LU 以上大きい）",
+    "  ✓ 癖 四音の問い: 4 回、最後は 286.7 秒、譜面の高さが周りより 14 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）",
+    "  ✓ 癖 揺れてから止まる音: 298 個（8個以上）",
+    "  ✓ 癖 針の音: 落ちの穴で 36 小節目 -9 dB、120 小節目 -5 dB（落ちの高域と比べて -18 dB 以上）",
+    "  区間ごとの音量: call -14.3、one answers -12.6、gathering -10.8、drop 1 -7.6、box zither -7.2、open chords -8.2、trading fours -7.8、the record -11.5、lament -9.7、halving -12.3、drop 2 -7.7、two and three -7.6、lament, loud -7.8、two riffs -6.8、everyone -6.9、hands only -11.2、one again -14.7",
+    "  マスターへの押し込み 5.4 dB、MP3 の調整 -0.53 dB、パート別の音声の調整 -9.03 dB（全部同じ量）"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "twelve-bars-off-mayotte",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "fetch": "NODE_USE_ENV_PROXY=1 node src/prepare/fetch.ts",
+    "build": "node src/song.ts",
+    "draft": "node src/song.ts --draft"
+  }
+}
