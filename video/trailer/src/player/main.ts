@@ -74,8 +74,8 @@ const load = async () => {
     awake();
     player.ask();
   });
-  transport.sound = await voice;
-  if (transport.sound.silent) say("この環境では音を鳴らせないため、映像だけを流します。");
+  const sound = (transport.sound = await voice);
+  if (sound.silent) say("この環境では音を鳴らせないため、映像だけを流します。");
   told("song", 1);
   media(
     { title: "Did You Feel It? (trailer)", artist: "Proof Mass", album: "Did You Feel It?" },

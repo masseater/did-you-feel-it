@@ -2,14 +2,13 @@ import { LEAD } from "../../../mv/src/player/lead.ts";
 import { Pace } from "../../../mv/src/player/pace.ts";
 import type { Safe } from "../../../mv/src/player/sheet.ts";
 import { Sharp } from "../../../mv/src/player/sharp.ts";
-import type { Sound } from "../../../mv/src/player/sound.ts";
 import { Veil, type Bar } from "../../../mv/src/player/veil.ts";
 import type { Song } from "../../../mv/src/song.ts";
 import { clamp, smooth } from "../../../mv/stage/src/track.ts";
 import { Film } from "../film.ts";
 import { layoutOf, type Layout } from "../shots.ts";
 import { Front, type Link, type Spot } from "./front.ts";
-import { ease, second, Transport } from "./transport.ts";
+import { ease, second, Transport, type Voice } from "./transport.ts";
 
 const REST = 1;
 const WRITE = 1.4;
@@ -204,7 +203,7 @@ export class Player {
     return busy;
   }
 
-  private shown(sound: Sound) {
+  private shown(sound: Voice) {
     const { transport } = this;
     const focus = this.focused();
     return { rise: smooth(0, 1, transport.rise), now: Math.max(0, transport.now), playing: transport.going, muted: sound.muted, near: transport.near, ...(transport.pointer === undefined ? {} : { pointer: transport.pointer }), ...(focus === "go" || focus === "seek" ? { focus } : {}) };

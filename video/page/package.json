@@ -4,6 +4,7 @@
   "type": "module",
   "engines": { "node": ">=26" },
   "scripts": {
-    "songs": "node build/songs.ts"
+    "songs": "node build/songs.ts",
+    "bundle": "node build/bundle.ts"
   }
 }

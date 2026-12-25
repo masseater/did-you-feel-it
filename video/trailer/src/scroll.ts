@@ -179,8 +179,8 @@ export class Scroll {
     if (shot.over) outside.turn(stage.size);
   }
 
-  private needle(now: number, layout: Layout, scale: number, shot: Shot): Paper["needle"] {
-    const { whips, wave } = this.leaf;
+  private whip(now: number) {
+    const { whips } = this.leaf;
     let low = 0;
     let high = whips.length;
     while (low < high) {
@@ -190,10 +190,19 @@ export class Scroll {
     }
     const hit = whips[low - 1];
     const since = hit ? now - hit.sec : 1;
-    const whip = hit && since < 0.5 ? hit.vel * Math.exp(-since * 15) * Math.sin(since * Math.PI * 2 * 15) : 0;
-    const level = wave(now);
+    return hit && since < 0.5 ? hit.vel * Math.exp(-since * 15) * Math.sin(since * Math.PI * 2 * 15) : 0;
+  }
+
+  flexAt(now: number): [number, number] {
+    const whip = this.whip(now);
+    const level = this.leaf.wave(now);
+    return [level * 6 + whip * 26, level * 10 + whip * 34];
+  }
+
+  private needle(now: number, layout: Layout, scale: number, shot: Shot): Paper["needle"] {
     const { lift = 0, show = 1, flex = [0, 0] } = shot.pen ?? {};
-    return { angle: 0.13 + whip * 0.006, scale: needleSize({ ...layout, tip: shot.tip }, scale), lift, show, flex: [level * 6 + whip * 26 + flex[0], level * 10 + whip * 34 + flex[1]] };
+    const own = this.flexAt(now);
+    return { angle: 0.13 + this.whip(now) * 0.006, scale: needleSize({ ...layout, tip: shot.tip }, scale), lift, show, flex: [own[0] + flex[0], own[1] + flex[1]] };
   }
 
   private marks(now: number, layout: Layout, view: View, shot: Shot) {

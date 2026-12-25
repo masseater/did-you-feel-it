@@ -38,24 +38,21 @@ export const wordsOf = (tune: Tune, path: SongPath) => {
 };
 
 const TITLE = 150;
-const FACT = 74;
 
-export const titleOf = (tune: Tune, path: SongPath, fact: string) => {
+export const titleOf = (tune: Tune, path: SongPath) => {
   const trace = new Trace();
   const lines = TITLES[tune.line]!;
   const seed = tune.line * 7 + 3;
-  const wide = Math.max(...lines.map((text) => lengthOf(text, seed) * TITLE), lengthOf(fact, seed) * FACT);
+  const wide = Math.max(...lines.map((text) => lengthOf(text, seed) * TITLE));
   const from = path.spot(0).x - 150 - wide;
   const y = path.base(from);
-  const total = lines.join("").length + fact.length;
+  const total = lines.join("").length;
   let written = 0;
-  const write = (text: string, height: number, scale: number) => {
+  lines.forEach((text, index) => {
     const [start, part] = [written / total, text.length / total];
     written += text.length;
-    lettering(trace, text, from, y + height, scale, seed, (u) => (start + u * part) * 1.6 - 1.5);
-  };
-  lines.forEach((text, index) => write(text, 110 + (lines.length - 1 - index) * TITLE * 2.55, TITLE));
-  write(fact, -210, FACT);
+    lettering(trace, text, from, y + 110 + (lines.length - 1 - index) * TITLE * 2.55, TITLE, seed, (u) => (start + u * part) * 1.6 - 1.5);
+  });
   return { trace, wide };
 };
 

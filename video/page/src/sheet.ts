@@ -2,7 +2,6 @@ import { clamp, smooth } from "../../mv/stage/src/track.ts";
 import { HANG } from "../../trailer/src/records.ts";
 import type { Hit, Row, Score } from "../../trailer/src/score.ts";
 import { DROP, END, PITCH, SEAM, type Spot } from "../../trailer/src/sheet.ts";
-import type { Song } from "./songs.ts";
 
 export const BAR = 940;
 const INSET = 150;
@@ -11,11 +10,15 @@ const PHRASE = 4;
 export type Said = { words: Array<[string, number]>; silent?: true };
 export type Phrase = { from: number; to: number; bar: number; bars: number; beat: boolean; drop: boolean };
 
+type Head = { waits: Array<[number, number]>; said: Said[]; sections: Array<[number, number]>; seam: number; turn: number };
+
 export class Tune {
   readonly row: Row;
   readonly bar: number;
   readonly waits: Array<[number, number]>;
   readonly said: Said[];
+  readonly seam: number;
+  readonly turn: number;
   readonly phrases: Phrase[];
   readonly beats: Hit[];
 
@@ -25,9 +28,11 @@ export class Tune {
   ) {
     const row = (this.row = score.rows[0]!);
     const bar = (this.bar = row.step * 16);
-    const { waits, said, sections } = score.head as { waits: Array<[number, number]>; said: Said[]; sections: Array<[number, number]> };
+    const { waits, said, sections, seam, turn } = score.head as Head;
     this.waits = waits;
     this.said = said;
+    this.seam = seam;
+    this.turn = turn;
     this.beats = score.hits(row, Object.keys(row.parts).filter((part) => /(^|-)(kick|snare)$/.test(part)));
     const spans = sections.flatMap(([from, bars]) => {
       const cuts = Array.from({ length: Math.max(1, Math.round(bars / PHRASE)) }, (_, index) => from + index * PHRASE);
@@ -84,10 +89,10 @@ export class SongPath {
   private readonly pace: number;
   private readonly lift: (sec: number) => number;
 
-  constructor(tune: Tune, { seam, turn }: Song) {
-    this.round = turn * BAR;
+  constructor(tune: Tune) {
+    this.round = tune.turn * BAR;
     this.wide = this.round - SEAM;
-    this.start = this.round - seam * BAR + INSET;
+    this.start = this.round - tune.seam * BAR + INSET;
     this.pace = BAR / tune.bar;
     this.lift = riseOf(tune);
     this.lines = this.lineOf(this.far(tune.score.seconds)) + 1;

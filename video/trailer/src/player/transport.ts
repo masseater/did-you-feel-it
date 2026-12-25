@@ -17,6 +17,7 @@ export const ease = (value: number, goal: number, gap: number, time: number) => 
 };
 
 export type Length = { seconds: number; step: number };
+export type Voice = Pick<Sound, "time" | "moving" | "muted" | "play" | "halt" | "seek" | "rewind" | "mute" | "revive">;
 
 export class Transport {
   now = -LEAD;
@@ -25,7 +26,7 @@ export class Transport {
   near = 0;
   over = false;
   pointer: number | undefined;
-  sound?: Sound;
+  sound?: Voice;
   long: Length = { seconds: 1, step: 1 };
   private readonly clock = new Clock();
   private until = 0;
@@ -75,7 +76,7 @@ export class Transport {
     return moving || this.near !== near || this.rise !== rise || (this.now >= 0 && this.lift !== HOVER);
   }
 
-  private revive(sound: Sound, real: number) {
+  private revive(sound: Voice, real: number) {
     if (sound.time !== this.stuck.time) this.stuck = { time: sound.time, since: real };
     else if (real - this.stuck.since > STUCK) {
       this.stuck.since = real;
@@ -97,16 +98,20 @@ export class Transport {
     });
   }
 
+  cue(at: number) {
+    this.now = at;
+    this.lift = 0;
+    this.clear();
+    this.clock.jump(at, second());
+    this.stuck = { time: at, since: second() };
+  }
+
   start() {
     const { sound, clock } = this;
     if (!sound) return;
-    this.now = -LEAD;
-    this.lift = 0;
-    this.clear();
+    this.cue(-LEAD);
     sound.rewind();
-    clock.jump(this.now, second());
     clock.hint(this.now, second());
-    this.stuck = { time: this.now, since: second() };
     this.play();
     this.ask();
   }

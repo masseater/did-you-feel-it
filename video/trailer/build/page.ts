@@ -10,6 +10,8 @@ export const held = (name: string, coded: string) => {
 
 export const inline = (code: string) => "<script>" + code.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--") + "</script>";
 
+export const linksOf = (places: Record<string, string>) => Object.fromEntries(Object.entries(places).map(([name, place]) => ['href="#' + name + '"', place ? 'href="' + place + '"' : ""]));
+
 export const filled = (html: string, parts: Record<string, string>) => {
   let page = html;
   for (const [from, to] of Object.entries(parts)) {

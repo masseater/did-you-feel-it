@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { filled, held, inline, MODULE } from "./page.ts";
+import { filled, held, inline, linksOf, MODULE } from "./page.ts";
 import { CLIPS, coded, flags, HOME, pack, SCORE } from "./rig.ts";
 import { find, SHARED } from "./score.ts";
 import { tapeOf } from "./tape.ts";
@@ -12,7 +12,7 @@ const known = existsSync(HOME + "dist/links.json") ? (JSON.parse(readFileSync(HO
 
 const tape = await tapeOf(music, HOME + "dist/song.mp3");
 const code = await pack("src/player/main.ts", { small: true });
-const links = Object.fromEntries((["album", "video"] as const).map((name) => ['href="#' + name + '"', text(name, known[name] ?? "") ? 'href="' + text(name, known[name] ?? "") + '"' : ""]));
+const links = linksOf({ album: text("album", known["album"] ?? ""), video: text("video", known["video"] ?? "") });
 const html = filled(readFileSync(HOME + "index.html", "utf8"), {
   ' data-song="dist/song.mp3"': ' data-song="song.mp3" data-mark="' + tape.mark + '"',
   [MODULE]: [held("trailer.bin", coded(SCORE)), held("clips.bin", coded(CLIPS)), inline(code)].join("\n"),

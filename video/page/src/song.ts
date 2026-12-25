@@ -9,7 +9,6 @@ import { layoutOf, type Layout } from "../../trailer/src/shots.ts";
 import { SongCamera } from "./camera.ts";
 import { crowdOf, groundOf, knocksOf, titleOf, wordsOf } from "./marks.ts";
 import { SongPath, Tune } from "./sheet.ts";
-import type { Song } from "./songs.ts";
 
 const BELOW = 74;
 
@@ -21,9 +20,9 @@ export class SongSheet {
     readonly scroll: Scroll,
   ) {}
 
-  static *build(bench: Bench, score: Score, moves: Moves, song: Song, line: number): Generator<void, SongSheet> {
+  static *build(bench: Bench, score: Score, moves: Moves, line: number): Generator<void, SongSheet> {
     const tune = new Tune(score, line);
-    const path = new SongPath(tune, song);
+    const path = new SongPath(tune);
     const { trace: spoken, spans } = wordsOf(tune, path);
     yield;
     const { trace, heavy } = groundOf(tune, path);
@@ -34,7 +33,7 @@ export class SongSheet {
       yield;
       made = making.next();
     }
-    const title = titleOf(tune, path, song.fact);
+    const title = titleOf(tune, path);
     const stroke = (from: Trace, pull: (look: Look, table: Table) => Pull | undefined) => {
       const table = bench.table(from);
       return { table, pull: (look: Look) => pull(look, table) };
