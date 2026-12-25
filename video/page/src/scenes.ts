@@ -487,7 +487,7 @@ const ACTS: Record<number, (ground: Ground) => Act[]> = {
   },
   2: ({ tune }) => ["静かな星", "磁場のねじれ", "回復"].map((name) => ({ ...tune.section(name), calm: LOW, play: starlit })),
   0: (ground) => [{ from: 0, to: Infinity, ...piping(ground) }],
-  3: ({ tune }) => [tune.section("drop2"), tune.section("waking")].map((span) => ({ ...span, calm: LOW, play: dreaming(span.from, span.to) })),
+  3: ({ tune }) => [{ ...tune.section("tremor"), calm: LOW, play: PLAYS[3]! }, ...[tune.section("drop2"), tune.section("waking")].map((span) => ({ ...span, calm: LOW, play: dreaming(span.from, span.to) }))],
   4: ({ tune }) => {
     const [night, approach] = [tune.section("night"), tune.section("approach")];
     const play = nearing(night.from + 4, approach.to);
