@@ -13,6 +13,7 @@ export type Report = {
   pass: boolean;
   items: Item[];
   loudness: { integrated: number; shortTermMax: number; momentaryMax: number; truePeakDb: number; masterGainDb: number };
+  stemTrimDb: number;
   sections: Array<{ name: string; sec: number; lufs: number; bands: Record<string, number> }>;
   timing: Array<{ part: string; hits: number; found: number; medianMs: number; jitterMs: number }>;
   clashes: Array<{ sec: number; first: string; second: string; allowed: boolean }>;
@@ -29,6 +30,7 @@ type Input = {
   stem: (name: string) => Stereo;
   masterGainDb: number;
   mp3GainDb: number;
+  stemTrimDb?: number;
 };
 
 const DROP_RANGE: Record<string, readonly [number, number]> = {
@@ -261,6 +263,7 @@ export const check = (input: Input): Report => {
 
   if (song.track > 0) items.push(...checkHand(song, grid, master, input.part));
 
+  const stemTrimDb = Number((input.stemTrimDb ?? 0).toFixed(2));
   const gaps = silentGaps(master, grid.sample(grid.bars * STEPS_PER_BAR));
   const pass = items.every((item) => item.ok);
   const lines = [
@@ -270,7 +273,7 @@ export const check = (input: Input): Report => {
     "  区間ごとの音量: " + rows.map((row) => row.name + " " + row.lufs.toFixed(1)).join("、"),
     ...(gaps.length > 0 ? ["  1秒以上の無音: " + gaps.join("、")] : []),
     ...refused.slice(0, 12).map((clash) => "    " + clash.sec.toFixed(2) + " 秒 " + clash.first + " × " + clash.second),
-    "  マスターへの押し込み " + input.masterGainDb.toFixed(1) + " dB、MP3 の調整 " + input.mp3GainDb.toFixed(2) + " dB",
+    "  マスターへの押し込み " + input.masterGainDb.toFixed(1) + " dB、MP3 の調整 " + input.mp3GainDb.toFixed(2) + " dB、パート別の音声の調整 " + stemTrimDb.toFixed(2) + " dB（全部同じ量）",
   ];
   return {
     track: song.track,
@@ -284,6 +287,7 @@ export const check = (input: Input): Report => {
       truePeakDb: Number(peak.toFixed(2)),
       masterGainDb: Number(input.masterGainDb.toFixed(2)),
     },
+    stemTrimDb,
     sections: rows.map(({ name, sec, lufs, bands }) => ({ name, sec, lufs, bands })),
     timing,
     clashes: clashes.slice(0, 400),

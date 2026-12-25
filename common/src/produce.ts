@@ -86,11 +86,13 @@ const midiParts = (song: Song): MidiPart[] =>
       };
     });
 
+const STEM_CEILING_DB = -1;
+
 const runTasks = async (
   tasks: readonly Task[],
   data: { songPath: string; cache: string; out: string },
-): Promise<void> => {
-  if (tasks.length === 0) return;
+): Promise<number> => {
+  let highestDb = Number.NEGATIVE_INFINITY;
   const queue = [...tasks];
   const size = Math.min(tasks.length, availableParallelism());
   await Promise.all(
@@ -116,6 +118,7 @@ const runTasks = async (
               fail(new Error(done.task.kind + " " + done.task.name + "\n" + done.error));
               return;
             }
+            highestDb = Math.max(highestDb, done.peakDb);
             if (done.task.kind !== "export") {
               console.log(
                 [
@@ -133,6 +136,7 @@ const runTasks = async (
         }),
     ),
   );
+  return highestDb;
 };
 
 export const produce = async (songPath: string): Promise<Report> => {
@@ -162,8 +166,9 @@ export const produce = async (songPath: string): Promise<Report> => {
   await runTasks(stale.map((name) => ({ kind: "part", name })), data);
   const stemNames = Object.keys(song.stems);
   const returnNames = Object.keys(song.returns ?? {});
-  await runTasks(stemNames.map((name) => ({ kind: "stem", name })), data);
-  await runTasks(returnNames.map((name) => ({ kind: "return", name })), data);
+  const stemPeakDb = await runTasks(stemNames.map((name) => ({ kind: "stem", name })), data);
+  const returnPeakDb = await runTasks(returnNames.map((name) => ({ kind: "return", name })), data);
+  const stemTrimDb = Math.min(0, STEM_CEILING_DB - Math.max(stemPeakDb, returnPeakDb));
 
   const premaster: Stereo = stereo(grid.length);
   for (const name of stemNames) mixInto(premaster, readRaw(join(cache, "stem", name + ".f32")), 0);
@@ -188,8 +193,8 @@ export const produce = async (songPath: string): Promise<Report> => {
     rmSync(join(out, "midi"), { recursive: true, force: true });
     await runTasks(
       [
-        ...stemNames.map((name): Task => ({ kind: "export", name: "stem/" + name })),
-        ...returnNames.map((name): Task => ({ kind: "export", name: "return/" + name })),
+        ...stemNames.map((name): Task => ({ kind: "export", name: "stem/" + name, gainDb: stemTrimDb })),
+        ...returnNames.map((name): Task => ({ kind: "export", name: "return/" + name, gainDb: stemTrimDb })),
       ],
       data,
     );
@@ -208,6 +213,7 @@ export const produce = async (songPath: string): Promise<Report> => {
     stem: (name) => readRaw(join(cache, "stem", name + ".f32")),
     masterGainDb: mastered.gainDb,
     mp3GainDb: mp3Gain,
+    stemTrimDb,
   });
   writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
   for (const line of report.lines) console.log(line);

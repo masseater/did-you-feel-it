@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parentPort, Worker, workerData } from "node:worker_threads";
 import { ALBUM, loudness, readWav, SR, tagsOf, toDb, truePeak, waitOf, writeMp3, type Stereo } from "../common/src/index.ts";
+import type { Report } from "../common/src/check.ts";
 import { ORDER, type Entry } from "./order.ts";
 
 type Score = { title: string; bpm: number; durationSec: number };
@@ -53,8 +54,8 @@ const fileName = (track: number, title: string): string => String(track).padStar
 
 const scoreOf = (track: number): Score => {
   const folder = folderOf(track);
-  const report = readJson<{ ok: boolean }>(join(folder, "report.json"));
-  if (!report.ok) throw new Error(String(track) + "曲目の report.json に不合格の項目があります");
+  const report = readJson<Pick<Report, "pass">>(join(folder, "report.json"));
+  if (!report.pass) throw new Error(String(track) + "曲目の report.json に不合格の項目があります");
   return readJson<Score>(join(folder, "events.json"));
 };
 

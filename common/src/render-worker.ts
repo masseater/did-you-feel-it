@@ -6,7 +6,7 @@ import { barsOf, createGrid } from "./score.ts";
 import type { RenderContext, Song } from "./song.ts";
 import { readRaw, writeRaw, writeWav } from "./wav.ts";
 
-export type Task = { kind: "part" | "stem" | "return" | "export"; name: string };
+export type Task = { kind: "part" | "stem" | "return" | "export"; name: string; gainDb?: number };
 export type Done = { task: Task; ms: number; peakDb: number; error?: string };
 
 const { songPath, cache, out } = workerData as { songPath: string; cache: string; out: string };
@@ -73,7 +73,7 @@ const run = (task: Task): Stereo => {
   if (task.kind === "stem") return renderStem(task.name);
   if (task.kind === "return") return renderReturn(task.name);
   const [kind, name] = task.name.split("/");
-  const audio = readRaw(raw(kind ?? "", name ?? ""));
+  const audio = scale(readRaw(raw(kind ?? "", name ?? "")), db(task.gainDb ?? 0));
   writeWav(join(out, "stems", (name ?? "") + ".wav"), audio, 24);
   return audio;
 };
