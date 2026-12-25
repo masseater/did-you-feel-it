@@ -608,7 +608,20 @@ const openVoices = (cycle: number, vel: number): Note[] =>
     ];
   });
 
-export const longVoices: Note[] = [...openVoices(C.open, 0.9), ...lamentVoices(C.lament, 0.86, false), ...lamentVoices(C.loud, 1, true)];
+const everyoneSings = (vel: number): Note[] =>
+  OPEN_CHORDS.slice(0, 6).flatMap(({ bar, bars, still, nine, third }) => {
+    const from = barStep(C.all, bar) + (bar === 0 ? 4 : 0);
+    const until = barStep(C.all, bar + bars) - 0.6;
+    const turn = barStep(C.all, bar + bars - 1, 11);
+    const last = third === 73 ? 74 : third;
+    return [
+      ...still.map((midi): Note => ({ step: from, len: until - from, midi, vel: vel * 0.82, tag: "settle" })),
+      ...(bars === 1 ? [{ step: from, len: turn - from - 0.2, midi: nine, vel, tag: "settle" }] : []),
+      { step: turn, len: until - turn, midi: last, vel, tag: "settle" },
+    ];
+  });
+
+export const longVoices: Note[] = [...openVoices(C.open, 0.9), ...lamentVoices(C.lament, 0.86, false), ...lamentVoices(C.loud, 1, true), ...everyoneSings(1.1)];
 
 const STRING_LAMENT = [
   { still: [42, 49], nine: 56, third: 58 },
@@ -685,8 +698,8 @@ export const WORDS: readonly Word[] = [
   { step: barStep(C.halve, 0, HALVING[0]), line: "not-felt", text: "Not felt.", lift: 0 },
   { step: barStep(C.halve, 0, HALVING[1]), line: "weak", text: "Weak.", lift: 1 },
   { step: barStep(C.halve, 0, HALVING[2]), line: "moderate", text: "Moderate.", lift: -1, endSec: 0.68, roomDb: -4 },
-  { step: barStep(C.halve, 0, HALVING[3]), line: "strong", text: "Strong.", lift: 4 },
-  { step: barStep(C.halve, 0, HALVING[4]), line: "violent", text: "Violent.", lift: 5 },
+  { step: barStep(C.halve, 0, HALVING[3]), line: "strong", text: "Strong.", lift: 2 },
+  { step: barStep(C.halve, 0, HALVING[4]), line: "violent", text: "Violent.", lift: 2 },
   { step: barStep(C.again, 8), line: "how-would-you-describe-the-shaking", text: "How would you describe the shaking?", lift: -4 },
 ];
 

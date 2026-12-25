@@ -1,5 +1,5 @@
 import {
-  automate, barsOf, compress, createGrid, curve, db, defineSong, drive, duck, eq, fade, highpass, hush, knocks, ladder, lowpass, mixInto, needle, noise, normalize, produce, reverb, reverse, scale, seated, seconds, SR, stereo, strokes, sum, svf, vault, voiceLine, width,
+  automate, barsOf, clip, compress, createGrid, curve, db, defineSong, drive, duck, eq, fade, highpass, hush, knocks, ladder, lowpass, mixInto, needle, noise, normalize, produce, reverb, reverse, scale, seated, seconds, SR, stereo, strokes, sum, svf, vault, voiceLine, width,
   type Hit, type Note, type Stereo,
 } from "../../../common/src/index.ts";
 import { cut } from "./bank.ts";
@@ -129,7 +129,8 @@ const opening = (events: readonly Note[]): Float32Array => {
     const beat = (step % 4) / 4;
     const pulses = cycle === C.switch ? (music.swayAt(step) > 0.5 ? 3 : 2) : 0;
     const wobble = pulses === 0 ? 1 : 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(2 * Math.PI * beat * pulses));
-    out[index] = (520 + 700 * swell) * wobble;
+    const bright = cycle === C.drop2 || cycle === C.switch;
+    out[index] = (bright ? 1100 + 1100 * swell : 520 + 700 * swell) * wobble;
   }
   for (const note of events) {
     if (note.glide === true) continue;
@@ -142,6 +143,10 @@ const opening = (events: readonly Note[]): Float32Array => {
   }
   return out;
 };
+
+const forward = automate(grid, [[0, 1], [barStep(C.drop2, 0) - 0.1, 1], [barStep(C.drop2, 0), db(2)], [barStep(C.loud, 0) - 0.1, db(2)], [barStep(C.loud, 0), 1]]);
+
+const behind = automate(grid, [[0, 1], [barStep(C.both, 0) - 0.1, 1], [barStep(C.both, 0), db(-12)], [barStep(C.both, 11, 8), db(-12)], [barStep(C.all, 0), 1]]);
 
 const REESE_LAYERS = [
   { layer: "ff", bow: "down", cents: 0, pan: 0, gain: 1 },
@@ -363,7 +368,7 @@ export default defineSong({
         const ghosts = [C.gather, C.halve].flatMap((cycle) =>
           STATIONS.slice(0, 6).map((station, index): Piece => ({ audio: reverse(texture(station.name)), at: grid.sample(barStep(cycle, 5 + index * 0.7)), gain: 0.18 + index * 0.05, pan: index % 2 === 0 ? -0.6 : 0.6 })),
         );
-        return place([pull(barStep(C.one, 0), 2.5, 0.35), pull(barStep(C.gather, 10), 3.4, 0.7), pull(barStep(C.halve, 10), 4.2, 0.8), pull(barStep(C.lament, 0), 3, 0.4), ...ghosts]);
+        return scale(place([pull(barStep(C.one, 0), 2.5, 0.35), pull(barStep(C.gather, 10), 3.4, 0.7), pull(barStep(C.halve, 10), 4.2, 0.8), pull(barStep(C.lament, 0), 3, 0.4), ...ghosts]), db(15));
       },
     },
     voice: {
@@ -375,13 +380,13 @@ export default defineSong({
   },
   stems: {
     drums: { gain: 0, insert: (audio) => stopped(width(eq(drumBus(audio), [{ kind: "highShelf", hz: 9500, db: 3.5 }]), 0.85)), sends: { room: -16 } },
-    tops: { gain: 3, insert: (audio) => stopped(width(eq(audio, [{ kind: "highShelf", hz: 6500, db: 5 }]), 0.4)), sends: { room: -18 } },
+    tops: { gain: 3, insert: (audio) => stopped(clip(width(eq(audio, [{ kind: "highShelf", hz: 6500, db: 5 }]), 0.4), { ceilingDb: -6, softness: 0.4 })), sends: { room: -18 } },
     sticks: {
       gain: -1.5,
       insert: (audio) => stopped(eq(compress(audio, { thresholdDb: -16, ratio: 4, attackMs: 1.5, releaseMs: 60, makeupDb: 2 }), [{ kind: "bell", hz: 2600, db: -3, q: 1.2 }])),
       sends: { room: -7, hall: -14 },
     },
-    hands: { gain: -5.5, insert: (audio) => stopped(eq(compress(highpass(audio, 42, 24), { thresholdDb: -18, ratio: 3, attackMs: 8, releaseMs: 90, makeupDb: 3 }), [{ kind: "bell", hz: 118, db: -2.5, q: 0.9 }, { kind: "highShelf", hz: 1900, db: 4 }])), sends: { room: -9, hall: -20 } },
+    hands: { gain: -5.5, insert: (audio) => stopped(scale(eq(compress(highpass(audio, 42, 24), { thresholdDb: -18, ratio: 3, attackMs: 8, releaseMs: 90, makeupDb: 3 }), [{ kind: "bell", hz: 118, db: -2.5, q: 0.9 }, { kind: "highShelf", hz: 1900, db: 4 }]), behind)), sends: { room: -9, hall: -20 } },
     bass: {
       gain: -3.5,
       insert: (audio) => {
@@ -403,18 +408,18 @@ export default defineSong({
         const teeth = drive(svf(svf(pushed, "high", 500, 0.7), "low", 4200, 0.7), { shape: "fold", gainDb: 7, trimDb: -13 });
         const joined = highpass(sum(moving, scale(teeth, db(-9))), 96, 24);
         const pressed = compress(joined, { thresholdDb: -18, ratio: 4, attackMs: 6, releaseMs: 80, makeupDb: 4 });
-        return stopped(scale(eq(pressed, [{ kind: "bell", hz: 320, db: -2, q: 0.9 }]), duck(grid, [...kick, ...snare], { depthDb: 3.5, releaseMs: 80 })));
+        return stopped(scale(scale(eq(pressed, [{ kind: "bell", hz: 320, db: -2, q: 0.9 }]), duck(grid, [...kick, ...snare], { depthDb: 3.5, releaseMs: 80 })), forward));
       },
       sends: { room: -22 },
     },
     sub: {
       gain: -9,
-      insert: (audio) => stopped(scale(lowpass(drive(audio, { shape: "tanh", gainDb: 3, trimDb: -2 }), 260, 24), duck(grid, kick, { depthDb: 7, holdMs: 30, releaseMs: 80 }))),
+      insert: (audio) => stopped(scale(lowpass(drive(audio, { shape: "tanh", gainDb: 3, trimDb: -2 }), 260, 24), duck(grid, kick, { depthDb: 14, holdMs: 50, releaseMs: 140 }))),
     },
     choir: {
       gain: -4.5,
       insert: (audio) =>
-        stopped(eq(highpass(drive(compress(audio, { thresholdDb: -22, ratio: 3, attackMs: 5, releaseMs: 90, makeupDb: 4 }), { shape: "soft", gainDb: 3, trimDb: -2 }), 260, 24), [{ kind: "bell", hz: 3000, db: 3, q: 0.8 }])),
+        stopped(scale(eq(highpass(drive(compress(audio, { thresholdDb: -22, ratio: 3, attackMs: 5, releaseMs: 90, makeupDb: 4 }), { shape: "soft", gainDb: 3, trimDb: -2 }), 260, 24), [{ kind: "bell", hz: 3000, db: 3, q: 0.8 }]), behind)),
       sends: { hall: -9, room: -14 },
     },
     chorus: {
@@ -427,7 +432,7 @@ export default defineSong({
       insert: (audio) => stopped(scale(highpass(audio, withSub(170, 45), 24), duck(grid, [...kick, ...snare], { depthDb: 2.5, releaseMs: 120 }))),
       sends: { hall: -9 },
     },
-    zither: { gain: -3, insert: (audio) => stopped(eq(compress(audio, { thresholdDb: -20, ratio: 3, attackMs: 3, releaseMs: 90, makeupDb: 4 }), [{ kind: "highShelf", hz: 4000, db: 3 }])), sends: { room: -12, hall: -14 } },
+    zither: { gain: -3, insert: (audio) => stopped(scale(eq(compress(audio, { thresholdDb: -20, ratio: 3, attackMs: 3, releaseMs: 90, makeupDb: 4 }), [{ kind: "highShelf", hz: 4000, db: 3 }]), behind)), sends: { room: -12, hall: -14 } },
     quake: { gain: -4, insert: emptied },
     hand: { gain: -3, sends: { room: -14 } },
     air: { gain: -26, insert: (audio) => scale(emptied(audio), hush(grid, [202], { from: 6, until: 100 })), sends: { hall: -10 } },
