@@ -125,7 +125,7 @@ export const iceberg = (midi: number, sec: number): Stereo => {
   const overlap = Math.min(1.2, piece / 3);
   const out = stereo(seconds(sec));
   let place = 0;
-  for (let start = 0; start < sec - 0.05; start += piece - overlap) {
+  for (let start = 0; start < sec - overlap; start += piece - overlap) {
     const fromSec = PURE[place % PURE.length]!;
     const length = seconds(Math.min(piece, sec - start));
     const rate = new Float32Array(length);

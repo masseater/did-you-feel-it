@@ -127,7 +127,7 @@ export const crash = byTime(
   [64, 140, 177].flatMap((bar) => hits("....X", { bar })),
 );
 
-const CUTS = ["0.2.4.6789abc.ef", "0.2.4.67.9abc.ef", "0.2.4.6789a.c.ef", "0.2.4.67ab9ac.cc"] as const;
+const CUTS = ["0.2.4.6789abc.ef", "0.2.4.67.9abc.ef", "0.2.4.6789a.c.ef", "0.2.4.67ab9ae.ee"] as const;
 const chops = (fromBar: number, toBar: number): Hit[] =>
   Array.from({ length: toBar - fromBar }, (_, bar) =>
     [...CUTS[bar % 4]!].flatMap((symbol, step): Hit[] =>
@@ -183,16 +183,16 @@ const twoHits = (bar: number, top: Top, pickup: boolean): Note[] => {
 
 const PACKETS = "C#2! . C#2 . . C#2 . . . . C#2! . . C#2 . .";
 const LOWER = "C#2! . C#2 . . C#2 . . . . B1! . . B1 . .";
+const TO_E = "C#2! . C#2 . . C#2 . . . . E2! . . E2 . .";
 const threeHits = (bar: number, top: Top): Note[] =>
   byTime(
     landing(bar),
     notes(". . . . . . . . . . C#2! . . C#2 . .", { bar }),
     notes(PACKETS, { bar: bar + 1 }),
-    notes(LOWER, { bar: bar + 2 }),
+    notes(bar >= 169 ? TO_E : LOWER, { bar: bar + 2 }),
     notes("C#2! . C#2 . . C#2 . . . . . . . . . .", { bar: bar + 3 }),
     strain(bar + 3, top),
   );
-const TO_E = "C#2! . C#2 . . C#2 . . . . E2! . . E2 . .";
 
 const firstTops: ReadonlyArray<readonly [bar: number, top: Top, pickup: boolean]> = [
   [44, "D2", false],
@@ -290,7 +290,7 @@ export const drone = byTime(
   held("A2+E3", 88, 31.75),
   held("C#3+G#3", 140, 12, 0.6),
   held("C#3+G#3", 169, 15, 0.6),
-  held("E2+B2", 184, 14),
+  held("E2+B2", 184, 13.5),
 );
 
 const STROKE = 2;

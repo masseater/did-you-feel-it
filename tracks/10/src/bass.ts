@@ -186,7 +186,7 @@ export const groan = (shape: Groan): Stereo => {
   const moving = phaser(drive(normalize(mix), { shape: "tanh", gainDb: 9 }), { center, stages: 6, feedback: 0.45, mix: 0.5 });
   const filtered = ladder(moving, opening, { resonance: 0.22, drive: 1.4 });
   const body = eq(throughShelf(normalize(filtered), 0.3), [
-    { kind: "lowCut", hz: 90, slope: 24 },
+    { kind: "lowCut", hz: 180, slope: 24 },
     { kind: "bell", hz: 700, db: 4, q: 0.7 },
   ]);
   return fade(normalize(drive(normalize(body), { shape: "tanh", gainDb: 7, bias: 0.1 }), -1), 0.03, 0.02);

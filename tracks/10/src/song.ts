@@ -338,7 +338,7 @@ export default defineSong({
         const out = stereo(grid.length);
         const train = normalize(raw("train"));
         const wind = eq(train, [{ kind: "lowCut", hz: 240, slope: 24 }]);
-        for (const bar of [2, 90, 106, 186]) mixInto(out, fade(slice(wind, 0, seconds(19)), 3, 4), grid.sample(at(bar)), { gain: db(-10), pan: bar % 4 === 2 ? 0.4 : -0.4 });
+        for (const bar of [2, 90, 106, 186]) mixInto(out, fade(slice(wind, 0, seconds(bar === 186 ? 15 : 19)), 3, 4), grid.sample(at(bar)), { gain: db(-10), pan: bar % 4 === 2 ? 0.4 : -0.4 });
         return out;
       },
     },
@@ -406,7 +406,7 @@ export default defineSong({
       insert: (audio) => staged(scale(width(audio, 0.75), duck(grid, strikes, { depthDb: 5, releaseMs: 90 }))),
       sends: { room: -23 },
     },
-    groan: { gain: -15, insert: (audio) => yielding(cut(scale(audio, duck(grid, byTime(strikes, score.stabs), { depthDb: 9, releaseMs: 130 })))), sends: { room: -22 } },
+    groan: { gain: -8, insert: (audio) => yielding(cut(scale(audio, duck(grid, byTime(strikes, score.stabs), { depthDb: 9, releaseMs: 130 })))), sends: { room: -22 } },
     sub: { gain: -6, insert: (audio) => staged(scale(audio, duck(grid, score.kick, { depthDb: 8, releaseMs: 100 }))) },
     slip: { gain: -5.5, insert: (audio) => cut(scale(audio, duck(grid, strikes, { depthDb: 4, releaseMs: 70 }))), sends: { cave: -14 } },
     impact: { gain: -4, insert: cut, sends: { cave: -10 } },

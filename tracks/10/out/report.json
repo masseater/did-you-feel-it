@@ -16,12 +16,12 @@
     {
       "name": "直流の偏り",
       "ok": true,
-      "value": "-63 dB"
+      "value": "-64 dB"
     },
     {
       "name": "統合ラウドネス",
       "ok": true,
-      "value": "-8.02 LUFS（目標 -8.0）"
+      "value": "-8.03 LUFS（目標 -8.0）"
     },
     {
       "name": "打点 kick",
@@ -61,7 +61,7 @@
     {
       "name": "打点 breaks",
       "ok": true,
-      "value": "721/721 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+      "value": "721/721 打、中央値 1.0 ms、ばらつき 1.0 ms"
     },
     {
       "name": "打点 fill",
@@ -106,12 +106,12 @@
     {
       "name": "帯域の釣り合い（slip2）",
       "ok": true,
-      "value": "sub -6.3、bass -4.6、lowMid -8.5、mid -7.5、highMid -12.8、presence -15.1、air -16.4"
+      "value": "sub -6.3、bass -4.6、lowMid -8.5、mid -7.7、highMid -12.9、presence -15.2、air -16.6"
     },
     {
       "name": "100 Hz 以下の広がり",
       "ok": true,
-      "value": "-32.4 dB"
+      "value": "-32.5 dB"
     },
     {
       "name": "左右の相関",
@@ -160,18 +160,18 @@
     }
   ],
   "loudness": {
-    "integrated": -8.02,
-    "shortTermMax": -5.12,
-    "momentaryMax": -3.92,
+    "integrated": -8.03,
+    "shortTermMax": -5.24,
+    "momentaryMax": -3.91,
     "truePeakDb": -1.1,
-    "masterGainDb": 5.74
+    "masterGainDb": 5.69
   },
   "stemTrimDb": 0,
   "sections": [
     {
       "name": "intro",
       "sec": 0,
-      "lufs": -11.8,
+      "lufs": -11.9,
       "bands": {
         "sub": -15,
         "bass": -2.5,
@@ -199,9 +199,9 @@
     {
       "name": "build1",
       "sec": 44.39,
-      "lufs": -11.2,
+      "lufs": -11.3,
       "bands": {
-        "sub": -20.4,
+        "sub": -20.5,
         "bass": -6.5,
         "lowMid": -6.6,
         "mid": -4.9,
@@ -241,7 +241,7 @@
     {
       "name": "stickA2",
       "sec": 88.79,
-      "lufs": -7,
+      "lufs": -7.1,
       "bands": {
         "sub": -8.2,
         "bass": -4.3,
@@ -255,7 +255,7 @@
     {
       "name": "break",
       "sec": 122.08,
-      "lufs": -11.8,
+      "lufs": -11.9,
       "bands": {
         "sub": -14.8,
         "bass": -3.1,
@@ -269,7 +269,7 @@
     {
       "name": "build2",
       "sec": 144.28,
-      "lufs": -11.5,
+      "lufs": -11.6,
       "bands": {
         "sub": -31.7,
         "bass": -5.1,
@@ -277,76 +277,76 @@
         "mid": -6.4,
         "highMid": -10,
         "presence": -12.3,
-        "air": -15.4
+        "air": -15.5
       }
     },
     {
       "name": "slip2",
       "sec": 166.47,
-      "lufs": -5.4,
+      "lufs": -5.5,
       "bands": {
         "sub": -6.3,
         "bass": -4.6,
         "lowMid": -8.5,
-        "mid": -7.5,
-        "highMid": -12.8,
-        "presence": -15.1,
-        "air": -16.4
+        "mid": -7.7,
+        "highMid": -12.9,
+        "presence": -15.2,
+        "air": -16.6
       }
     },
     {
       "name": "stickB1",
       "sec": 172.02,
-      "lufs": -6.3,
+      "lufs": -6.4,
       "bands": {
-        "sub": -8.5,
+        "sub": -8.4,
         "bass": -3.9,
-        "lowMid": -8,
-        "mid": -8,
-        "highMid": -12.7,
-        "presence": -13.2,
-        "air": -15.1
+        "lowMid": -7.9,
+        "mid": -8.2,
+        "highMid": -12.8,
+        "presence": -13.3,
+        "air": -15.2
       }
     },
     {
       "name": "build3",
       "sec": 210.87,
-      "lufs": -8.7,
+      "lufs": -8.8,
       "bands": {
-        "sub": -17.5,
-        "bass": -5.5,
-        "lowMid": -7.1,
-        "mid": -5.4,
+        "sub": -17.4,
+        "bass": -5.4,
+        "lowMid": -6.9,
+        "mid": -5.6,
         "highMid": -9.9,
-        "presence": -11.1,
-        "air": -14.1
+        "presence": -11.2,
+        "air": -14.2
       }
     },
     {
       "name": "stickB2",
       "sec": 221.97,
-      "lufs": -6.4,
+      "lufs": -6.2,
       "bands": {
-        "sub": -8.1,
-        "bass": -4.4,
-        "lowMid": -7.6,
-        "mid": -7.5,
-        "highMid": -12.6,
-        "presence": -13.4,
-        "air": -15.5
+        "sub": -8.2,
+        "bass": -4.9,
+        "lowMid": -7.1,
+        "mid": -6.7,
+        "highMid": -12.8,
+        "presence": -14,
+        "air": -16
       }
     },
     {
       "name": "outro",
       "sec": 255.26,
-      "lufs": -8.8,
+      "lufs": -8.9,
       "bands": {
         "sub": -12.3,
         "bass": -3.1,
         "lowMid": -6.8,
-        "mid": -8.1,
+        "mid": -8.2,
         "highMid": -13.3,
-        "presence": -15.2,
+        "presence": -15.1,
         "air": -18.3
       }
     }
@@ -405,8 +405,8 @@
       "part": "breaks",
       "hits": 721,
       "found": 721,
-      "medianMs": -0.5,
-      "jitterMs": 0
+      "medianMs": 1,
+      "jitterMs": 1
     },
     {
       "part": "fill",
@@ -458,8 +458,8 @@
     "10 Two Slips a Day  合格",
     "  ✓ 音割れ: 0 サンプル",
     "  ✓ トゥルーピーク: -1.10 dBTP（上限 -1.0）",
-    "  ✓ 直流の偏り: -63 dB",
-    "  ✓ 統合ラウドネス: -8.02 LUFS（目標 -8.0）",
+    "  ✓ 直流の偏り: -64 dB",
+    "  ✓ 統合ラウドネス: -8.03 LUFS（目標 -8.0）",
     "  ✓ 打点 kick: 293/293 打、中央値 -0.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 snare: 280/280 打、中央値 -0.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 ghost: 408/408 打、中央値 0.0 ms、ばらつき 0.0 ms",
@@ -467,7 +467,7 @@
     "  ✓ 打点 open: 46/46 打、中央値 0.0 ms、ばらつき 0.0 ms",
     "  ✓ 打点 ride: 314/314 打、中央値 -0.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 crash: 16/16 打、中央値 0.0 ms、ばらつき 0.0 ms",
-    "  ✓ 打点 breaks: 721/721 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 breaks: 721/721 打、中央値 1.0 ms、ばらつき 1.0 ms",
     "  ✓ 打点 fill: 54/54 打、中央値 -0.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 clank: 15/15 打、中央値 0.0 ms、ばらつき 0.0 ms",
     "  ✓ 打点 iron: 350/350 打、中央値 0.0 ms、ばらつき 0.0 ms",
@@ -476,8 +476,8 @@
     "  ✓ 打点 knock: 3/3 打、中央値 4.0 ms、ばらつき 0.0 ms",
     "  ✓ 拍の格子から外れた音: 0 個",
     "  ✓ 半音のぶつかり: 0 組（許可済み 0）",
-    "  ✓ 帯域の釣り合い（slip2）: sub -6.3、bass -4.6、lowMid -8.5、mid -7.5、highMid -12.8、presence -15.1、air -16.4",
-    "  ✓ 100 Hz 以下の広がり: -32.4 dB",
+    "  ✓ 帯域の釣り合い（slip2）: sub -6.3、bass -4.6、lowMid -8.5、mid -7.7、highMid -12.9、presence -15.2、air -16.6",
+    "  ✓ 100 Hz 以下の広がり: -32.5 dB",
     "  ✓ 左右の相関: 0.85",
     "  ✓ 発音時刻から離れた鋭い段差: 0 か所",
     "  ✓ 癖 ほどけるフィル: 9 か所のうち、聞こえるのは 9 か所（3か所以上）",
@@ -487,7 +487,7 @@
     "  ✓ 癖 四音の問い: 3 回、最後は 273.8 秒、譜面の高さが周りより 26 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）",
     "  ✓ 癖 揺れてから止まる音: 128 個（8個以上）",
     "  ✓ 癖 針の音: 落ちの穴で 40 小節目 -6 dB、120 小節目 -5 dB（落ちの高域と比べて -18 dB 以上）",
-    "  区間ごとの音量: intro -11.8、beat -10.8、build1 -11.2、slip1 -6.1、stickA1 -7.4、stickA2 -7.0、break -11.8、build2 -11.5、slip2 -5.4、stickB1 -6.3、build3 -8.7、stickB2 -6.4、outro -8.8",
-    "  マスターへの押し込み 5.7 dB、MP3 の調整 -0.18 dB、パート別の音声の調整 0.00 dB（全部同じ量）"
+    "  区間ごとの音量: intro -11.9、beat -10.8、build1 -11.3、slip1 -6.1、stickA1 -7.4、stickA2 -7.1、break -11.9、build2 -11.6、slip2 -5.5、stickB1 -6.4、build3 -8.8、stickB2 -6.2、outro -8.9",
+    "  マスターへの押し込み 5.7 dB、MP3 の調整 -0.20 dB、パート別の音声の調整 0.00 dB（全部同じ量）"
   ]
 }
