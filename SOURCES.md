@@ -30,3 +30,10 @@
 | [10 Two Slips a Day](tracks/10/assets/SOURCES.md) | Big Rusty Drums、Unruly Drums、Virtuosity Drums、Frankensnare、VCSL、Sonic Pi、Freesound（すべて CC0）、NOAA PMEL の氷山と列車の録音（米国政府の著作物）、ウィランズ氷流の地震計の記録 |
 | [11 Every Day Sunday](tracks/11/concept.md#声と素材) | 歌声合成の [CHiAKi v1.8.3](https://huggingface.co/chiakic/chiaki-diffsinger)（Vocal: CHiAKi (DiffSinger)。歌声ファイル単体の再配布はできない）、[BigSoundBank](https://bigsoundbank.com/licenses.html)（CC0）、[FreePats のピアノ](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html)（CC0）、スリランカ、長野県松代、グアムの地震計の記録 |
 | [12 Still Ringing](tracks/12/concept.md#素材) | VCSL、Big Rusty Drums、Unruly Drums、Frankensnare（すべて CC0）、[DRSKit](https://github.com/sfzinstruments/DrumGizmo.DRSKit)（CC BY 4.0）、[OpenAIR の York Minster の残響](https://webfiles.york.ac.uk/OPENAIR/IRs/)（CC BY 4.0）、35日分の地震計の記録、このアルバムの11曲 |
+
+## 映像の素材
+
+人の動きだけが外から取ったデータで、絵、文字、紙の質感はコードが描く。出どころと、求められている表記は次の一覧にある。
+
+- [MV](video/mv/SOURCES.md)
+- [トレーラー、ジャケット、アルバムのページ](video/trailer/SOURCES.md)
