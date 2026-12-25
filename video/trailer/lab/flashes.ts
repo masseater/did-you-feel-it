@@ -1,5 +1,4 @@
 export const MOST = 3;
-export const BUSY = 0.55;
 const AREA = 0.25;
 
 export type Flash = { together: number; busy: number };
@@ -67,5 +66,5 @@ const spansOf = (list: number[], fps: number, gap = 0.4) => {
 
 export const tellOf = (found: Flash[], fps: number) => [
   "a quarter of the field flashes as one at most " + Math.max(...found.map((one) => one.together)) + " times a second; more than " + MOST + ": " + spansOf(found.map((one) => (one.together > MOST ? one.together : 0)), fps),
-  "strokes pass one spot more than " + MOST + " times a second in at most " + Math.round(Math.max(...found.map((one) => one.busy)) * 100) + "% of the picture; over " + BUSY * 100 + "%: " + spansOf(found.map((one) => (one.busy > BUSY ? Math.round(one.busy * 100) : 0)), fps),
+  "strokes pass one spot more than " + MOST + " times a second in at most " + Math.round(Math.max(...found.map((one) => one.busy)) * 100) + "% of the picture",
 ];

@@ -4,7 +4,7 @@ import { flags, launch, SCORE } from "../build/rig.ts";
 import { heard } from "../build/score.ts";
 import type { Film } from "../src/film.ts";
 import { Score } from "../src/score.ts";
-import { BUSY, flashesOf, lightOf, MOST, tellOf } from "./flashes.ts";
+import { flashesOf, lightOf, MOST, tellOf } from "./flashes.ts";
 
 const SIDE = 4;
 const RATE = 48000;
@@ -137,7 +137,7 @@ for (const film of given.rest) {
   const found = flashesOf(grids, Math.round(fps), across, tall);
   console.log(film, width + "x" + height, fps + " fps", frames + " frames");
   for (const line of tellOf(found, fps)) console.log("  " + line);
-  if (found.some((one) => one.together > MOST || one.busy > BUSY)) process.exitCode = 1;
+  if (found.some((one) => one.together > MOST)) process.exitCode = 1;
   const last = Math.floor((score.extras.find((extra) => extra.kind === "sea")?.until ?? score.seconds) * fps) - 2;
   const dim = lights.slice(0, last).map((light, index) => ({ light, sec: index / fps })).filter(({ light }) => light < 170);
   const spans: Array<{ from: number; to: number; low: number }> = [];

@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { REPO } from "../../trailer/build/score.ts";
+import { MOTION } from "../../mv/src/player/words.ts";
 import type { Card } from "../src/card.ts";
 
-const MOTION = "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.";
+const CREDITS = MOTION + " Every line on these sheets is drawn by code from this data and the songs.";
 
 const safe = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
@@ -35,7 +36,7 @@ export const notesOf = (cards: Card[]) => {
     if (title !== cards[index]!.title) throw new Error("the liner notes call song " + (index + 1) + " " + title);
     return article("h2", title, paragraphs(text));
   });
-  return [...pages, article("h1", "Did You Feel It?", '<p class="how">段を押すと、その曲が鳴る。</p>' + paragraphs(head!) + '<p class="thanks" lang="en">' + safe(MOTION) + "</p>")].join("\n");
+  return [...pages, article("h1", "Did You Feel It?", '<p class="how">段を押すと、その曲が鳴る。<br>光と線が速く動く場面がある。</p>' + paragraphs(head!) + '<p class="thanks" lang="en">' + safe(CREDITS) + "</p>")].join("\n");
 };
 
 export const rowsOf = (cards: Card[]) => [...cards.map(({ title }, index) => '<button type="button" aria-label="' + (index + 1) + "曲目 " + safe(title) + ' を再生"></button>'), '<button type="button" aria-label="1曲目から順に再生"></button>'].join("\n");

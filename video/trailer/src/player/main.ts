@@ -1,7 +1,8 @@
 import { LEAD } from "../../../mv/src/player/lead.ts";
 import { Sound } from "../../../mv/src/player/sound.ts";
 import { table } from "../../../mv/src/player/source.ts";
-import { MOTION } from "./front.ts";
+import { CAUTION } from "../../../mv/src/player/words.ts";
+import { CREDITS } from "./front.ts";
 import { Hands } from "./hands.ts";
 import { Player } from "./player.ts";
 import { find, keepAwake, measure, media } from "./room.ts";
@@ -89,5 +90,5 @@ const load = async () => {
   );
 };
 
-find("#said").append(...["Did You Feel It? by Proof Mass. Twelve songs in two minutes.", MOTION].map((text) => Object.assign(document.createElement("p"), { textContent: text })));
+find("#said").append(...["Did You Feel It? by Proof Mass. Twelve songs in two minutes. " + CAUTION, CREDITS].map((text) => Object.assign(document.createElement("p"), { textContent: text })));
 load().catch(failed);

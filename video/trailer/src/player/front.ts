@@ -1,6 +1,7 @@
 import type { Safe } from "../../../mv/src/player/sheet.ts";
 import { lay, pen, type Text } from "../../../mv/src/player/letter.ts";
 import { goMark, ring, songLine, straight, type Span } from "../../../mv/src/player/line.ts";
+import { CAUTION, MOTION } from "../../../mv/src/player/words.ts";
 import type { Song } from "../../../mv/src/song.ts";
 import { Trace } from "../../../mv/stage/src/trace.ts";
 import { clamp, glide, mix } from "../../../mv/stage/src/track.ts";
@@ -19,7 +20,7 @@ type Line = { text: string; size: number; before: number; link?: Link };
 type Row = { text: Text; y: number; step: number; link?: Link };
 type Made = { left: number; right: number; plates: Map<string, Plate>; boxes: Partial<Record<Spot, Box>> };
 
-export const MOTION = "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.";
+export const CREDITS = MOTION + " Every line in the film is drawn by code from this data and the twelve songs.";
 
 const HOME = -1400;
 const FACE = REACH / (REACH - 1);
@@ -28,7 +29,10 @@ const NEAR = 46;
 const WORDS: Record<Page, (tall: boolean) => { above: Line[]; below: Line[] }> = {
   title: (tall) => ({
     above: [{ text: "Proof Mass", size: tall ? 132 : 112, before: 0 }],
-    below: [{ text: "twelve songs in two minutes", size: tall ? 34 : 27, before: 0 }],
+    below: [
+      { text: "twelve songs in two minutes", size: tall ? 34 : 27, before: 0 },
+      { text: CAUTION, size: tall ? 25 : 19, before: tall ? 44 : 30 },
+    ],
   }),
   close: (tall) => ({
     above: [
@@ -38,7 +42,7 @@ const WORDS: Record<Page, (tall: boolean) => { above: Line[]; below: Line[] }> =
     below: [
       { text: "the album", size: tall ? 48 : 36, before: 0, link: "album" },
       { text: "Thirty a Second,\nthe film", size: tall ? 48 : 36, before: tall ? 34 : 16, link: "video" },
-      { text: MOTION, size: tall ? 25 : 19, before: tall ? 60 : 34 },
+      { text: CREDITS, size: tall ? 25 : 19, before: tall ? 60 : 34 },
     ],
   }),
 };

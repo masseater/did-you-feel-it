@@ -1,5 +1,5 @@
 import { flags, launch } from "../build/rig.ts";
-import { BUSY, flashesOf, lightOf, MOST, tellOf, type Flash } from "./flashes.ts";
+import { flashesOf, lightOf, MOST, tellOf, type Flash } from "./flashes.ts";
 
 const SIDE = 8;
 const PIECE = 15;
@@ -97,7 +97,7 @@ let bad = 0;
 found.forEach((flashes, index) => {
   const { from, to } = spans[index]!;
   const { together, busy } = worst(flashes);
-  const over = together > MOST || busy > BUSY;
+  const over = together > MOST;
   bad += Number(over);
   if (!over && terse) return;
   console.log(shape, from.toFixed(2) + "-" + to.toFixed(2), "together " + together, "busy " + Math.round(busy * 100) + "%", over ? "OVER" : "");

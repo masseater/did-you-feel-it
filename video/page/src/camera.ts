@@ -64,10 +64,10 @@ const SHAKEN: Array<{ bar: number } & Pair> = [
   { bar: 32, wide: [0.28, 0.74, 0.22], tall: [0.22, 0.78, 0.26] },
 ];
 
-const FEET: Pair = { wide: [2.8, 0.84, 0.3], tall: [1.9, 0.86, 0.32] };
+const FEET: Pair = { wide: [2.4, 0.84, 0.3], tall: [1.9, 0.86, 0.32] };
 const FACES: Pair = { wide: [2.1, 0.84, -0.16], tall: [1.7, 0.88, 0.3] };
 const HUNG: Array<Pair & { over: true }> = [
-  { wide: [2.8, 0.84, 0.72], tall: [1.7, 0.86, 0.6], over: true },
+  { wide: [2.4, 0.84, 0.72], tall: [1.7, 0.86, 0.6], over: true },
   { wide: [2.1, 0.84, 1.16], tall: [1.4, 0.88, 0.58], over: true },
 ];
 const RISEN = 0.16;
