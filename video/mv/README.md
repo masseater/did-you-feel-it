@@ -39,6 +39,14 @@ npm run film -- --shape tall --workers 4 --out "Thirty a Second (vertical).mp4"
 
 途中で止めても、同じコマンドで続きから描きます。
 
+### 別の機械で続きを描く
+
+```sh
+npm run film -- --shape wide --workers 4 --out "Thirty a Second.mp4" --keep <共有フォルダ>
+```
+
+4秒ごとの区間が、描けたものから共有フォルダにも入ります。
+
 ## 静止画を書き出す
 
 `npm run dev` を動かしたまま、別の端末で書き出します。

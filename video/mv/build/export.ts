@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, resolve } from "node:path";
 import { ALBUM, MAKER, TITLE } from "../src/player/words.ts";
 import { flags, HOME, openFilm, pack, readSong, songFile, summer, type Browser } from "./rig.ts";
 import { openWire } from "./wire.ts";
@@ -18,7 +18,7 @@ const { text, number, on } = flags(process.argv.slice(2));
 const shape = text("shape", "wide");
 const [w, h] = SHAPES[shape] ?? (shape.split("x").map(Number) as [number, number]);
 const fps = number("fps", 60);
-const crf = number("crf", 17);
+const crf = number("crf", 20);
 const workers = number("workers", 1);
 const chunk = number("chunk", 240);
 const preset = text("preset", "medium");
@@ -32,7 +32,10 @@ const high = Math.min(chunks, Math.ceil((number("to", song.seconds) * fps - 1e-6
 const again = on("again");
 const label = shape + "-" + fps + (low > 0 || high < chunks ? "-" + ((low * chunk) / fps).toFixed(0) + "-" + Math.min(song.seconds, (high * chunk) / fps).toFixed(0) : "");
 const out = resolve(text("out", HOME + "dist/film-" + label + ".mp4"));
-const store = HOME + "dist/film/" + w + "x" + h + "-" + fps + (chunk === 240 ? "" : "-" + chunk) + "/";
+const place = w + "x" + h + "-" + fps + (chunk === 240 ? "" : "-" + chunk) + "/";
+const store = HOME + "dist/film/" + place;
+const keep = text("keep", "");
+const depot = keep && resolve(keep) + "/" + place;
 
 const COLOURS = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"];
 const CODING = ["-c:v", "libx264", "-preset", preset, "-crf", String(crf), "-aq-mode", "3", "-profile:v", "high", "-g", String(fps * 2), ...COLOURS];
@@ -44,6 +47,14 @@ const run = (command: string, args: string[], input?: Buffer) => {
   return done.stdout;
 };
 const ffmpeg = (...args: string[]) => run("ffmpeg", ["-v", "error", "-y", ...args]);
+const clear = (folder: string, index: number, except: string) => {
+  for (const old of readdirSync(folder)) if (old.startsWith(String(index).padStart(4, "0") + "-") && old.endsWith(".mp4") && old !== basename(except)) rmSync(folder + old);
+};
+const bring = (from: string, to: string) => {
+  copyFileSync(from, to + ".part");
+  if (statSync(to + ".part").size < statSync(from).size) throw new Error("the copy of " + from + " is not whole");
+  renameSync(to + ".part", to);
+};
 const spell = (seconds: number) => (seconds < 90 ? seconds.toFixed(0) + " s" : seconds < 5400 ? (seconds / 60).toFixed(0) + " min" : (seconds / 3600).toFixed(1) + " h");
 
 const sound = (from: number, to: number) => {
@@ -85,8 +96,11 @@ const record = async (shots: Shot[], code: string) => {
       coder.kill();
       throw error;
     }
-    for (const old of readdirSync(store)) if (old.startsWith(String(shot.index).padStart(4, "0") + "-") && old.endsWith(".mp4")) rmSync(store + old);
     renameSync(part, shot.file);
+    clear(store, shot.index, shot.file);
+    if (!depot) return;
+    bring(shot.file, depot + basename(shot.file));
+    clear(depot, shot.index, shot.file);
   };
   const work = async () => {
     let film: Awaited<ReturnType<typeof openFilm>> | undefined;
@@ -193,6 +207,14 @@ const shots = Array.from({ length: high - low }, (_, order): Shot => {
   const used = scenes.filter((scene: Part) => scene.from <= (first + count) / fps && scene.to >= first / fps).map((scene) => scene.name);
   return { index, first, count, file: store + String(index).padStart(4, "0") + "-" + sum(used, first, count, fps, w, h, CODING, FILTER, renderer) + ".mp4" };
 });
+if (depot) {
+  mkdirSync(depot, { recursive: true });
+  const there = new Set(readdirSync(depot));
+  for (const { file } of again ? [] : shots) {
+    if (existsSync(file) && !there.has(basename(file))) bring(file, depot + basename(file));
+    if (!existsSync(file) && there.has(basename(file))) bring(depot + basename(file), file);
+  }
+}
 const missing = shots.filter((shot) => again || !existsSync(shot.file));
 const total = shots.reduce((sum, shot) => sum + shot.count, 0);
 const from = (low * chunk) / fps;
