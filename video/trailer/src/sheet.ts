@@ -54,6 +54,11 @@ export class Path {
     }
   }
 
+  get speed() {
+    const row = this.score.rows[0]!;
+    return (headOf(row) - EDGE) / (row.from - TOUCH);
+  }
+
   lineOf(sec: number) {
     const { rows } = this.score;
     if (sec < rows[0]!.from) return 0;
@@ -71,7 +76,7 @@ export class Path {
     const knock = knockOf(row);
     const head = headOf(row);
     if (sec < row.from) {
-      if (line === 0) return EDGE + (head - EDGE) * Math.max(0, (sec - TOUCH) / (row.from - TOUCH));
+      if (line === 0) return EDGE + (head - EDGE) * ((sec - TOUCH) / (row.from - TOUCH));
       const start = this.leave(line - 1);
       const t = Math.max(0, (sec - start) / (row.from - start));
       return -SEAM / 2 + (head + SEAM / 2) * (1 - (1 - t) ** 2.2);

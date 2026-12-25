@@ -85,7 +85,7 @@ const kana = (text: string): Word => {
 
 export const wordOf = (text: string, seed: number): Word => {
   if (KANA[text]) return kana(text);
-  const script = write(text, { seed, plain: true });
+  const script = write(text, { seed });
   const strokes: Stroke[] = [];
   let open: { points: Dot[]; from: number; to: number } | undefined;
   const close = () => {

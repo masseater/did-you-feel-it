@@ -44,7 +44,7 @@ export class Closing {
     const starts = title.words!;
     let x = LEFT;
     WORDS.forEach((word, index) => {
-      const script = write(word, { seed: 41 + index * 6, plain: true });
+      const script = write(word, { seed: 41 + index * 6 });
       const from = starts[index]!;
       const to = index < WORDS.length - 1 ? starts[index + 1]! - 0.2 : this.written;
       const place = (px: number, py: number): [number, number] => [x + px * SCALE, BASE + py * SCALE];

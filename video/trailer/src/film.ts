@@ -5,7 +5,7 @@ import { Stage } from "../../mv/stage/src/stage.ts";
 import type { Trace } from "../../mv/stage/src/trace.ts";
 import { mix, smooth } from "../../mv/stage/src/track.ts";
 import { project, type View } from "../../mv/stage/src/view.ts";
-import { gainOf, LAMP, LIGHT, needleSize, thickness } from "../../mv/src/frame.ts";
+import { gainOf, heft, LAMP, LIGHT, needleSize, ridge, thickness } from "../../mv/src/frame.ts";
 import { Closing } from "./closing.ts";
 import { crowdOf, groundLine, knocks, notes, signature, titles } from "./marks.ts";
 import { Outside } from "./outside.ts";
@@ -15,7 +15,7 @@ import { FOOT, Path, ROUND, SEAM, SIZE, TOP, TOUCH, WIDE } from "./sheet.ts";
 import { Camera, layoutOf, REACH, type Layout, type Shot } from "./shots.ts";
 
 type Table = { trace: Trace; points: WebGLTexture };
-type Pull = { width: number; press?: number; last?: number; soft?: number; since?: number };
+type Pull = { width: number; bold?: number; fade?: number; press?: number; last?: number; soft?: number; since?: number };
 
 const VOID = LAMP[3];
 const GLAZE = 0.55;
@@ -64,11 +64,11 @@ export class Film {
     return made;
   }
 
-  draw(now: number, w: number, h: number) {
-    const { stage, closing, outside } = this;
+  draw(now: number, w: number, h: number, lift = 0) {
+    const { stage, closing } = this;
     const { gl } = stage;
-    stage.resize(w, h);
     if (now >= closing.dark) {
+      stage.resize(w, h);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, w, h);
       gl.clearColor(0, 0, 0, 1);
@@ -77,6 +77,14 @@ export class Film {
     }
     const layout = layoutOf(w, h);
     const shot = this.camera.shot(now, layout);
+    this.render(now, layout, lift > 0 ? { ...shot, pen: { ...shot.pen, lift: Math.max(lift, shot.pen?.lift ?? 0) } } : shot);
+  }
+
+  render(now: number, layout: Layout, shot: Shot, extra?: (view: View) => void) {
+    const { stage, closing, outside } = this;
+    const { gl } = stage;
+    const { w, h } = layout;
+    stage.resize(w, h);
     const view: View = { tip: shot.tip, at: shot.at, zoom: shot.zoom, drum: shot.drum, turn: shot.turn, lean: shot.lean, reach: shot.drum ? shot.drum * REACH : 1e6 };
     const moved = (turn: number): View => ({ ...view, at: [view.at[0] - turn * ROUND, view.at[1]] });
     const edges = [0, 1].map((turn) => (shot.flat ? turn * w : seamAt(view, turn * ROUND - SEAM / 2, w)));
@@ -91,21 +99,24 @@ export class Film {
       gl.disable(gl.SCISSOR_TEST);
     };
     stage.begin();
-    strip((turn) => this.marks(now, layout, moved(turn), shot));
+    strip((turn) => {
+      this.marks(now, layout, moved(turn), shot);
+      extra?.(view);
+    });
     const scale = shot.zoom / layout.unit;
     const paper: Paper = {
-      bottom: FOOT,
-      top: TOP,
+      bottom: shot.endless ? -1e6 : FOOT,
+      top: shot.endless ? 1e6 : TOP,
       soft: 34,
       sides: [0, WIDE],
       ash: 0,
-      gain: mix(gainOf(scale), 0.42, smooth(0.35, 0.14, scale)),
+      gain: shot.flat ? mix(gainOf(scale), 0.42, smooth(0.35, 0.14, scale)) : Math.max(0.56, gainOf(scale)),
       lamp: LAMP,
       needle: this.needle(now, layout, scale, shot),
       ...(shot.flat && now > closing.sea ? { glaze: { x: mix(WIDE + 3600, -5200, smooth(closing.sea + 1.5, closing.dark - 0.9, now)), show: GLAZE, far: 1 } } : {}),
     };
     strip((turn) => stage.finish(moved(turn), paper));
-    outside.void(view, stage.size, VOID);
+    if (!shot.endless) outside.void(view, stage.size, VOID);
     if (shot.over) outside.turn(stage.size);
   }
 
@@ -121,8 +132,8 @@ export class Film {
     const since = hit ? now - hit.sec : 1;
     const whip = hit && since < 0.5 ? hit.vel * Math.exp(-since * 15) * Math.sin(since * Math.PI * 2 * 15) : 0;
     const wave = this.score.wave(now);
-    const { lift = smooth(TOUCH, 0, now), show = 1 } = shot.pen ?? {};
-    return { angle: 0.13 + whip * 0.006, scale: needleSize({ ...layout, tip: shot.tip }, scale), lift, show, flex: [wave * 6 + whip * 26, wave * 10 + whip * 34] };
+    const { lift = smooth(TOUCH, 0, now), show = 1, flex = [0, 0] } = shot.pen ?? {};
+    return { angle: 0.13 + whip * 0.006, scale: needleSize({ ...layout, tip: shot.tip }, scale), lift, show, flex: [wave * 6 + whip * 26 + flex[0], wave * 10 + whip * 34 + flex[1]] };
   }
 
   private marks(now: number, layout: Layout, view: View, shot: Shot) {
@@ -130,13 +141,14 @@ export class Film {
     const scale = shot.zoom / layout.unit;
     const thick = thickness(scale);
     const shared = { view, size: stage.size, now, grain: stage.grain.texture };
-    const pull = ({ trace, points }: Table, { width, press = 0.2, last = trace.count, soft = 0, since = 1e9 }: Pull) =>
-      stage.trace.draw({ ...shared, points, first: 0, last, line: { width: width * thick, swing: 1, press, shade: 1 }, soft, liveSince: since });
-    pull(tables.ground, { width: 2.3, press: 0.28, last: Math.min(tables.ground.trace.count, tables.ground.trace.upTo(now) + 1), soft: 90, since: now - 0.6 });
-    pull(tables.title, { width: 4.4 });
-    pull(tables.note, { width: 3.1 });
-    pull(tables.knock, { width: 6, press: 0.28 });
-    if (now > closing.from - 0.01) pull(tables.ink, { width: 9 });
+    const pull = ({ trace, points }: Table, { width, bold = 0, fade = 1, press = 0.2, last = trace.count, soft = 0, since = 1e9 }: Pull) =>
+      stage.trace.draw({ ...shared, points, first: 0, last, line: { ...ridge(scale, width, shot.flat ? 0 : bold, fade), swing: 1, press, shade: 1 }, soft, liveSince: since });
+    const far = shot.flat ? 0 : smooth(0.62, 0.36, scale);
+    pull(tables.ground, { width: mix(2.3, 3.2, far), bold: 6 * Math.max(1, scale) ** 0.7, fade: 1.6, press: 0.28, last: Math.min(tables.ground.trace.count, tables.ground.trace.upTo(now) + 1), soft: 90, since: now - 0.6 });
+    pull(tables.title, { width: 4.4, bold: 6.4, fade: 4 });
+    pull(tables.note, { width: mix(3.1, 4, far), bold: 5, fade: 3 });
+    pull(tables.knock, { width: 6, bold: 10, fade: 3, press: 0.28 });
+    if (now > closing.from - 0.01) pull(tables.ink, { width: 20 / thick });
     if (now > closing.sea) pull(tables.sign, { width: 4.4 });
     const tall = SIZE * 1.75 * shot.zoom;
     const level = tall > 300 ? "near" : tall > 92 ? "far" : "tiny";
@@ -149,7 +161,7 @@ export class Film {
     let loud = false;
     let which: number[] = [];
     const flush = () => {
-      if (which.length) stage.cast.draw({ ...shared, poses, mesh: this.mesh(level, prop), which, ink: { width: thick * (level === "near" ? 1 : (level === "tiny" ? 1.45 : 1.2) * (loud ? 0.7 : 1)), veil: 0.9, press: 0.4 }, light: LIGHT });
+      if (which.length) stage.cast.draw({ ...shared, poses, mesh: this.mesh(level, prop), which, heft: shot.flat || loud ? undefined : heft(crowd.cast, which, now, scale, { most: 0.024 }), ink: { width: thick * (level === "near" ? 1 : (level === "tiny" ? 1.45 : 1.2) * (loud ? 0.7 : 1)), veil: 0.9, press: 0.4 }, light: LIGHT });
       which = [];
     };
     for (let index = 0; index < crowd.cast.count; index++) {

@@ -6,7 +6,7 @@ import type { Row, Score } from "./score.ts";
 import { PITCH, SIZE, type Path } from "./sheet.ts";
 
 export type Cue = { sec: number; strong: boolean };
-export type Shot = { sec: number; line: number; pose: Pose; prop?: Prop; x: number; y: number; flip: number; size: number; bold: number; thin: number; body: number; shade: number; trail: boolean };
+export type Shot = { sec: number; strike: number; line: number; pose: Pose; prop?: Prop; x: number; y: number; flip: number; size: number; bold: number; thin: number; body: number; shade: number; trail: boolean };
 export type Desk = { score: Score; row: Row; line: number; path: Path; moves: Moves };
 
 type Look = { bold?: number; thin?: number; body?: number; shade?: number; size?: number; flip?: number; subs?: number; ahead?: number; up?: number };
@@ -44,6 +44,7 @@ const expose = ({ row, line, path }: Desk, list: Cue[], pick: Pick, look: Look =
       const weight = 0.7 ** sub;
       return {
         sec: at,
+        strike: sec,
         line,
         pose,
         ...(prop ? { prop } : {}),
@@ -111,7 +112,7 @@ const walking = (desk: Desk) => {
   const frames = film(desk, 30, row.drop + row.step * 4, beats);
   return [
     ...expose(desk, beats.slice(0, 1), pick),
-    ...frames.flatMap((cue) => expose(desk, [cue], pick, cue.strong ? { bold: 4, thin: 2.1, body: 0.9, subs: 0 } : { bold: 1.25, thin: 0.95, body: 0.3, shade: 0.72, subs: 0 })),
+    ...frames.flatMap((cue) => expose(desk, [cue], pick, cue.strong ? { bold: 4, thin: 2.1, body: 0.9, subs: 0 } : { bold: 2, thin: 0.95, body: 0.3, shade: 0.72, subs: 0 })),
   ];
 };
 
@@ -236,20 +237,20 @@ const FAN = 13;
 const listening = (desk: Desk) => {
   const { moves, path, row, score } = desk;
   const piled = score.hits(row, ["pile"], { from: row.from - 0.02, to: row.drop }).filter((hit, _, all) => all.filter((other) => Math.abs(other.sec - hit.sec) < 0.02).length === 1);
-  const still = (hit: { sec: number }, who: (typeof CAST)[number], sec: number, lean: number, thin: number, shade: number): Shot => {
+  const still = (hit: { sec: number }, who: (typeof CAST)[number], sec: number, strike: number, lean: number, thin: number, shade: number): Shot => {
     const { pose, prop, lean: away = 0 } = { lean: 0, prop: undefined, ...standing(moves, who, 0) };
     const { x, y } = path.spot(hit.sec);
-    return { sec, line: desk.line, pose: sheared(pose, lean), ...(prop ? { prop } : {}), x: x + (CARRIED - away) * SIZE, y, flip: 1, size: SIZE, bold: thin * 1.3, thin, body: 0, shade, trail: false };
+    return { sec, strike, line: desk.line, pose: sheared(pose, lean), ...(prop ? { prop } : {}), x: x + (CARRIED - away) * SIZE, y, flip: 1, size: SIZE, bold: thin * 1.3, thin, body: 0, shade, trail: false };
   };
   const arriving = piled.flatMap((hit, index) => {
     const who = CAST[CAST.length - piled.length + index];
     if (!who) return [];
     const own = [0.31, 0.77, 0.12, 0.58, 0.9, 0.44, 0.05, 0.66, 0.25, 0.83, 0.5, 0.17][index % 12]!;
     const pace = 0.21 + own * 0.34;
-    const alone = piled.slice(index + 1).map((other) => still(hit, who, other.sec, 0.075 * Math.sin((own + (other.sec - hit.sec) * pace) * Math.PI * 2), 0.9, 0.42));
+    const alone = piled.slice(index + 1).map((other) => still(hit, who, other.sec, hit.sec, 0.075 * Math.sin((own + (other.sec - hit.sec) * pace) * Math.PI * 2), 0.9, 0.42));
     const together = Array.from({ length: FAN }, (_, step) => {
       const since = (step / (FAN - 1)) * 0.52;
-      return still(hit, who, row.drop + since, 0.19 * Math.sin(since * Math.PI * 2 * RING) * 0.5 ** (since * RING), step ? 1.5 : 2.2, step ? 0.8 : 1);
+      return still(hit, who, row.drop + since, row.drop + since, 0.19 * Math.sin(since * Math.PI * 2 * RING) * 0.5 ** (since * RING), step ? 1.5 : 2.2, step ? 0.8 : 1);
     });
     return [...expose(desk, [{ sec: hit.sec, strong: true }], (sec) => standing(moves, who, sec - hit.sec), { bold: 5, thin: 2.6 }), ...alone, ...together];
   });

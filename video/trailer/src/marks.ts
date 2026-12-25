@@ -35,8 +35,8 @@ export const crowdOf = (score: Score, path: Path, moves: Moves) => {
   const crowd = new Crowd();
   score.rows.forEach((row, line) => {
     for (const shot of PLAYS[line]!({ score, row, line, path, moves })) {
-      const { sec, pose, x, y, flip, size, bold, thin, body, shade, trail, prop } = shot;
-      crowd.cast.expose({ pose, x, y, size, flip, birth: sec, until: sec + 0.02, bold, thin, body, shade, fade: 0.3 });
+      const { sec, strike, pose, x, y, flip, size, bold, thin, body, shade, trail, prop } = shot;
+      crowd.cast.expose({ pose, x, y, size, flip, birth: sec, until: sec + 0.02, bold, thin, body, shade, fade: 0.3, group: line, strike });
       crowd.marks.push({ line, trail, loud: bold > 6, ...(prop ? { prop } : {}) });
     }
   });

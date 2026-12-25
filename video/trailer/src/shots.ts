@@ -10,14 +10,14 @@ export const layoutOf = (w: number, h: number): Layout => {
   return { w, h, tall, unit: tall ? w / 1080 : Math.min(w / 1920, h / 1080) };
 };
 
-export type Shot = { tip: [number, number]; at: [number, number]; zoom: number; drum: number; turn: number; lean: number; flat: boolean; over: boolean; pen?: { lift: number; show: number } };
+export type Shot = { tip: [number, number]; at: [number, number]; zoom: number; drum: number; turn: number; lean: number; flat: boolean; over: boolean; endless?: true; pen?: { lift?: number; show?: number; flex?: [number, number] } };
 
 type Frame = [zoom: number, x: number, y: number];
 type When = number | "title" | "knock" | "half";
 type Cut = { when: When; wide: Frame; tall: Frame; over?: true; drum?: number };
 
-const DRUM = 2100;
-const REACH = 5;
+export const DRUM = 2100;
+export const REACH = 5;
 
 const CLOSE: Omit<Cut, "when"> = { wide: [1.34, 0.7, 0.2], tall: [1.9, 0.8, 0.27] };
 
@@ -117,6 +117,8 @@ const HEARD: Cut[] = [
   { when: 48, wide: [0.36, 0.6, 0.25], tall: [0.3, 0.66, 0.3] },
 ];
 
+export const turnOf = (tip: number, w: number, drum: number, zoom: number) => Math.asin(clamp((tip - w / 2) / (drum * zoom), -0.6, 0.6));
+
 const timeOf = (row: Row, when: When) => (when === "title" ? row.from : when === "knock" ? row.knock : when === "half" ? (row.from + row.knock) / 2 : row.drop + row.step * when);
 
 export class Camera {
@@ -168,7 +170,7 @@ export class Camera {
     const spot = path.spot(now);
     let { frame, over, drum } = this.frame(now, line, tall);
     let y = spot.y;
-    if (line === 0 && now < row.from) frame = tall ? [1.75, 0.6, 0.4] : [2.5, 0.6, 0.4];
+    if (line === 0 && now < row.from) frame = tall ? [1.75, 0.72, 0.4] : [2.5, 0.6, 0.4];
     if (line && now < row.from) {
       const enter = path.leave(line - 1);
       const t = smooth(enter, row.from, now);
@@ -178,8 +180,7 @@ export class Camera {
     }
     const zoom = frame[0] * unit;
     const tip: [number, number] = [w * frame[1], h * frame[2]];
-    const turn = Math.asin(clamp((tip[0] - w / 2) / (drum * zoom), -0.6, 0.6));
-    return { tip, at: [spot.x, y], zoom, drum, turn, lean: mix(0.02, 0.09, line / 11), flat: false, over };
+    return { tip, at: [spot.x, y], zoom, drum, turn: turnOf(tip[0], w, drum, zoom), lean: mix(0.02, 0.09, line / 11), flat: false, over };
   }
 
   private ending(now: number, { w, h, tall, unit }: Layout): Shot {
@@ -208,4 +209,3 @@ export class Camera {
   }
 }
 
-export { REACH };
