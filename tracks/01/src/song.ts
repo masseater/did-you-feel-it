@@ -285,7 +285,7 @@ export default defineSong({
         ),
     },
     solo: { stem: "clarinet", kind: "note", events: tunes.solo, render: () => sing(grid, tunes.solo, { seed: "solo", settleDepth: 0.6 }) },
-    question: { stem: "clarinet", kind: "note", events: tunes.question, render: () => wonder(grid, tunes.question) },
+    question: { stem: "clarinet", kind: "note", events: tunes.question, render: () => scale(wonder(grid, tunes.question), inDb(grid, bump(at(214), at(215), 7))) },
     gasp: { stem: "clarinet", kind: "fx", render: () => inhales(grid, gasps) },
     riff: {
       stem: "clarinet",
@@ -303,7 +303,8 @@ export default defineSong({
       events: tunes.second,
       render: () =>
         sum(
-          scale(peck(grid, tunes.parting, { seed: "second", lengthSec: 0.26, decaySec: 0.16, cents: 6, pan: () => SEATS.second }), inDb(grid, [[at(176), 3], [at(184), 2]])),
+          scale(lead(tunes.parting, "second/parting", 0.3, SEATS.second), db(-1)),
+          peck(grid, tunes.parting, { seed: "second/parting/tongue", lengthSec: 0.2, decaySec: 0.1, cents: 6, pan: () => SEATS.second }),
           scale(lead(tunes.answering, "second", 0.3, SEATS.second), db(1)),
           scale(peck(grid, tunes.answering, { seed: "second/tongue", lengthSec: 0.2, decaySec: 0.1, cents: 6, pan: () => SEATS.second }), db(1.5)),
         ),

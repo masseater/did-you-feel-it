@@ -142,6 +142,15 @@ export type Head = { at: number; edge: number };
 
 const HEARD_FROM = 190;
 
+const PASSED: Partial<Record<BreakName, readonly number[]>> = { think: [1] };
+
+const startOf = (name: BreakName, step: number, onset: Onset): number => {
+  if (PASSED[name]?.includes(step) !== true) return onset.at;
+  const later = bandsOf(name)[0]!.rises.find(({ cell }) => cell * HOP > onset.at + 0.02 * SR);
+  if (later === undefined) throw new Error("次の打がありません: " + name + " " + String(step));
+  return later.cell * HOP + HOP;
+};
+
 const bodyOf = (level: Float64Array, head: number): number => {
   const reach = head + cells(18);
   const full = highest(level, head, reach);
@@ -157,9 +166,10 @@ export const headsOf = (name: BreakName): Array<Head | undefined> => {
   if (known !== undefined) return known;
   const bands = bandsOf(name);
   const heard = loudnessOf(highpass(toMono(breakSource(name)), HEARD_FROM, 24));
-  const list = onsetsOf(name).map((onset): Head | undefined => {
+  const list = onsetsOf(name).map((onset, step): Head | undefined => {
     if (onset === undefined) return undefined;
-    const old = Math.round(onset.at / HOP);
+    const start = startOf(name, step, onset);
+    const old = Math.round(start / HOP);
     const mains = bands.map(({ level }) => highest(level, old - cells(2), old + cells(12)));
     const loudest = Math.max(...mains);
     const near = bands
@@ -171,7 +181,7 @@ export const headsOf = (name: BreakName): Array<Head | undefined> => {
     for (const { cell } of near) if (cell < head && head - cell <= cells(12)) head = cell;
     const edge = near.reduce((first, { cell }) => Math.min(first, cell), head);
     const body = bodyOf(heard, head);
-    return { at: body === old ? onset.at : body * HOP + HOP, edge: edge === old ? onset.at : edge * HOP + HOP };
+    return { at: body === old ? start : body * HOP + HOP, edge: edge === old ? start : edge * HOP + HOP };
   });
   heads.set(name, list);
   return list;
@@ -216,6 +226,7 @@ const sliceFrom = (label: string, name: BreakName, step: number, places: Readonl
   });
 };
 
-export const breakSlice = (name: BreakName, step: number, options: SliceOptions = {}): Stereo => sliceFrom("body", name, step, headsOf(name), options);
+export const breakSlice = (name: BreakName, step: number, options: SliceOptions = {}): Stereo =>
+  sliceFrom(PASSED[name]?.includes(step) === true ? "passed" : "body", name, step, headsOf(name), options);
 
 export const breakLayer = (name: BreakName, step: number, options: SliceOptions = {}): Stereo => sliceFrom("slice", name, step, onsetsOf(name), options);

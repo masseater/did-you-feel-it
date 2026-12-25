@@ -156,16 +156,8 @@ const riffFor = (from: number, to: number): Note[] => {
 
 export const riff: Note[] = byTime(outsideHoles(riffFor(160, 168)), riffFor(176, 184));
 
-const PARTING = [
-  "D4 . . A5 . . D4 . A5 . . D5 . . C5 .",
-  "A3 . . D5 . . A3 . C5 . . D5 . . G5 .",
-  "Bb3 . . F5 . . Bb3 . F5 . . G5 . . F5 .",
-  "Bb3 . . D5 . . Bb3 . C5 . D5 . F5 . Bb5 .",
-  "C5 . . F6 . . C5 . F6 . . D6 . . D6 .",
-  "C5 . . F6 . . C5 . G6 . . F6 . . D6 .",
-  "Bb4 . . F6 . . Bb4 . F6 . . G6 . . F6 .",
-  "Bb4 . . D6 . . Bb4 . C6 . D6 . F6 . G6 .",
-] as const;
+const PARTING =
+  ". . . . A5 - - - | ~G5 - - - - - . . | . . . . Bb5 - - - | ~A5 - ~G5 - - - . . | . . . . C6 - - - | ~A5 - - - - - . . | . . . . Bb5 - - - | ~C6 - ~D6 - ~F6 - . .";
 
 const ANSWERS = [
   "D3 - - ~D4 - - ~A4 - ~C5 - - ~D5 - - ~F5 - | - - ~G5 - - - - - ~A5 - - - - ~G5 ~F5 ~D5",
@@ -173,13 +165,7 @@ const ANSWERS = [
   "F3 - - ~F4 - - ~C5 - ~D5 - - ~F5 - - ~G5 - | - - ~A5 - - - - - ~C6 - - ~D6 - - . .",
 ] as const;
 
-export const parting: Note[] = PARTING.flatMap((text, index) =>
-  notes(text, { bar: 176 + index, tag: "riff" }).map((note, place) => ({
-    ...note,
-    len: 1.5,
-    vel: ramp(index, 0, 7, 0.72, 0.95) * (place % 3 === 0 ? 1 : 0.86),
-  })),
-);
+export const parting: Note[] = line(176, PARTING, 0.9, "hook");
 
 export const answering: Note[] = ANSWERS.flatMap((text, index) => settling(notes(text, { bar: 184 + index * 2, tag: "hook" })));
 
