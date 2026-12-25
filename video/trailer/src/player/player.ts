@@ -16,6 +16,7 @@ const QUIVER = 1.4;
 const SETTLE = 0.2;
 const CAP = 2;
 const BUDGET = 2560 * 1440;
+const PATIENCE = 700;
 
 export type Area = { wide: number; high: number; safe: Safe };
 
@@ -120,8 +121,15 @@ export class Player {
 
   private warm() {
     const film = this.film!;
+    const { gl } = film.stage;
     const { w, h } = layoutOf(Math.round(this.area.wide / 6), Math.round(this.area.high / 6));
-    for (const sec of [...film.camera.cutTimes, film.closing.sea + 2]) film.draw(sec + 0.01, w, h);
+    const pixel = new Uint8Array(4);
+    const until = performance.now() + PATIENCE;
+    for (const sec of [film.closing.sea + 2, ...film.camera.cutTimes]) {
+      film.draw(sec + 0.01, w, h);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      if (performance.now() > until) return;
+    }
   }
 
   private paint(real: number, crisp = false) {
