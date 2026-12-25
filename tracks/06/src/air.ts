@@ -80,7 +80,7 @@ export const nineDays = (length: number): Float32Array => {
 export const sloshPan = (grid: Grid, depth: number): Float32Array => {
   const out = new Float32Array(grid.length);
   for (let index = 0; index < out.length; index += 1) {
-    out[index] = depth * place(index / SR / grid.barSec);
+    out[index] = depth * place(grid.stepOf(index / SR) / 16);
   }
   return out;
 };

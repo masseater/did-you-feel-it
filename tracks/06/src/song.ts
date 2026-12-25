@@ -21,6 +21,8 @@ import {
   reverb,
   scale,
   seated,
+  slice,
+  SR,
   stereo,
   strike,
   strokes,
@@ -62,6 +64,7 @@ import {
   tubaStab,
 } from "./kit.ts";
 import {
+  ASKED,
   ASK_BREAK,
   ASK_LAST,
   ASK_STILL,
@@ -74,6 +77,7 @@ import {
   fillHits,
   GHOST,
   HAT,
+  HEAVY_STRIKES,
   HOLE_END,
   HOLES,
   ICE_TICK,
@@ -82,6 +86,7 @@ import {
   KICK,
   KNOCKS,
   LAST_WRITING,
+  LIGHT_STRIKES,
   place,
   PLAN,
   RECORD_START,
@@ -91,6 +96,8 @@ import {
   SWAY,
   SWAY_NOTES,
   TAIL_SEC,
+  TIDE_STRIKES,
+  TOGETHER,
   TRACK,
   UNDER,
   WRITING,
@@ -126,6 +133,23 @@ const shut = (grid: Grid, from: number, until: number): Float32Array => {
   }
   return out;
 };
+
+const ride = (grid: Grid, points: ReadonlyArray<readonly [step: number, value: number]>): Float32Array =>
+  automate({ ...grid, sec: (step) => grid.sample(step) / SR }, points);
+
+const lifted = (grid: Grid, gainDb: number): Float32Array =>
+  ride(grid, [[TOGETHER.from, 1], [TOGETHER.from + 0.8, db(gainDb)], [TOGETHER.to - 0.2, db(gainDb)], [TOGETHER.to, 1]]);
+
+const emptied = (audio: Stereo, grid: Grid, bar: number, echo: (audio: Stereo) => Stereo): Stereo => {
+  const cut = Math.min(grid.length, Math.max(0, grid.sample(at(bar))));
+  const out = stereo(grid.length);
+  if (cut > 0) mixInto(out, scale(echo(slice(audio, 0, cut)), ride(grid, [[at(bar - 1, 5), 1], [at(bar - 1, 15), 0]])), 0);
+  if (cut < grid.length) mixInto(out, echo(slice(audio, cut)), cut);
+  return out;
+};
+
+const audible = <T extends { step: number; len: number }>(grid: Grid, notes: readonly T[]): T[] =>
+  notes.filter(({ step, len }) => grid.sample(step) < grid.length && grid.sample(step + len) > -SR);
 
 const stillness = (grid: Grid): Float32Array =>
   once("stillness", () =>
@@ -202,7 +226,7 @@ const waves: readonly Wave[] = [
   { step: at(106), bars: 6, side: 1, which: 3, from: 5, gainDb: -4 },
   { step: at(111), bars: 6, side: -1, which: 1, from: 18, gainDb: -4 },
   { step: at(182), bars: 6, side: -1, which: 1, from: 8, gainDb: -6 },
-  { step: at(186), bars: 6, side: 1, which: 2, from: 4, gainDb: -6 },
+  { step: at(186), bars: 2, side: 1, which: 2, from: 4, gainDb: -6 },
 ];
 
 const SPACE: ReadonlyArray<readonly [bar: number, db: number]> = [
@@ -299,7 +323,7 @@ export default defineSong({
           strike(grid, after(farKicks, 184), kickHeavy(), { velocityDb: 20 }),
           scale(strike(grid, after(farSnares, 184), snareHeavy(), { velocityDb: 20 }), db(-2)),
         );
-        const opened = automate(grid, [
+        const opened = ride(grid, [
           [0, 130], [at(12), 150], [at(24), 300], [at(31), 210], [at(96), 1500], [at(99), 320], [at(106), 170], [at(120), 150], [at(126), 260],
           [at(DRUMS_END), 2200], [at(187), 330], [at(192), 130],
         ]);
@@ -312,7 +336,7 @@ export default defineSong({
       events: SUB,
       render: ({ grid }) => {
         const out = stereo(grid.length);
-        for (const note of SUB) mixInto(out, subNote(grid.sec(note.len), note.settling), grid.sample(note.step), { gain: 0.7 + 0.3 * note.vel });
+        for (const note of audible(grid, SUB)) mixInto(out, subNote(grid.sec(note.len), note.settling), grid.sample(note.step), { gain: 0.7 + 0.3 * note.vel });
         return out;
       },
     },
@@ -322,7 +346,7 @@ export default defineSong({
       events: growls,
       render: ({ grid }) => {
         const out = stereo(grid.length);
-        for (const { step, len, timbre, vel } of growls) {
+        for (const { step, len, timbre, vel } of audible(grid, growls)) {
           if (isGrowl(timbre)) mixInto(out, growl(timbre, grid.sec(len), Math.floor(step / 32) % 5), grid.sample(step), { gain: db((vel - 1) * 20) });
         }
         return out;
@@ -334,7 +358,7 @@ export default defineSong({
       events: SWAY_NOTES,
       render: ({ grid }) => {
         const out = stereo(grid.length);
-        for (const { step, len, openings, settling, vel } of SWAY) {
+        for (const { step, len, openings, settling, vel } of audible(grid, SWAY)) {
           mixInto(out, sway(openings, grid.sec(len), grid.stepSec, Math.floor(step / 16) % 4, settling), grid.sample(step), { gain: db((vel - 1) * 20) });
         }
         return out;
@@ -346,7 +370,7 @@ export default defineSong({
       events: horns,
       render: ({ grid }) => {
         const out = stereo(grid.length);
-        for (const { step, len, timbre, vel } of horns) {
+        for (const { step, len, timbre, vel } of audible(grid, horns)) {
           if (isBlast(timbre)) mixInto(out, horn(timbre, grid.sec(len), Math.floor(step / 32) % 4), grid.sample(step), { gain: db((vel - 1) * 20) });
         }
         return out;
@@ -419,8 +443,8 @@ export default defineSong({
         const lengthLow = lengthOf(low.tone);
         const lengthHigh = lengthOf(high.tone);
         const lengthSecond = lengthOf(second.tone);
-        mixInto(out, scale(sum(scale(low.tone, db(-2)), scale(low.octave, db(-10))), level(lengthLow, [[0, 0], [16, -3], [24, -8], [30, -12], [31.5, -14]])), 0);
-        mixInto(out, scale(sum(scale(low.quakes, db(-14)), scale(low.hiss, db(-24))), level(lengthLow, [[0, -8], [2, 0], [24, 0], [30, 2], [31.5, -4]])), 0);
+        mixInto(out, scale(sum(scale(low.tone, db(-2)), scale(low.octave, db(-10))), level(lengthLow, [[0, 0], [16, -3], [24, -8], [30, -12], [31.5, -14]])), grid.sample(0));
+        mixInto(out, scale(sum(scale(low.quakes, db(-14)), scale(low.hiss, db(-24))), level(lengthLow, [[0, -8], [2, 0], [24, 0], [30, 2], [31.5, -4]])), grid.sample(0));
         const start = grid.sample(RECORD_START);
         mixInto(out, scale(sum(scale(high.tone, db(-7)), scale(high.octave, db(-14))), level(lengthHigh, [[0, -24], [2.2, -10], [3.2, 0], [18, 0], [33, -3], [bars, -2]])), start);
         mixInto(out, scale(high.quakes, level(lengthHigh, [[0, -30], [3.2, -20], [11, -14], [27, -11], [bars, -7]])), start);
@@ -528,8 +552,8 @@ export default defineSong({
       insert: (audio, { grid }) =>
         hushed(
           scale(
-            highSlosh(dense(eq(audio, [{ kind: "bell", hz: 190, db: -7, q: 0.7 }, { kind: "highShelf", hz: 5000, db: 5 }]), -5), grid, { split: 220, pan: 0.4, tiltDb: 5.5 }),
-            duck(grid, BIG, { depthDb: 8, holdMs: 25, releaseMs: 65 }),
+            highSlosh(dense(eq(audio, [{ kind: "bell", hz: 190, db: -7, q: 0.7 }, { kind: "highShelf", hz: 5000, db: 5 }]), -5), grid, { split: 220, pan: 0.15, tiltDb: 5.5 }),
+            scale(duck(grid, BIG, { depthDb: 8, holdMs: 25, releaseMs: 65 }), lifted(grid, 1.5)),
           ),
           grid,
         ),
@@ -540,8 +564,14 @@ export default defineSong({
       insert: (audio, { grid }) =>
         hushed(
           scale(
-            highSlosh(dense(eq(audio, [{ kind: "bell", hz: 170, db: -9, q: 0.8 }, { kind: "bell", hz: 460, db: 3.5, q: 0.7 }, { kind: "bell", hz: 950, db: 2, q: 0.7 }, { kind: "highShelf", hz: 1100, db: 6 }]), -4), grid, { split: 220, pan: 0.42, tiltDb: 5.5 }),
-            duck(grid, BIG, { depthDb: 8, holdMs: 25, releaseMs: 65 }),
+            highSlosh(dense(eq(audio, [{ kind: "bell", hz: 170, db: -9, q: 0.8 }, { kind: "bell", hz: 460, db: 3.5, q: 0.7 }, { kind: "bell", hz: 950, db: 2, q: 0.7 }, { kind: "highShelf", hz: 1100, db: 6 }]), -4), grid, { split: 220, pan: 0.15, tiltDb: 5.5 }),
+            scale(
+              scale(duck(grid, BIG, { depthDb: 8, holdMs: 25, releaseMs: 65 }), duck(grid, TIDE_STRIKES, { depthDb: 6, holdMs: 50, releaseMs: 70, early: 10 })),
+              scale(
+                duck(grid, HEAVY_STRIKES, { depthDb: 12, attackMs: 12, holdMs: 90, releaseMs: 70, early: 40 }),
+                duck(grid, LIGHT_STRIKES, { depthDb: 15, attackMs: 12, holdMs: 200, releaseMs: 90, early: 40 }),
+              ),
+            ),
           ),
           grid,
         ),
@@ -552,8 +582,8 @@ export default defineSong({
       insert: (audio, { grid }) =>
         hushed(
           scale(
-            highSlosh(dense(eq(audio, [{ kind: "bell", hz: 180, db: -8.5, q: 0.7 }, { kind: "bell", hz: 1400, db: 2, q: 0.6 }, { kind: "highShelf", hz: 1800, db: 8 }]), -5), grid, { split: 200, pan: 0.4, tiltDb: 5.5 }),
-            duck(grid, BIG, { depthDb: 8, holdMs: 25, releaseMs: 65 }),
+            highSlosh(dense(eq(audio, [{ kind: "bell", hz: 180, db: -8.5, q: 0.7 }, { kind: "bell", hz: 1400, db: 2, q: 0.6 }, { kind: "highShelf", hz: 1800, db: 8 }]), -5), grid, { split: 200, pan: 0.15, tiltDb: 5.5 }),
+            scale(duck(grid, BIG, { depthDb: 8, holdMs: 25, releaseMs: 65 }), lifted(grid, 1.5)),
           ),
           grid,
         ),
@@ -569,7 +599,7 @@ export default defineSong({
               grid,
               { pan: 0.4, tiltDb: 4.5 },
             ),
-            duck(grid, SNARE, { depthDb: 4, releaseMs: 60 }),
+            scale(duck(grid, SNARE, { depthDb: 4, releaseMs: 60 }), lifted(grid, 1)),
           ),
           grid,
         ),
@@ -577,7 +607,7 @@ export default defineSong({
     },
     hull: {
       gain: -3.5,
-      insert: (audio, { grid }) => hushed(scale(slosh(dense(audio, -6), grid, { pan: 0.4, tiltDb: 3.5 }), duck(grid, SNARE, { depthDb: 4, releaseMs: 60 })), grid),
+      insert: (audio, { grid }) => hushed(scale(slosh(dense(audio, -6), grid, { pan: 0.4, tiltDb: 3.5 }), scale(duck(grid, SNARE, { depthDb: 4, releaseMs: 60 }), lifted(grid, 1))), grid),
       sends: { fjord: -10 },
     },
     boom: { gain: -10, insert: (audio, { grid }) => hushed(scale(audio, duck(grid, KICK, { depthDb: 8, releaseMs: 60 })), grid), sends: { fjord: -14 } },
@@ -595,10 +625,13 @@ export default defineSong({
         scale(
           scale(
             scale(
-              eq(reverb(audio, { decaySec: 5.2, size: 1.5, preDelayMs: 42, dampHz: 4200, lowCutHz: 280 }), [{ kind: "bell", hz: 420, db: -3, q: 0.8 }]),
+              eq(
+                emptied(audio, grid, ASKED, (part) => reverb(part, { decaySec: 5.2, size: 1.5, preDelayMs: 42, dampHz: 4200, lowCutHz: 280 })),
+                [{ kind: "bell", hz: 420, db: -3, q: 0.8 }],
+              ),
               duck(grid, BIG, { depthDb: 5, releaseMs: 180 }),
             ),
-            automate(grid, SPACE.map(([bar, value]) => [at(bar), db(value)] as const)),
+            ride(grid, SPACE.map(([bar, value]) => [at(bar), db(value)] as const)),
           ),
           scale(scale(hush(grid, HOLES, { until: HOLE_END, floorDb: -16 }), shut(grid, at(DROPS[0] - 1, 8), at(DROPS[0]))), shut(grid, CONVERGED, at(SECOND))),
         ),

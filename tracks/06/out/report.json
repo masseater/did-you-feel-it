@@ -16,22 +16,22 @@
     {
       "name": "直流の偏り",
       "ok": true,
-      "value": "-80 dB"
+      "value": "-82 dB"
     },
     {
       "name": "統合ラウドネス",
       "ok": true,
-      "value": "-9.20 LUFS（目標 -9.2）"
+      "value": "-9.21 LUFS（目標 -9.2）"
     },
     {
       "name": "打点 kick",
       "ok": true,
-      "value": "233/233 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+      "value": "229/229 打、中央値 -0.5 ms、ばらつき 0.0 ms"
     },
     {
       "name": "打点 snare",
       "ok": true,
-      "value": "129/129 打、中央値 -0.5 ms、ばらつき 0.0 ms"
+      "value": "118/118 打、中央値 -0.5 ms、ばらつき 0.0 ms"
     },
     {
       "name": "打点 ghost",
@@ -81,12 +81,12 @@
     {
       "name": "帯域の釣り合い（drop2-answer）",
       "ok": true,
-      "value": "sub -4.0、bass -6.4、lowMid -9.8、mid -10.4、highMid -10.9、presence -12.7、air -14.0"
+      "value": "sub -4.0、bass -6.3、lowMid -9.8、mid -10.5、highMid -10.9、presence -12.7、air -14.1"
     },
     {
       "name": "100 Hz 以下の広がり",
       "ok": true,
-      "value": "-35.4 dB"
+      "value": "-36.5 dB"
     },
     {
       "name": "左右の相関",
@@ -101,7 +101,7 @@
     {
       "name": "癖 ほどけるフィル",
       "ok": true,
-      "value": "10 か所のうち、聞こえるのは 3 か所（3か所以上）。埋もれている小節: 45（3/6）、63（2/6）、77（3/6）、94（2/6）、141（1/6）、159（0/6）、173（2/6）"
+      "value": "10 か所のうち、聞こえるのは 10 か所（3か所以上）"
     },
     {
       "name": "癖 ノックと待ち",
@@ -121,12 +121,12 @@
     {
       "name": "癖 四音の問い",
       "ok": true,
-      "value": "3 回、最後は 271.3 秒、譜面の高さが周りより 21 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）"
+      "value": "3 回、最後は 271.3 秒、譜面の高さが周りより 22 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）"
     },
     {
       "name": "癖 揺れてから止まる音",
       "ok": true,
-      "value": "78 個（8個以上）"
+      "value": "88 個（8個以上）"
     },
     {
       "name": "癖 針の音",
@@ -135,9 +135,9 @@
     }
   ],
   "loudness": {
-    "integrated": -9.2,
-    "shortTermMax": -6.86,
-    "momentaryMax": -5.22,
+    "integrated": -9.21,
+    "shortTermMax": -6.82,
+    "momentaryMax": -4.72,
     "truePeakDb": -1.1,
     "masterGainDb": 8.31
   },
@@ -188,57 +188,57 @@
     {
       "name": "drop1-straight",
       "sec": 45.99,
-      "lufs": -8.6,
+      "lufs": -8.5,
       "bands": {
-        "sub": -2.9,
+        "sub": -2.8,
         "bass": -9.1,
-        "lowMid": -9.7,
+        "lowMid": -9.8,
         "mid": -9.2,
         "highMid": -12.2,
-        "presence": -13.8,
-        "air": -15.3
+        "presence": -14,
+        "air": -15.5
       }
     },
     {
       "name": "drop1-swell",
       "sec": 68.98,
-      "lufs": -8.3,
+      "lufs": -8.2,
       "bands": {
         "sub": -2.9,
         "bass": -8.8,
         "lowMid": -9.3,
         "mid": -9.4,
         "highMid": -12.6,
-        "presence": -14.4,
-        "air": -15.6
+        "presence": -14.5,
+        "air": -15.8
       }
     },
     {
       "name": "drop1-tide",
       "sec": 91.98,
-      "lufs": -7.8,
+      "lufs": -8,
       "bands": {
-        "sub": -3,
-        "bass": -8.3,
-        "lowMid": -8.9,
-        "mid": -9.6,
-        "highMid": -12.4,
-        "presence": -15.4,
-        "air": -15.9
+        "sub": -2.8,
+        "bass": -8.5,
+        "lowMid": -9,
+        "mid": -9.8,
+        "highMid": -12.8,
+        "presence": -15.8,
+        "air": -16.2
       }
     },
     {
       "name": "drop1-burst",
       "sec": 114.97,
-      "lufs": -8.1,
+      "lufs": -8,
       "bands": {
-        "sub": -3.1,
+        "sub": -3,
         "bass": -8.1,
         "lowMid": -9.8,
         "mid": -10.7,
         "highMid": -11.1,
         "presence": -13.1,
-        "air": -15
+        "air": -15.1
       }
     },
     {
@@ -258,43 +258,43 @@
     {
       "name": "drop2-horn",
       "sec": 183.95,
-      "lufs": -8.1,
+      "lufs": -8,
       "bands": {
         "sub": -3.1,
-        "bass": -7.2,
-        "lowMid": -10.1,
-        "mid": -10.6,
+        "bass": -7.3,
+        "lowMid": -10.3,
+        "mid": -10.7,
         "highMid": -11.8,
-        "presence": -13.7,
-        "air": -14.8
+        "presence": -13.8,
+        "air": -15
       }
     },
     {
       "name": "drop2-answer",
       "sec": 206.95,
-      "lufs": -7.6,
+      "lufs": -7.5,
       "bands": {
         "sub": -4,
-        "bass": -6.4,
+        "bass": -6.3,
         "lowMid": -9.8,
-        "mid": -10.4,
+        "mid": -10.5,
         "highMid": -10.9,
         "presence": -12.7,
-        "air": -14
+        "air": -14.1
       }
     },
     {
       "name": "drop2-both",
       "sec": 229.94,
-      "lufs": -7.7,
+      "lufs": -7.5,
       "bands": {
-        "sub": -4.4,
-        "bass": -6,
-        "lowMid": -9,
-        "mid": -8.3,
-        "highMid": -12.8,
-        "presence": -15.1,
-        "air": -15.3
+        "sub": -3.9,
+        "bass": -6.7,
+        "lowMid": -9.3,
+        "mid": -8.7,
+        "highMid": -11.8,
+        "presence": -14.6,
+        "air": -15.7
       }
     },
     {
@@ -302,28 +302,28 @@
       "sec": 252.93,
       "lufs": -9.6,
       "bands": {
-        "sub": -3.8,
-        "bass": -6.4,
-        "lowMid": -8.8,
-        "mid": -9,
-        "highMid": -13.2,
-        "presence": -15.9,
-        "air": -15.9
+        "sub": -3.5,
+        "bass": -7.1,
+        "lowMid": -9,
+        "mid": -8.8,
+        "highMid": -13,
+        "presence": -15.6,
+        "air": -15.7
       }
     }
   ],
   "timing": [
     {
       "part": "kick",
-      "hits": 233,
-      "found": 233,
+      "hits": 229,
+      "found": 229,
       "medianMs": -0.5,
       "jitterMs": 0
     },
     {
       "part": "snare",
-      "hits": 129,
-      "found": 129,
+      "hits": 118,
+      "found": 118,
       "medianMs": -0.5,
       "jitterMs": 0
     },
@@ -384,10 +384,10 @@
     "06 Nine Days  合格",
     "  ✓ 音割れ: 0 サンプル",
     "  ✓ トゥルーピーク: -1.10 dBTP（上限 -1.0）",
-    "  ✓ 直流の偏り: -80 dB",
-    "  ✓ 統合ラウドネス: -9.20 LUFS（目標 -9.2）",
-    "  ✓ 打点 kick: 233/233 打、中央値 -0.5 ms、ばらつき 0.0 ms",
-    "  ✓ 打点 snare: 129/129 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 直流の偏り: -82 dB",
+    "  ✓ 統合ラウドネス: -9.21 LUFS（目標 -9.2）",
+    "  ✓ 打点 kick: 229/229 打、中央値 -0.5 ms、ばらつき 0.0 ms",
+    "  ✓ 打点 snare: 118/118 打、中央値 -0.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 ghost: 352/352 打、中央値 3.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 fill: 60/60 打、中央値 -0.5 ms、ばらつき 0.0 ms",
     "  ✓ 打点 hat: 1093/1093 打、中央値 -0.5 ms、ばらつき 0.0 ms",
@@ -397,18 +397,18 @@
     "  ✓ 打点 knock: 2/2 打、中央値 1.5 ms、ばらつき 0.0 ms",
     "  ✓ 拍の格子から外れた音: 0 個",
     "  ✓ 半音のぶつかり: 0 組（許可済み 0）",
-    "  ✓ 帯域の釣り合い（drop2-answer）: sub -4.0、bass -6.4、lowMid -9.8、mid -10.4、highMid -10.9、presence -12.7、air -14.0",
-    "  ✓ 100 Hz 以下の広がり: -35.4 dB",
+    "  ✓ 帯域の釣り合い（drop2-answer）: sub -4.0、bass -6.3、lowMid -9.8、mid -10.5、highMid -10.9、presence -12.7、air -14.1",
+    "  ✓ 100 Hz 以下の広がり: -36.5 dB",
     "  ✓ 左右の相関: 0.86",
     "  ✓ 発音時刻から離れた鋭い段差: 0 か所",
-    "  ✓ 癖 ほどけるフィル: 10 か所のうち、聞こえるのは 3 か所（3か所以上）。埋もれている小節: 45（3/6）、63（2/6）、77（3/6）、94（2/6）、141（1/6）、159（0/6）、173（2/6）",
+    "  ✓ 癖 ほどけるフィル: 10 か所のうち、聞こえるのは 10 か所（3か所以上）",
     "  ✓ 癖 ノックと待ち: 32 小節目の 8 個前 差 59 dB、128 小節目の 8 個前 差 57 dB（この曲の待ちは 8、差は 6 dB 以上）",
     "  ✓ 癖 一撃のあとの静止: 32 小節目 15 dB、128 小節目 15 dB（8 dB 以上下がる）",
     "  ✓ 落ちで大きくなる: 32 小節目 +4.0 LU、128 小節目 +5.8 LU（直前の8小節より 2 LU 以上大きい）",
-    "  ✓ 癖 四音の問い: 3 回、最後は 271.3 秒、譜面の高さが周りより 21 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）",
-    "  ✓ 癖 揺れてから止まる音: 78 個（8個以上）",
+    "  ✓ 癖 四音の問い: 3 回、最後は 271.3 秒、譜面の高さが周りより 22 dB 強い（2回以上、最後は曲の終わり、6 dB 以上）",
+    "  ✓ 癖 揺れてから止まる音: 88 個（8個以上）",
     "  ✓ 癖 針の音: 落ちの穴で 32 小節目 -7 dB、128 小節目 -5 dB（落ちの高域と比べて -18 dB 以上）",
-    "  区間ごとの音量: fall -12.9、ring -15.4、gather -12.9、drop1-straight -8.6、drop1-swell -8.3、drop1-tide -7.8、drop1-burst -8.1、nine-days -15.9、drop2-horn -8.1、drop2-answer -7.6、drop2-both -7.7、ebb -9.6",
-    "  マスターへの押し込み 8.3 dB、MP3 の調整 -0.74 dB、パート別の音声の調整 -0.92 dB（全部同じ量）"
+    "  区間ごとの音量: fall -12.9、ring -15.4、gather -12.9、drop1-straight -8.5、drop1-swell -8.2、drop1-tide -8.0、drop1-burst -8.0、nine-days -15.9、drop2-horn -8.0、drop2-answer -7.5、drop2-both -7.5、ebb -9.6",
+    "  マスターへの押し込み 8.3 dB、MP3 の調整 -0.95 dB、パート別の音声の調整 -0.92 dB（全部同じ量）"
   ]
 }

@@ -27,6 +27,8 @@ export const HOLES = [32, 64, 128, 160] as const;
 export const HOLE_END = 8;
 export const STILL = [47, 79, 95, 143, 175] as const;
 export const DRUMS_END = 184;
+export const ASKED = 188;
+export const TOGETHER = { from: at(160, HOLE_END), to: at(173) } as const;
 
 export const DAY_STEPS = 60;
 export const RECORD_START = at(126, 8) - 9 * DAY_STEPS;
@@ -83,6 +85,8 @@ const lengthFor = (timbre: Timbre, start: number, gap: number, hold: number): nu
   return Math.min(2.5, gap, untilBarLine(start) - 0.1);
 };
 
+const tagOf = (timbre: Timbre): string => (SETTLING.has(timbre) ? "settle" : timbre);
+
 const say = (
   bar: number,
   layout: readonly number[],
@@ -103,7 +107,7 @@ const say = (
         len: lengthFor(timbre, start, gap, options.hold ?? 5),
         midi: PITCH[timbre],
         vel: (options.vel ?? 1) * (options.accents?.[count] ?? 1),
-        tag: SETTLING.has(timbre) ? "settle" : timbre,
+        tag: tagOf(timbre),
         timbre,
         count,
       },
@@ -141,7 +145,7 @@ const straight: Beat[] = [
   ...say(40, STRAIGHT, TURN),
   ...say(42, STRAIGHT, BACK),
   ...say(44, STRAIGHT, "ooh piano tuba aah bell - - - -"),
-  ...say(45, [0, 16], "low low"),
+  ...say(45, [0], "low"),
   ...say(47, [0], "boom"),
 ];
 
@@ -158,8 +162,8 @@ const swell: Beat[] = [
 
 const tide: Beat[] = [
   ...say(64, [0], "low"),
-  ...say(72, COMING, "- tuba piano bell pluck drum bell piano -", { vel: 0.8 }),
-  ...say(74, GOING, "- bell pluck drum piano bell tuba drum -", { vel: 0.8 }),
+  ...say(72, COMING, "- tuba piano bell pluck drum bell piano -"),
+  ...say(74, GOING, "- bell pluck drum piano bell tuba drum -"),
   ...say(79, [0], "boom"),
 ];
 
@@ -180,7 +184,7 @@ const horns: Beat[] = [
   ...say(132, STRAIGHT, HORNS_HULL, { scale: 2, hold: 5.4 }),
   ...say(136, STRAIGHT, HORNS, { scale: 2, hold: 5.4 }),
   ...say(140, STRAIGHT, "deep hull wide - - - - - -", { scale: 2, hold: 5.4 }),
-  ...say(141, [0, 16], "deep deep"),
+  ...say(141, [0], "deep"),
   ...say(143, [0], "boom"),
 ];
 
@@ -196,14 +200,32 @@ const answer: Beat[] = [
   ...say(159, [0], "deep"),
 ];
 
+const PARTNER: Partial<Record<Timbre, Timbre>> = { low: "deep", ooh: "short", aah: "deep", yei: "wide", moan: "bray", drum: "hull" };
+
+const together = (bar: number, layout: readonly number[], words: string, hornVel = 0.85): Beat[] => {
+  const beats = say(bar, layout, words, { hold: 2.25 });
+  const partners = beats.flatMap((beat) => {
+    const timbre = PARTNER[beat.timbre];
+    return timbre === undefined ? [] : [{ ...beat, timbre, midi: PITCH[timbre], tag: tagOf(timbre), vel: isBlast(timbre) ? hornVel : 1 }];
+  });
+  return byTime(beats, partners);
+};
+
 const both: Beat[] = [
-  ...say(160, STRAIGHT, "deep - wide short deep short wide short bray", { scale: 2, hold: 2.8 }),
-  ...say(164, STRAIGHT, HORNS_HULL, { scale: 2, hold: 2.8 }),
-  ...say(168, STRAIGHT, HORNS, { scale: 2, hold: 2.8 }),
-  ...say(172, STRAIGHT, "deep hull wide - - - - - -", { scale: 2, hold: 2.8 }),
-  ...say(173, [0, 16], "deep deep"),
+  ...together(160, STRAIGHT, "low - - aah bell pluck yei drum moan"),
+  ...together(162, STRAIGHT, TURN),
+  ...together(164, STRAIGHT, BACK),
+  ...together(166, STRAIGHT, "ooh piano tuba aah bell pluck yei hull bray"),
+  ...together(168, SWELL, "aah drum pluck yei bell tuba ooh piano moan", 1),
+  ...together(170, SWELL, "ooh piano tuba yei bell pluck aah hull bray", 1),
+  ...together(172, STRAIGHT, "ooh piano tuba aah bell - - - -", 1),
+  ...say(173, [0], "deep"),
   ...say(175, [0], "boom"),
 ];
+
+export const HEAVY_STRIKES: readonly Hit[] = both.filter(({ timbre }) => isBlast(timbre)).map(({ step }) => ({ step, vel: 1 }));
+export const LIGHT_STRIKES: readonly Hit[] = both.filter(({ timbre }) => !isBlast(timbre) && !isGrowl(timbre) && timbre !== "boom").map(({ step }) => ({ step, vel: 1 }));
+export const TIDE_STRIKES: readonly Hit[] = tide.filter(({ step }) => step >= at(72) && step < at(76)).map(({ step }) => ({ step, vel: 1 }));
 
 const ebb: Beat[] = [
   ...say(176, STRAIGHT, TURN),
@@ -245,7 +267,9 @@ const SINKING = [1, 0.9, 0.86, 0.8, 0.72, 0.64, 0.56, 0.48, 0.7] as const;
 const ARCHED = [0.45, 0.6, 0.75, 0.9, 1, 0.9, 0.75, 0.6, 0.8] as const;
 const LOOSE = [0, 2, 4, 8, 14, 22] as const;
 const LOOSE_BRIGHT = [1, 0.84, 0.7, 0.58, 0.46, 0.36] as const;
-const OFFBEATS = [1.5, 4.5, 7.5, 10.5, 13.5, 16.5, 19.5, 22.5, 25.5] as const;
+const BEHIND = [1.5, 10.5, 19.5, 25.5] as const;
+const SWELL_BEHIND = [1.5, 9.5, 17.5, 25.5] as const;
+const OPENED = [0.8, 0.86, 0.92, 0.8] as const;
 
 export const SWAY: readonly Sway[] = byTime(
   swayed(54, SWELL, ARCHED, { settles: true }),
@@ -259,13 +283,13 @@ export const SWAY: readonly Sway[] = byTime(
   swayed(74, GOING, SINKING, { settles: true }),
   swayed(76, COMING, RISING, { bars: [0] }),
   swayed(77, LOOSE, LOOSE_BRIGHT),
-  [160, 164, 168].flatMap((bar) => [
-    ...swayed(bar, OFFBEATS, bar === 164 ? SINKING : RISING, { vel: 0.85 }).map((note, turn) =>
-      bar === 160 && turn === 0 ? { ...note, step: at(160, HOLE_END), len: 7.4, openings: [{ at: 2.5, bright: 0.7 }, { at: 5.5, bright: 0.8 }] } : note,
-    ),
-    ...swayed(bar + 2, OFFBEATS, ARCHED, { vel: 0.85, bars: [0] }),
-  ]),
-  swayed(172, OFFBEATS, RISING, { vel: 0.85, bars: [0] }),
+  swayed(160, BEHIND, OPENED, { vel: 0.8 }).map((note, turn) => (turn === 0 ? { ...note, step: at(160, HOLE_END), len: 7.4, openings: [{ at: 2.5, bright: 0.86 }] } : note)),
+  swayed(162, BEHIND, OPENED, { vel: 0.8, bars: [0] }),
+  swayed(164, BEHIND, OPENED, { vel: 0.8 }),
+  swayed(166, BEHIND, OPENED, { vel: 0.8, bars: [0] }),
+  swayed(168, SWELL_BEHIND, OPENED, { vel: 0.8 }),
+  swayed(170, SWELL_BEHIND, OPENED, { vel: 0.8, bars: [0] }),
+  swayed(172, BEHIND, OPENED, { vel: 0.8, bars: [0] }),
 );
 
 export const SWAY_NOTES: readonly Note[] = SWAY.flatMap(({ step, len, vel, openings, settling }) =>
@@ -281,13 +305,15 @@ export const SWAY_NOTES: readonly Note[] = SWAY.flatMap(({ step, len, vel, openi
 export type Low = Note & { tag: string; settling: boolean };
 
 const apart = (notes: readonly Low[]): Low[] =>
-  notes.map((note, index) => ({ ...note, len: Math.min(note.len, (notes[index + 1]?.step ?? Number.POSITIVE_INFINITY) - note.step - 0.2) }));
+  notes
+    .filter((note, index) => notes[index - 1]?.step !== note.step)
+    .map((note, index, kept) => ({ ...note, len: Math.min(note.len, (kept[index + 1]?.step ?? Number.POSITIVE_INFINITY) - note.step - 0.2) }));
 
 export const SUB: readonly Low[] = apart(byTime(
   BEATS.filter((beat) => isGrowl(beat.timbre) || isBlast(beat.timbre)).map(
     ({ step, len, vel, timbre }): Low => ({
       step,
-      len: Math.max(1.4, Math.min(len, untilBarLine(step) - 0.6)),
+      len: Math.max(1.4, Math.min(step >= at(160) && step < TOGETHER.to ? Math.max(len, 4.4) : len, untilBarLine(step) - 0.6)),
       midi: midi("F1"),
       vel,
       tag: SETTLING.has(timbre) ? "settle" : "sub",
@@ -349,7 +375,7 @@ const F3 = midi("F3");
 const F4 = midi("F4");
 export const ASK_BREAK = ask(at(108), F4, { unit: 2, fall: 12, hold: 5, vel: 0.85 });
 export const ASK_STILL = ask(at(143), F4, { unit: 1, fall: 12, hold: 3, vel: 0.8 });
-export const ASK_LAST = ask(at(188), F3, { unit: 2, fall: 12, hold: 6, vel: 0.9 });
+export const ASK_LAST = ask(at(ASKED), F3, { unit: 2, fall: 12, hold: 6, vel: 0.9 });
 
 export type Writing = { step: number; until: number; vel: number };
 
@@ -395,10 +421,10 @@ const extraKicks = (bar: number): readonly (readonly [number, number])[] => {
 export const KICK: readonly Hit[] = everyBar(24, DRUMS_END, (bar) => [
   hit(bar, 0, bar < 32 ? 0.82 : 1),
   ...(bar < 32 ? [] : extraKicks(bar).map(([step, vel]) => hit(bar, step, vel))),
-]).filter(({ step }) => (step < at(30) ? true : step % 16 === 0 ? inDrop(step) : flowing(step)));
+]).filter(({ step }) => step < at(30) || flowing(step));
 
-export const SNARE: readonly Hit[] = everyBar(16, DRUMS_END, (bar) => [hit(bar, 8, bar < 24 ? 0.6 : bar < 32 ? 0.8 : 1)]).filter(({ step }) =>
-  step < at(30) ? true : beating(step),
+export const SNARE: readonly Hit[] = everyBar(16, DRUMS_END, (bar) => [hit(bar, 8, bar < 24 ? 0.6 : bar < 32 ? 0.8 : 1)]).filter(
+  ({ step }) => step < at(30) || flowing(step),
 );
 
 const answering = (bar: number): boolean => bar >= 144 && bar < 160;
@@ -473,5 +499,5 @@ export const UNDER: readonly Hit[] = [
   ...everyBar(1, 24, (bar) => [hit(bar, 0, 0.9), hit(bar, 8, 0.7), ...(bar % 2 === 1 ? [hit(bar, 11, 0.6)] : [])]),
   hit(31, 0, 0.9),
   ...everyBar(96, 126, (bar) => [hit(bar, 0, 0.9), hit(bar, 8, 0.7), ...(bar % 2 === 1 ? [hit(bar, 11, 0.6)] : [])]),
-  ...everyBar(DRUMS_END, 192, (bar) => [hit(bar, 0, 0.9), hit(bar, 8, 0.7), ...(bar % 2 === 1 ? [hit(bar, 11, 0.6)] : [])]),
+  ...everyBar(DRUMS_END, ASKED, (bar) => [hit(bar, 0, 0.9), hit(bar, 8, 0.7), ...(bar % 2 === 1 ? [hit(bar, 11, 0.6)] : [])]),
 ];
