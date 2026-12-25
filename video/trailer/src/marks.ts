@@ -4,7 +4,7 @@ import type { Moves } from "../../mv/stage/src/pose.ts";
 import { Trace } from "../../mv/stage/src/trace.ts";
 import { clamp, smooth } from "../../mv/stage/src/track.ts";
 import { HANG, PLAYS } from "./rows.ts";
-import type { Row, Score } from "./score.ts";
+import { tonics, type Row, type Score } from "./score.ts";
 import type { Closing } from "./closing.ts";
 import { ink, wordOf } from "./pen.ts";
 import { BASE, baseOf, HEAD, headOf, knockOf, LEFT, SWING, TOUCH, WIDE, type Path } from "./sheet.ts";
@@ -147,6 +147,7 @@ export const signal = (score: Score, path: Path, line: number) => {
 };
 
 const VOICE = 62;
+const RINGING = 88;
 
 export const groundLine = (score: Score, path: Path) => {
   const trace = new Trace();
@@ -157,6 +158,7 @@ export const groundLine = (score: Score, path: Path) => {
     const swing = swingOf(score, row);
     const tall = signal(score, path, line);
     const loose = line === 10 ? 0.32 : 1;
+    const rung = row.wait ? Infinity : (tonics(score).at(-1) ?? row.drop) + 0.3;
     const from = line ? path.leave(line - 1) : TOUCH;
     const to = path.leave(line);
     let last = -1e9;
@@ -178,6 +180,13 @@ export const groundLine = (score: Score, path: Path) => {
         last = x;
         stroke++;
         trace.add(x, y, (stroke % 2 ? 1 : -1) * tall(sec, stroke), sec);
+        continue;
+      }
+      if (sec > rung && sec < row.drop - 0.002) {
+        if (x - last < STROKE) continue;
+        last = x;
+        stroke++;
+        trace.add(x, y, (stroke % 2 ? 1 : -1) * (4 + RINGING * clamp((score.loud(sec) - 0.1) / 0.26) ** 1.4) * (0.6 + 0.4 * dice(stroke)) * smooth(rung, rung + 0.4, sec), sec);
         continue;
       }
       if (sec < row.drop - 0.002) {

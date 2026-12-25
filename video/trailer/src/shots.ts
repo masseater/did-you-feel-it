@@ -1,6 +1,6 @@
 import { clamp, glide, mix, smooth } from "../../mv/stage/src/track.ts";
 import type { Closing } from "./closing.ts";
-import type { Row, Score } from "./score.ts";
+import { tonics, type Row, type Score } from "./score.ts";
 import { BASE, baseOf, FOOT, MARGIN, TOP, WIDE, type Path } from "./sheet.ts";
 
 export type Layout = { w: number; h: number; tall: boolean; unit: number };
@@ -14,69 +14,70 @@ export type Shot = { tip: [number, number]; at: [number, number]; zoom: number; 
 
 type Frame = [zoom: number, x: number, y: number];
 type When = number | "title" | "knock" | "half";
-type Cut = { when: When; wide: Frame; tall: Frame; over?: true };
+type Cut = { when: When; wide: Frame; tall: Frame; over?: true; drum?: number };
 
 const DRUM = 2100;
 const REACH = 5;
 
 const CLOSE: Omit<Cut, "when"> = { wide: [1.34, 0.7, 0.2], tall: [1.9, 0.8, 0.27] };
-const AFAR: Omit<Cut, "when"> = { wide: [0.36, 0.5, 0.25], tall: [0.27, 0.5, 0.3] };
 
-const title = (line: number): Cut => ({ when: "title", wide: [0.86 * 0.905 ** line, 0.77, 0.235], tall: [0.52 * 0.93 ** line, 0.8, 0.27] });
+const high = (line: number, low: number) => low + 0.15 * 0.62 ** line;
+const afar = (line: number): Cut => ({ when: "knock", wide: [0.36, 0.5, 0.25], tall: [0.27, 0.5, high(line - 1, 0.3)] });
+const title = (line: number): Cut => ({ when: "title", wide: [0.86 * 0.905 ** line, 0.77, 0.235], tall: [0.52 * 0.93 ** line, 0.8, high(line, 0.27)] });
 
 export const CUTS: Cut[][] = [
   [
     title(0),
     { when: "knock", wide: [4.6, 0.52, 0.44], tall: [3.4, 0.52, 0.42] },
     { when: 0, ...CLOSE },
-    { when: 16, wide: [0.95, 0.66, 0.235], tall: [0.95, 0.74, 0.27] },
+    { when: 16, wide: [0.95, 0.66, 0.235], tall: [0.95, 0.76, 0.33] },
     { when: 32, wide: [2.8, 0.84, 0.32], tall: [2.3, 0.86, 0.34] },
-    { when: 48, wide: [0.7, 0.66, 0.235], tall: [0.6, 0.72, 0.27] },
+    { when: 48, wide: [0.7, 0.66, 0.235], tall: [0.62, 0.74, 0.42] },
   ],
   [
     title(1),
-    { when: "knock", ...AFAR },
+    afar(1),
     { when: 0, ...CLOSE },
     { when: 4, wide: [1.2, 0.8, 0.235], tall: [1.2, 0.86, 0.27] },
     { when: 32, wide: [2.1, 0.84, -0.16], tall: [2.1, 0.88, 0.14] },
-    { when: 48, wide: [0.62, 0.66, 0.235], tall: [0.55, 0.72, 0.27] },
+    { when: 48, wide: [0.62, 0.66, 0.235], tall: [0.56, 0.74, 0.35] },
   ],
   [
     title(2),
-    { when: "knock", ...AFAR },
+    afar(2),
     { when: 0, ...CLOSE },
     { when: 10, wide: [2.7, 0.82, 0.34], tall: [2.3, 0.86, 0.36] },
     { when: 26, wide: [1.05, 0.72, 0.235], tall: [1.05, 0.8, 0.27] },
-    { when: 42, wide: [0.56, 0.66, 0.235], tall: [0.5, 0.72, 0.27] },
+    { when: 42, wide: [0.56, 0.66, 0.235], tall: [0.5, 0.72, 0.31] },
   ],
   [
     title(3),
-    { when: "knock", ...AFAR },
-    { when: 0, wide: [2, 0.74, 0.32], tall: [1.9, 0.84, 0.34] },
-    { when: 10, wide: [1.25, 0.76, 0.235], tall: [1.3, 0.84, 0.27] },
+    afar(3),
+    { when: 0, wide: [2, 0.74, 0.32], tall: [1.3, 0.92, 0.33] },
+    { when: 10, wide: [1.25, 0.76, 0.235], tall: [1.6, 0.88, 0.3] },
     { when: 32, wide: [0.66, 0.7, 0.235], tall: [0.5, 0.76, 0.27] },
   ],
   [
     title(4),
-    { when: "knock", ...AFAR },
-    { when: 0, ...CLOSE },
+    afar(4),
+    { when: 0, wide: CLOSE.wide, tall: [1.62, 0.84, 0.27] },
     { when: 6, wide: [0.95, 0.74, 0.235], tall: [0.95, 0.82, 0.27] },
-    { when: 26, wide: [1.75, 0.84, -0.07], tall: [1.9, 0.86, 0.14] },
+    { when: 26, wide: [1.5, 0.85, -0.01], tall: [1.4, 0.9, 0.2] },
     { when: 35, wide: [0.5, 0.66, 0.235], tall: [0.44, 0.72, 0.27] },
   ],
   [
     title(5),
-    { when: "knock", ...AFAR },
-    { when: 0, ...CLOSE },
+    afar(5),
+    { when: 0, wide: CLOSE.wide, tall: [1.3, 0.86, 0.27] },
     { when: 8, wide: [0.7, 0.72, 0.28], tall: [0.66, 0.8, 0.3] },
     { when: 30, wide: [0.42, 0.62, 0.3], tall: [0.36, 0.68, 0.3] },
   ],
   [
-    { ...title(6), wide: [0.86 * 0.905 ** 6, 0.77, 0.6], tall: [0.52 * 0.93 ** 6, 0.8, 0.56] },
-    { when: "knock", wide: [0.36, 0.5, 0.52], tall: [0.27, 0.5, 0.52] },
-    { when: 0, wide: [1.38, 0.7, 0.775], tall: [1.9, 0.8, 0.73], over: true },
-    { when: 6, wide: [0.8, 0.74, 0.7], tall: [0.75, 0.82, 0.7], over: true },
-    { when: 16, wide: [0.42, 0.62, 0.66], tall: [0.36, 0.7, 0.66], over: true },
+    { ...title(6), wide: [0.86 * 0.905 ** 6, 0.77, 0.46], tall: [0.52 * 0.93 ** 6, 0.8, 0.42] },
+    { when: "knock", wide: [0.36, 0.5, 0.4], tall: [0.27, 0.5, 0.4] },
+    { when: 0, wide: [1.38, 0.7, 0.775], tall: [1.18, 0.86, 0.73], over: true },
+    { when: 6, wide: [0.8, 0.74, 0.7], tall: [0.9, 0.84, 0.68], over: true },
+    { when: 16, wide: [0.46, 0.62, 0.62], tall: [0.44, 0.72, 0.6], over: true },
   ],
   [
     title(7),
@@ -88,29 +89,30 @@ export const CUTS: Cut[][] = [
   [
     title(8),
     { when: "half", wide: [2.6, 0.62, 0.4], tall: [2.3, 0.66, 0.4] },
-    { when: "knock", ...AFAR },
-    { when: 0, ...CLOSE },
+    afar(8),
+    { when: 0, wide: CLOSE.wide, tall: [1.18, 0.86, 0.27] },
     { when: 6, wide: [0.9, 0.74, 0.235], tall: [0.9, 0.82, 0.27] },
     { when: 22, wide: [0.4, 0.62, 0.25], tall: [0.34, 0.68, 0.27] },
   ],
   [
     title(9),
-    { when: 0, ...CLOSE },
+    { when: 0, wide: [1.3, 0.7, 0.12], tall: [1.8, 0.8, 0.23] },
     { when: 4, wide: [2.5, 0.82, 0.34], tall: [2.2, 0.86, 0.36] },
     { when: 20, wide: [0.85, 0.7, 0.235], tall: [0.85, 0.78, 0.27] },
     { when: 42, wide: [0.38, 0.6, 0.25], tall: [0.32, 0.66, 0.27] },
   ],
   [
     title(10),
-    { when: 0, ...CLOSE },
-    { when: 4, wide: [1.12, 0.72, 0.235], tall: [1.1, 0.8, 0.27] },
-    { when: 26, wide: [0.36, 0.58, 0.25], tall: [0.3, 0.64, 0.27] },
+    { when: 0, wide: CLOSE.wide, tall: [1.65, 0.84, 0.27] },
+    { when: 4, wide: [1.12, 0.72, 0.235], tall: [1.1, 0.84, 0.27] },
+    { when: 20, wide: [0.36, 0.58, 0.25], tall: [0.3, 0.64, 0.27] },
   ],
 ];
 
-const PILE: { wide: [Frame, Frame]; tall: [Frame, Frame] } = { wide: [[0.84, 0.72, 0.235], [0.43, 0.76, 0.27]], tall: [[0.62, 0.8, 0.27], [0.285, 0.9, 0.32]] };
+const PILE: { wide: [Frame, Frame]; tall: [Frame, Frame] } = { wide: [[0.72, 0.77, 0.235], [0.36, 0.82, 0.27]], tall: [[0.5, 0.88, 0.27], [0.25, 0.94, 0.34]] };
 const HEARD: Cut[] = [
-  { when: 10, ...CLOSE },
+  { when: 0, wide: [0.56, 1.3, 0.3], tall: [0.33, 1.336, 0.38], drum: 5200 },
+  { when: 10, wide: CLOSE.wide, tall: [1.36, 0.86, 0.27] },
   { when: 28, wide: [0.85, 0.7, 0.235], tall: [0.85, 0.78, 0.27] },
   { when: 48, wide: [0.36, 0.6, 0.25], tall: [0.3, 0.66, 0.3] },
 ];
@@ -125,8 +127,7 @@ export class Camera {
     private readonly path: Path,
     private readonly closing: Closing,
   ) {
-    const last = score.rows.at(-1)!;
-    this.piled = [...new Set(score.hits(last, ["pile"], { from: last.from - 0.02, to: last.drop - 1 }).map((hit) => Math.round(hit.sec * 1e3) / 1e3))].slice(0, 12);
+    this.piled = tonics(score);
   }
 
   get cutTimes() {
@@ -153,7 +154,7 @@ export class Camera {
       return { frame: [glide(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)], over: false, drum: mix(DRUM, 4400, u) };
     }
     const cut = found ?? cuts[0]!;
-    return { frame: tall ? cut.tall : cut.wide, over: cut.over ?? false, drum: DRUM };
+    return { frame: tall ? cut.tall : cut.wide, over: cut.over ?? false, drum: cut.drum ?? DRUM };
   }
 
   private level(line: number) {
@@ -187,7 +188,7 @@ export class Camera {
     const fit = Math.min((w * 0.985) / (WIDE + 2 * MARGIN), (h * 0.965) / (TOP - FOOT + 2 * MARGIN));
     const zoom = glide(near, fit, smooth(closing.sea + 0.1, closing.sea + 1.9, now));
     const pen = closing.pen(now);
-    const here = [(MARGIN + (tall ? 60 : 330)) * near, h * (tall ? 0.34 : 0.25) - BASE * near] as const;
+    const here = [(MARGIN + (tall ? 60 : 330)) * near, h * (tall ? 0.15 : 0.25) - BASE * near] as const;
     const there = [w / 2 - (WIDE / 2) * fit, h / 2 - ((TOP + FOOT) / 2) * fit] as const;
     const from = ([0, 1] as const).map((axis) => {
       const pin = (there[axis] - here[axis]) / (near - fit);

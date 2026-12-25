@@ -10,7 +10,7 @@ const kind = given.text("kind", "jpg");
 const columns = given.number("sheet", 0);
 const cell = given.number("cell", 0);
 const keep = given.on("keep") || !columns;
-const share = given.number("shots", 0);
+const shares = given.text("shots", "").split(",").filter(Boolean).map(Number);
 const [since, until] = [given.number("since", 0), given.number("until", 1e9)];
 const [w, h] = shape === "wide" ? [1920, 1080] : shape === "tall" ? [1080, 1920] : (shape.split("x").map(Number) as [number, number]);
 const seconds = given.rest.flatMap((arg) => {
@@ -21,7 +21,7 @@ const seconds = given.rest.flatMap((arg) => {
 });
 mkdirSync(out, { recursive: true });
 const browser = await launch();
-if (share) {
+if (shares.length) {
   const page = await browser.newPage();
   await page.goto("http://127.0.0.1:5299/trailer/lab/film.html");
   await page.waitForFunction(() => (window as unknown as { done?: boolean }).done === true, null, { timeout: 60000 });
@@ -30,8 +30,10 @@ if (share) {
     return [0.12, ...film.camera.cutTimes, film.closing.dark];
   });
   times.slice(0, -1).forEach((sec, index) => {
-    const at = sec + (times[index + 1]! - sec) * share;
-    if (at >= since && at < until) seconds.push(at);
+    for (const share of shares) {
+      const at = sec + (times[index + 1]! - sec) * share;
+      if (at >= since && at < until) seconds.push(at);
+    }
   });
   await page.close();
 }

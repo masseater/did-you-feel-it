@@ -98,3 +98,8 @@ export class Score {
     return ((this.low[low] ?? 0) * (1 - mix) + (this.low[low + 1] ?? 0) * mix) / 127;
   }
 }
+
+export const tonics = (score: Score) => {
+  const last = score.rows.at(-1)!;
+  return [...new Set(score.hits(last, ["pile"], { from: last.from - 0.02, to: last.drop - 1 }).map((hit) => Math.round(hit.sec * 1e3) / 1e3))].slice(0, 12);
+};
