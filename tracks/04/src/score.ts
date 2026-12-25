@@ -558,6 +558,8 @@ export const hum: Note[] = holed(
   byTime(rocking(8, 30), lullaby(48), lullaby(52), rocking(56, 64), rocking(80, 110), rocking(128, 142), rocking(160, 184), upTo(lullaby(184, 1), 186)),
 );
 
+export const steelEntry: Note[] = holed(settling(legato(hook(HOOK_A, DROP2, 1))));
+
 export const violins: Note[] = holed(
   byTime(
     notes("F#5 - G#5 - B5 - C#6 -", { bar: 152, res: 16, gate: 0.985, vel: 0.85 }),

@@ -96,7 +96,7 @@ const REGIONS: readonly Region[] = [
   [at(20), at(30, 2), 6, [[at(20), -46], [at(26), -20], [at(29, 14), -5], [at(30, 2), -30]]],
   [at(78), at(110, 2), 0, [[at(78), -24], [at(80), 0], [at(84), -5], [at(92), -7], [at(100), -9], [at(106), -3], [at(109, 14), 1], [at(110, 2), -30]]],
   [at(168), at(176), 30, [[at(168), -40], [at(175, 14), -10], [at(176), -30]]],
-  [at(184), at(192, 40), 12, [[at(184), -28], [at(187), -14], [at(190), -18], [at(192, 40), -50]]],
+  [at(184), at(190), 12, [[at(184), -28], [at(187), -14], [at(188, 8), -17], [at(190), -60]]],
 ];
 
 const placed = (grid: Grid): Stereo => {
@@ -195,7 +195,7 @@ export const playKnock = (grid: Grid, events: readonly Hit[]): Stereo => {
       const bar = scale(highpass(pitched(steel, 12), 900, 12), curve([[0, 1], [0.03, 0.4], [0.35, 0.05], [0.8, 0]], lengthOf(pitched(steel, 12))));
       mixInto(touch, bar, seconds(order * 0.0007), { gain: 0.16, pan: (order - 2) * 0.12 });
     });
-    const wood = hand[(index * 5 + 3) % Math.max(1, hand.length)];
+    const wood = hand[(index * 6 + 3) % Math.max(1, hand.length)];
     if (wood !== undefined) mixInto(touch, normalize(wood, -1), 0, { gain: 0.5 });
     mixInto(out, seated(touch, { roomDb: -6 }), grid.sample(hit.step), { gain: 0.9 * hit.vel });
   });
@@ -250,7 +250,7 @@ export const playOcean = (grid: Grid): Stereo => {
   lay("ocean/1", at(0), at(20), 1.5, [[at(0), -60], [at(4), -9], [at(14), -12], [at(20), -60]]);
   lay("ocean/3", at(80), at(97), 0.8, [[at(80), -60], [at(83), -6], [at(92), -8], [at(97), -60]]);
   lay("ocean/2", at(94), at(110, 2), 0.3, [[at(94), -60], [at(98), -9], [at(108), -5], [at(110, 2), -60]]);
-  lay("ocean/1", at(184), at(192, 20), 3, [[at(184), -60], [at(187), -9], [at(190), -13], [at(192, 20), -60]]);
+  lay("ocean/1", at(184), at(190), 3, [[at(184), -60], [at(187), -9], [at(188, 8), -12], [at(190), -60]]);
   return eq(scale(out, waves(grid)), [{ kind: "lowCut", hz: 420, slope: 24 }, { kind: "bell", hz: 3000, db: -3, q: 0.7 }]);
 };
 

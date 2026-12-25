@@ -95,10 +95,16 @@ const steelVoice = (name: keyof typeof score.steelVoices, tone: SteelTone, pan: 
   render: () => chordSteel(playSteelVoice(grid, score.steelVoices[name], tone), pan),
 });
 
-const kickDuck = duck(grid, score.kick, { depthDb: 9, attackMs: 1.5, holdMs: 32, releaseMs: 105 });
+const BREATH = { from: 168, until: 172 } as const;
+const breathing = <T extends { step: number }>(events: readonly T[]): T[] => events.filter(({ step }) => step < at(BREATH.from) || step >= at(BREATH.until));
+const open = windowOf(grid, [[0, at(BREATH.from) - 0.1], [at(BREATH.until) - 0.1, at(score.END + 8)]]);
+const rested = (audio: Float32Array | Stereo): Stereo => scale(toStereo(audio), open);
+const kicks = breathing(score.kick);
+
+const kickDuck = duck(grid, kicks, { depthDb: 9, attackMs: 1.5, holdMs: 32, releaseMs: 105 });
 const snareDuck = duck(grid, score.snare, { depthDb: 3, attackMs: 1.5, holdMs: 20, releaseMs: 90 });
-const pump = duck(grid, byTime(score.kick, score.snare), { depthDb: 4.2, attackMs: 2, holdMs: 30, releaseMs: 170 });
-const gentle = duck(grid, byTime(score.kick, score.snare), { depthDb: 1.8, attackMs: 2, holdMs: 20, releaseMs: 120 });
+const pump = duck(grid, byTime(kicks, score.snare), { depthDb: 4.2, attackMs: 2, holdMs: 30, releaseMs: 170 });
+const gentle = duck(grid, byTime(kicks, score.snare), { depthDb: 1.8, attackMs: 2, holdMs: 20, releaseMs: 120 });
 
 type Ride = ReadonlyArray<readonly [bar: number, levelDb: number]>;
 const riding = (points: Ride): Float32Array => automate(grid, points.map(([bar, levelDb]) => [at(bar), levelDb] as const)).map((value) => db(value));
@@ -167,14 +173,14 @@ export default defineSong({
   sections: plan,
   tailSec: TAIL,
   parts: leveled({
-    kick: { stem: "drums", kind: "drum", events: score.kick, render: () => playKick(grid, score.kick, at(score.DROP2)) },
+    kick: { stem: "drums", kind: "drum", events: kicks, render: () => rested(playKick(grid, score.kick, at(score.DROP2))) },
     snare: { stem: "drums", kind: "drum", events: score.snare, render: () => playSnare(grid, score.snare, at(score.DROP2)) },
     ghost: { stem: "drums", kind: "drum", events: score.ghost, render: () => playGhost(grid, score.ghost) },
     brush: { stem: "drums", kind: "drum", events: score.brush, render: () => playBrush(grid, score.brush) },
-    stick: { stem: "drums", kind: "drum", events: score.stick, render: () => playStick(grid, score.stick) },
+    stick: { stem: "drums", kind: "drum", events: breathing(score.stick), render: () => rested(playStick(grid, score.stick)) },
     fill: { stem: "drums", kind: "drum", events: score.fill, render: () => playFill(grid, score.fill) },
     loopA: { stem: "tops", kind: "drum", events: score.loopA, midiKey: 35, render: () => playLoop(grid, score.LOOP_A, score.loopA, 3) },
-    loopB: { stem: "tops", kind: "drum", events: score.loopB, midiKey: 35, render: () => playLoop(grid, score.LOOP_B, score.loopB, 3) },
+    loopB: { stem: "tops", kind: "drum", events: breathing(score.loopB), midiKey: 35, render: () => rested(playLoop(grid, score.LOOP_B, score.loopB, 3)) },
     loopSide: { stem: "tops", kind: "drum", events: score.loopSide, midiKey: 35, render: () => playSideLoop(grid, score.LOOP_SIDE, score.loopSide, 2) },
     hat: { stem: "tops", kind: "drum", events: score.hat, render: () => playHat(grid, score.hat) },
     openHat: { stem: "tops", kind: "drum", events: score.openHat, render: () => playOpenHat(grid, score.openHat) },
@@ -183,14 +189,14 @@ export default defineSong({
     crash: { stem: "tops", kind: "drum", events: score.crash, render: () => playCrash(grid, score.crash) },
     snap: { stem: "tops", kind: "drum", events: score.snap, midiKey: 39, render: () => playSnap(grid, score.snap) },
     stir: { stem: "tops", kind: "fx", events: score.stir, midiKey: 82, render: () => playStir(grid, score.stir) },
-    bass: { stem: "bass", kind: "note", events: score.bass, render: () => playSub(bassPath(grid, score.bass, bassOptions), windowOf(grid, FLOOR)) },
+    bass: { stem: "bass", kind: "note", events: breathing(score.bass), render: () => rested(playSub(bassPath(grid, score.bass, bassOptions), windowOf(grid, FLOOR))) },
     bassWarm: {
       stem: "bass",
       kind: "fx",
-      render: () => scale(playWarmBass(bassPath(grid, score.bass, bassOptions)), windowOf(grid, WARM)),
+      render: () => rested(scale(playWarmBass(bassPath(grid, score.bass, bassOptions)), windowOf(grid, WARM))),
     },
-    bassWood: { stem: "bass", kind: "fx", render: () => highpass(playUpright(grid, score.bass), 96, 24) },
-    bassGrowl: { stem: "bass", kind: "fx", render: () => scale(playReese(grid, bassPath(grid, score.bass, bassOptions)), windowOf(grid, GROWL)) },
+    bassWood: { stem: "bass", kind: "fx", render: () => rested(highpass(playUpright(grid, score.bass), 96, 24)) },
+    bassGrowl: { stem: "bass", kind: "fx", render: () => rested(scale(playReese(grid, bassPath(grid, score.bass, bassOptions)), windowOf(grid, GROWL))) },
     steel1: steelVoice("steel1", ROCKING, -0.12),
     steel2: steelVoice("steel2", STILL, 0.8),
     steel3: steelVoice("steel3", STILL, -0.8),
@@ -202,10 +208,10 @@ export default defineSong({
     steelLead: {
       stem: "lead",
       kind: "note",
-      events: score.steelLead,
-      render: () => chorus(steelTone(playSteelLead(grid, score.steelLead), { cutHz: 230, brightDb: 5, gainDb: 5 }), { depthMs: 1.6, delayMs: 11, rateHz: 0.4, voices: 2, mix: 0.38 }),
+      events: byTime(score.steelLead, score.steelEntry),
+      render: () => chorus(steelTone(sum(playSteelLead(grid, score.steelLead), playSteelLead(grid, score.steelEntry)).left, { cutHz: 230, brightDb: 5, gainDb: 5 }), { depthMs: 1.6, delayMs: 11, rateHz: 0.4, voices: 2, mix: 0.38 }),
     },
-    scrape: { stem: "lead", kind: "fx", render: () => playScrape(grid, score.steelLead, Object.values(score.steelVoices)) },
+    scrape: { stem: "lead", kind: "fx", render: () => sum(playScrape(grid, score.steelLead, Object.values(score.steelVoices)), playScrape(grid, score.steelEntry, [])) },
     question: { stem: "lead", kind: "note", events: score.question, render: () => steelTone(playSteelQuestion(grid, score.question), { cutHz: 230, brightDb: 6, gainDb: 5 }) },
     violins: { stem: "lead", kind: "note", events: score.violins, render: () => width(playViolins(grid, score.violins), 1.35) },
     hum: {

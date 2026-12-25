@@ -121,13 +121,18 @@ const gather = (): void => {
 
 const PERIODS = 8;
 
-const tuningOf = (mono: Float32Array, midi: number): number => {
+type Span = { waitSec: number; holdSec: number };
+
+const RINGING: Span = { waitSec: 0.12, holdSec: 0.45 };
+const MUTED: Span = { waitSec: 0.02, holdSec: 0.1 };
+
+const tuningOf = (mono: Float32Array, midi: number, { waitSec, holdSec }: Span): number => {
   const expected = hz(midi);
   const size = Math.min(mono.length, Math.round(SR * 1.2));
   let loudest = 0;
   for (let index = 0; index < size; index += 1) if (Math.abs(mono[index]!) > Math.abs(mono[loudest]!)) loudest = index;
-  const from = Math.min(mono.length - 1, loudest + Math.round(SR * 0.12));
-  const count = Math.min(Math.round(SR * 0.45), mono.length - from);
+  const from = Math.min(mono.length - 1, loudest + Math.round(SR * waitSec));
+  const count = Math.min(Math.round(SR * holdSec), mono.length - from);
   const center = (SR / expected) * PERIODS;
   const low = Math.floor(center * 0.955);
   const high = Math.ceil(center * 1.045);
@@ -177,7 +182,7 @@ const build = (job: Job): { id: string; cents?: number } => {
   mkdirSync(dirname(target), { recursive: true });
   run("ffmpeg", ["-v", "error", "-y", "-i", draft, "-c:a", "flac", "-compression_level", "8", target]);
   rmSync(draft);
-  return job.midi === undefined ? { id: job.id } : { id: job.id, cents: Number(tuningOf(toMono(audio), job.midi).toFixed(1)) };
+  return job.midi === undefined ? { id: job.id } : { id: job.id, cents: Number(tuningOf(toMono(audio), job.midi, job.id.startsWith("mute/") ? MUTED : RINGING).toFixed(1)) };
 };
 
 if (isMainThread) {
