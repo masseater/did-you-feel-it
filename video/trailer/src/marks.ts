@@ -86,8 +86,10 @@ export const titleOf = (line: number) => {
   return { scale, from: [LEFT, baseOf(line) + 96] as const, to: [LEFT + long * scale, baseOf(line) + 96 + ((lines.length - 1) * LEADING + 1.7) * scale] as const };
 };
 
-export const titles = (score: Score, options: { lead?: number; long?: number } = {}) => {
-  const { lead = 0.12, long = 0.62 } = options;
+export const EARLY = 0.12;
+const LONG = 0.4;
+
+export const titles = (score: Score) => {
   const trace = new Trace();
   TITLES.forEach((lines, line) => {
     const row = score.rows[line];
@@ -99,7 +101,7 @@ export const titles = (score: Score, options: { lead?: number; long?: number } =
       const from = written / total;
       const part = text.length / total;
       written += text.length;
-      const birth = row ? (u: number) => row.from - lead + (from + u * part) * long : undefined;
+      const birth = row ? (u: number) => row.from - EARLY + (from + u * part) * LONG : undefined;
       lettering(trace, text, LEFT, baseOf(line) + 96 + (lines.length - 1 - index) * scale * LEADING, scale, seed, birth);
     });
   });

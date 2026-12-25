@@ -16,7 +16,7 @@ export type Shot = { tip: [number, number]; at: [number, number]; zoom: number; 
 
 type Frame = [zoom: number, x: number, y: number];
 type When = number | "title" | "knock" | "half" | { word: number } | { hit: string; after: number };
-type Cut = { when: When; wide: Frame; tall: Frame; left?: number; whole?: { wide?: number; tall?: number }; over?: true; drum?: number; of?: [from: number, to: number] };
+type Cut = { when: When; wide: Frame; tall: Frame; page?: Frame; left?: number; whole?: { wide?: number; tall?: number }; over?: true; drum?: number; of?: [from: number, to: number] };
 
 export const DRUM = 2100;
 export const REACH = 5;
@@ -50,7 +50,7 @@ export const CUTS: Cut[][] = [
     { when: "knock", wide: [4.6, 0.52, 0.44], tall: [3.4, 0.52, 0.42] },
     { when: 0, ...CLOSE },
     { when: 16, wide: [0.95, 0.66, 0.235], tall: [0.95, 0.76, 0.33] },
-    { when: 32, wide: [2.8, 0.84, 0.32], tall: [2.3, 0.86, 0.34] },
+    { when: 32, wide: [2.8, 0.84, 0.32], tall: [2.1, 0.86, 0.4], page: [2.3, 0.86, 0.34] },
     { when: 48, wide: [0.7, 0.8, 0.235], tall: [0.62, 0.84, 0.42] },
   ],
   [
@@ -68,16 +68,16 @@ export const CUTS: Cut[][] = [
     after({ word: 5 }, [0.88, 0.3], [0.62, 0.31]),
     afar(2),
     { when: 0, ...CLOSE },
-    { when: 10, wide: [2.7, 0.82, 0.34], tall: [2.3, 0.86, 0.36] },
-    { when: 26, wide: [1.05, 0.72, 0.235], tall: [1.05, 0.8, 0.27] },
+    { when: 10, wide: [2.7, 0.82, 0.34], tall: [1.2, 0.86, 0.3], page: [2.3, 0.86, 0.36] },
+    { when: 26, wide: [1.05, 0.72, 0.235], tall: [0.78, 0.8, 0.3], page: [1.05, 0.8, 0.27] },
     { when: 42, wide: [0.56, 0.8, 0.235], tall: [0.5, 0.84, 0.31] },
   ],
   [
     title(3),
     after({ word: 0 }, [1.12, 0.32], [0.84, 0.3]),
     afar(3),
-    { when: 0, wide: [1.6, 0.8, 0.32], tall: [1.3, 0.92, 0.33] },
-    { when: 4, wide: [1.25, 0.76, 0.235], tall: [1.5, 0.88, 0.3] },
+    { when: 0, wide: [1.6, 0.8, 0.32], tall: [1.9, 0.86, 0.3], page: [1.3, 0.92, 0.33] },
+    { when: 4, wide: [1.25, 0.76, 0.235], tall: [1.12, 0.92, 0.3], page: [1.5, 0.88, 0.3] },
     { when: 32, wide: [0.62, 0.8, 0.235], tall: [0.5, 0.84, 0.27] },
   ],
   [
@@ -86,8 +86,8 @@ export const CUTS: Cut[][] = [
     after({ word: 2 }, [0.8, 0.3], [0.58, 0.31]),
     afar(4),
     { when: 0, wide: CLOSE.wide, tall: [1.62, 0.84, 0.27] },
-    { when: 6, wide: [0.95, 0.74, 0.235], tall: [0.95, 0.82, 0.27] },
-    { when: 26, wide: [1.5, 0.85, -0.01], tall: [1.4, 0.9, 0.2] },
+    { when: 6, wide: [0.95, 0.74, 0.235], tall: [0.72, 0.82, 0.3], page: [0.95, 0.82, 0.27] },
+    { when: 26, wide: [1.5, 0.85, -0.01], tall: [1.18, 0.9, 0.25], page: [1.4, 0.9, 0.2] },
     { when: 35, wide: [0.5, 0.78, 0.235], tall: [0.44, 0.84, 0.27] },
   ],
   [
@@ -132,8 +132,8 @@ export const CUTS: Cut[][] = [
     title(9),
     after({ word: 2 }, [1.1, 0.32], [0.8, 0.29]),
     after({ word: 3 }, [0.8, 0.3], [0.58, 0.31]),
-    { when: 0, wide: [1.3, 0.7, 0.12], tall: [1.8, 0.8, 0.23] },
-    { when: 4, wide: [2.5, 0.82, 0.34], tall: [2.2, 0.86, 0.36] },
+    { when: 0, wide: [1.3, 0.7, 0.12], tall: [1.25, 0.86, 0.27], page: [1.8, 0.8, 0.23] },
+    { when: 4, wide: [2.5, 0.82, 0.34], tall: [1.96, 0.92, 0.43], page: [2.2, 0.86, 0.36] },
     { when: 20, wide: [0.85, 0.7, 0.235], tall: [0.85, 0.78, 0.27] },
     { when: 42, wide: [0.4, 0.78, 0.25], tall: [0.34, 0.84, 0.27] },
   ],

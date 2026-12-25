@@ -203,6 +203,7 @@ const nine = (desk: Desk) => [
 ];
 
 const FEW = 0.4;
+const CLEAR = 60;
 const TALLY = { high: 268, long: 150, apart: 47, gap: 82, quick: 0.045, slow: 0.24 };
 
 const counting = (ground: Ground) => (desk: Desk) => {
@@ -210,7 +211,10 @@ const counting = (ground: Ground) => (desk: Desk) => {
   const every = hitsOf({ ...desk, row: { ...desk.row, drop: 0, end: Infinity } }, "tally");
   for (const { sec } of hitsOf(desk, "tally")) {
     const day = every.findIndex((one) => one.sec === sec);
-    const from = path.far(sec) + 70;
+    const wide = Math.floor(day / 5) * (TALLY.apart * 4 + TALLY.gap) + (day % 5) * TALLY.apart;
+    const near = path.far(sec) + 70;
+    const lap = Math.floor((near + SEAM / 2) / path.round) * path.round;
+    const from = near < lap + CLEAR ? lap - SEAM - CLEAR - wide : Math.min(near, lap + path.wide - CLEAR - wide);
     for (let index = 0; index <= day; index++) {
       const { high, long, apart, gap, quick, slow } = TALLY;
       const [start, pace] = index < day ? [sec - (day - index) * quick, quick * 0.7] : [sec, slow];
@@ -344,7 +348,7 @@ const filingFrames = [
   { bar: 120, wide: [1.56, 0.8, 0.61], tall: [1.1, 0.86, 0.46] },
   { bar: 124, wide: [0.86, 0.76, 0.44], tall: [0.66, 0.84, 0.44] },
   { bar: 128, wide: [2, 0.8, 0.46], tall: [1.5, 0.86, 0.46] },
-  { bar: 132, wide: [1.15, 0.78, 0.5], tall: [0.86, 0.84, 0.46] },
+  { bar: 132, wide: [1.15, 0.78, 0.58], tall: [0.86, 0.84, 0.46] },
   { bar: 136, wide: [1.08, 0.8, 0.7], tall: [0.9, 0.86, 0.6] },
   { bar: 140, wide: [0.72, 0.78, 0.6], tall: [0.62, 0.86, 0.56] },
 ] satisfies Array<{ bar: number } & Pair>;

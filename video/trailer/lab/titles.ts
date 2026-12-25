@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { project } from "../../mv/stage/src/view.ts";
 import { Closing } from "../src/closing.ts";
-import { titleOf } from "../src/marks.ts";
+import { EARLY, titleOf } from "../src/marks.ts";
 import { riseOf } from "../src/records.ts";
 import { Score } from "../src/score.ts";
 import { Path, ROUND } from "../src/sheet.ts";
@@ -12,7 +12,7 @@ const score = new Score(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.by
 const path = new Path(score, riseOf(score));
 const closing = new Closing(score);
 const camera = new Camera(score, path, closing);
-const boxes = score.rows.map((row, line) => ({ ...titleOf(line), written: row.from + 0.5, title: row.title }));
+const boxes = score.rows.map((row, line) => ({ ...titleOf(line), begun: row.from - EARLY, title: row.title }));
 const horizon = Math.acos(1 / REACH);
 const RATE = 60;
 const CROSS = 0.8;
@@ -24,8 +24,8 @@ for (const [w, h] of [[1920, 1080], [1080, 1920]] as const) {
     const now = frame / RATE;
     const shot = camera.shot(now, layout);
     const view = { tip: shot.tip, at: shot.at, zoom: shot.zoom, drum: shot.drum, turn: shot.turn, lean: shot.lean, reach: shot.drum ? shot.drum * REACH : 1e6 };
-    boxes.forEach(({ from, to, written, title }, line) => {
-      if (now < written - 0.62) return;
+    boxes.forEach(({ from, to, begun, title }, line) => {
+      if (now < begun) return;
       for (const lap of shot.flat ? [0] : [0, 1]) {
         let faced = 0;
         let seen = 0;

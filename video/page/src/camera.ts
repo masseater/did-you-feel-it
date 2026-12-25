@@ -28,6 +28,7 @@ const QUIET: Pair[] = [
 ];
 const SPEAK: Pair = { wide: [0.78, 0.56, 0.3], tall: [0.56, 0.46, 0.32] };
 const BELOW: Frame = [0.78, 0.56, 0.5];
+const HUSHED: Frame = [0.92, 0.74, 0.56];
 const MARGIN = 60;
 const EDGES = [1, 1.1, 1.2, 1.3];
 const LEAST = 0.18;
@@ -93,7 +94,7 @@ const upright = ([zoom, x, y]: Frame, high: number, over?: true): Frame => {
 };
 
 const framesOf = (line: number) =>
-  CUTS[line] ? CUTS[line]!.flatMap(({ when, wide, tall, over }) => (typeof when === "number" ? [over ? { when, wide, tall: [tall[0], tall[1], tall[2] - RISEN] as const, over } : { when, wide, tall }] : [])) : HELD;
+  CUTS[line] ? CUTS[line]!.flatMap(({ when, wide, tall, page = tall, over }) => (typeof when === "number" ? [over ? { when, wide, tall: [page[0], page[1], page[2] - RISEN] as const, over } : { when, wide, tall: page }] : [])) : HELD;
 
 export class SongCamera {
   readonly cuts: Cut[] = [];
@@ -156,7 +157,7 @@ export class SongCamera {
       for (const cut of put) all.splice(all.indexOf(cut), 1);
       const back = Math.ceil(until / bar) * bar;
       if (put.length && (all.find((cut) => cut.sec > sec)?.sec ?? score.seconds) - back > bar * RESTED) all.push({ ...put.at(-1)!, sec: back });
-      if (!waits.some(([knock, drop]) => sec >= knock && sec < drop)) all.push({ sec, ...(ends ? { ...ASKING, asks: true as const } : line === 6 ? { ...SPEAK, wide: BELOW } : SPEAK), said: true });
+      if (!waits.some(([knock, drop]) => sec >= knock && sec < drop)) all.push({ sec, ...(ends ? { ...ASKING, ...(line === 6 ? { wide: HUSHED } : {}), asks: true as const } : line === 6 ? { ...SPEAK, wide: BELOW } : SPEAK), said: true });
     }
     for (const [knock, drop] of waits) if (drop > knock + 0.05) all.push({ sec: knock, ...(said.some(({ words, silent }) => silent && words[0]![1] >= knock - 0.05 && words[0]![1] < drop) ? ASKING : HOLD) });
     const fit = (across: number, room: number) => Math.max(0.24, (across * room) / (NEAR * (wide + 420 + path.far(READ) - path.far(0))));
@@ -264,7 +265,8 @@ export class SongCamera {
       const room = (behind[Math.floor(SAMPLES * (face ? ALL : SHARE))]! + BODY) * (face ? NEAR : 1);
       return [Math.min(zoom, Math.max(Math.min(zoom, beat ? FAR : HUSH), (width * x) / room)), x, y];
     };
-    return { ...cut, sec, wide: upright(fit(cut.wide, 1920), 1080, cut.over), tall: upright(fit(cut.tall, 1080), 1920, cut.over) };
+    const hung = cut.over ?? (tune.line === 6 || undefined);
+    return { ...cut, sec, wide: upright(fit(cut.wide, 1920), 1080, hung), tall: upright(fit(cut.tall, 1080), 1920, hung) };
   }
 
   shot(now: number, { w, h, tall, unit }: Layout): Shot {
