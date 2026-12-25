@@ -15,11 +15,11 @@ export const latest = (hits: Hit[], now: number): Hit | undefined => {
   return hits[low - 1];
 };
 
-export const needleOf = (song: Song, whips: Hit[] = song.hits("snare")) => (now: number, layout: Layout, zoom: number, options: { lift?: number; show?: number; angle?: number } = {}): Needle => {
+export const needleOf = (song: Song, whips: Hit[] = song.hits("snare"), wave = (sec: number) => song.wave(sec)) => (now: number, layout: Layout, zoom: number, options: { lift?: number; show?: number; angle?: number } = {}): Needle => {
   const { lift = 0, show = 1, angle = 0.13 } = options;
   const hit = latest(whips, now);
   const since = hit ? now - hit.sec : 1;
   const whip = hit && since < 0.5 ? hit.vel * Math.exp(-since * 15) * Math.sin(since * Math.PI * 2 * 15) : 0;
-  const low = song.wave(now);
+  const low = wave(now);
   return { angle: angle + whip * 0.006, scale: needleSize(layout, zoom), lift, show, flex: [low * 6 + whip * 26, low * 10 + whip * 34] };
 };

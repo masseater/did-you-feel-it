@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { LEAD } from "../src/player/lead.ts";
-import { data, flags, HOME, launch, pack, songFile } from "./rig.ts";
+import { data, flags, HOME, launch, pack, PLACES, songFile } from "./rig.ts";
 
 const RATE = 44100;
 const TAIL = 0.4;
@@ -12,10 +12,14 @@ const LOUD = 0.05;
 const PIECE = 2 ** 20;
 const SLOT = '<script type="module" src="./src/player/main.ts"></script>';
 const TAPE = ' data-song="dist/song.mp3"';
+const PLAYERS = { chromium: "in Chromium", ffmpeg: "in ffmpeg", untrimmed: "where gapless tags are ignored" };
+
+type Card = { key: string; mark: number; peak: number; late: Record<string, number> };
 
 const { text, number, on } = flags(process.argv.slice(2));
-const song = resolve(text("song", "") || songFile("master.wav", "master.mp3"));
-const against = resolve(text("against", "") || songFile("master.mp3", "master.wav"));
+const track = text("track", "");
+const song = resolve(text("song", "") || songFile(track, "master.wav", "master.mp3"));
+const against = resolve(text("against", "") || songFile(track, "master.mp3", "master.wav"));
 const out = resolve(text("out", HOME + "dist"));
 const kbps = number("kbps", 256);
 const again = on("again");
@@ -62,8 +66,18 @@ const offset = (first: Float32Array, second: Float32Array) => {
   return (best.lag / RATE) * 1000;
 };
 
+const fresh = (key: string): Card => {
+  let gain = 0;
+  let peak = encode(gain);
+  while (peak > -0.1) peak = encode((gain -= peak + 0.2));
+  const source = heard(against);
+  const played = heard(tape);
+  return { key, peak, mark: played.findIndex((value) => Math.abs(value) > LOUD) / RATE, late: { ffmpeg: offset(source, played), untrimmed: offset(source, heard(tape, ["-flags2", "+skip_manual"])) } };
+};
+
 const inChromium = async (file: string) => {
-  const browser = await launch();
+  const browser = await launch().catch((error: Error) => void console.log("song  not decoded in Chromium, " + error.message.split("\n")[0]));
+  if (!browser) return undefined;
   try {
     const page = await browser.newPage();
     await page.setContent("<body></body>");
@@ -87,22 +101,20 @@ const inChromium = async (file: string) => {
 };
 
 const voice = async () => {
-  const key = createHash("sha256").update(readFileSync(song)).update([RATE, TAIL, LEAD, LOUD, kbps, encode, plain].join()).digest("hex");
-  const known = !again && existsSync(card) && existsSync(tape) ? (JSON.parse(readFileSync(card, "utf8")) as { key: string; mark: number }) : undefined;
-  if (known?.key === key) return known.mark;
-  let gain = 0;
-  let peak = encode(gain);
-  while (peak > -0.1) peak = encode((gain -= peak + 0.2));
-  const source = heard(against);
-  const played = await inChromium(tape);
-  const mark = played.findIndex((value) => Math.abs(value) > LOUD) / RATE;
-  const off = { chromium: offset(source, played), ffmpeg: offset(source, heard(tape)), untrimmed: offset(source, heard(tape, ["-flags2", "+skip_manual"])) };
-  console.log("song  " + song + " at " + kbps + " kbps with " + LEAD + " s of silence before it, peak " + peak.toFixed(2) + " dBFS");
-  console.log("      starts " + off.chromium.toFixed(2) + " ms late in Chromium, " + off.ffmpeg.toFixed(2) + " ms in ffmpeg, " + off.untrimmed.toFixed(2) + " ms where gapless tags are ignored, against " + against);
-  if (Math.max(...Object.values(off).map(Math.abs)) > 3) throw new Error("the song does not start where its source starts");
-  if (Math.abs(mark - LEAD) > 0.02) throw new Error("the first hit is not where the page looks for it");
-  writeFileSync(card, JSON.stringify({ key, mark, off, peak }));
-  return mark;
+  const key = createHash("sha256").update(readFileSync(song)).update([RATE, TAIL, LEAD, LOUD, kbps, encode, plain, fresh].join()).digest("hex");
+  const known = !again && existsSync(card) && existsSync(tape) ? (JSON.parse(readFileSync(card, "utf8")) as Card) : undefined;
+  const made = known?.key === key ? known : fresh(key);
+  if (!only && made.late.chromium === undefined) {
+    const played = await inChromium(tape);
+    if (played) made.late.chromium = offset(heard(against), played);
+  }
+  const told = Object.entries(PLAYERS).flatMap(([name, words]) => (made.late[name] === undefined ? [] : [made.late[name].toFixed(2) + " ms " + words]));
+  console.log("song  " + tape + " " + (readFileSync(tape).length / 1e6).toFixed(2) + " MB, " + kbps + " kbps, " + LEAD + " s of silence before it, peak " + made.peak.toFixed(2) + " dBFS");
+  console.log("      starts late by " + told.join(", ") + ", against " + against);
+  if (Math.max(...Object.values(made.late).map(Math.abs)) > 3) throw new Error("the song does not start where its source starts");
+  if (Math.abs(made.mark - LEAD) > 0.02) throw new Error("the first hit is not where the page looks for it");
+  writeFileSync(card, JSON.stringify(made));
+  return made.mark;
 };
 
 const held = (name: string, coded: string) => {
@@ -118,6 +130,10 @@ const write = (file: string, html: string, limit: number) => {
   if (size > limit) throw new Error(file + " is over " + limit / 1e6 + " MB");
 };
 
+if (only) {
+  const made = spawnSync(process.execPath, [resolve(import.meta.dirname, "song.ts"), PLACES["song.bin"], ...(track ? [track] : [])], { stdio: "inherit" });
+  if (made.status !== 0) throw new Error("song.ts could not make " + PLACES["song.bin"]);
+}
 mkdirSync(HOME + "dist", { recursive: true });
 const mark = await voice();
 if (!only) {
@@ -129,5 +145,5 @@ if (!only) {
   write(out + "/mv.html", page.replace(TAPE, ' data-mark="' + mark + '"').replace(SLOT, () => [...film, held("song.mp3", readFileSync(tape).toString("base64"))].join("\n")), 15e6);
   write(out + "/page/index.html", page.replace(TAPE, ' data-song="song.mp3" data-mark="' + mark + '"').replace(SLOT, () => film.join("\n")), 15e6);
   copyFileSync(tape, out + "/page/song.mp3");
-  console.log("      " + (code.length / 1e3).toFixed(0) + " kB of it is code, " + out + "/page/song.mp3 " + (readFileSync(tape).length / 1e6).toFixed(2) + " MB");
+  console.log("      with song.mp3 beside it, " + (code.length / 1e3).toFixed(0) + " kB of both pages is code");
 }

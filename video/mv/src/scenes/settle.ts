@@ -109,8 +109,8 @@ export const settle = (kit: Kit): Scene => {
     const ink = { width: thick, veil: 0.9, press: 0.36 };
     stage.begin();
     stage.trace.draw({ ...shared, points, first: Math.max(0, line.upTo(now) - 30000), last: line.upTo(now), step: zoom < 0.8 ? 2 : 1, line: { ...ridge(zoom, 2.2, 5.4, 3), swing: 27, press: 0.26, shade: 1 }, soft: 30 });
-    const others = seen(cast, now, view, layout, { to: passing });
-    const own = seen(cast, now, view, layout, { from: passing });
+    const others = seen(cast, now, view, layout, { to: passing, wide: 1 });
+    const own = seen(cast, now, view, layout, { from: passing, wide: 1 });
     const weights = heft(cast, others, now, zoom).map((value, index) => (cast.groups[others[index]!] ? value : 1));
     stage.cast.draw({ ...shared, poses, mesh: other, which: others, heft: weights, ink, light: LIGHT });
     stage.cast.draw({ ...shared, poses, mesh: near, which: own, heft: heft(cast, own, now, zoom), ink, light: LIGHT });

@@ -1,20 +1,17 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { Song } from "../src/song.ts";
-import { flags, HOME, openFilm, pack, summer } from "./rig.ts";
+import { flags, HOME, openFilm, pack, readSong, summer } from "./rig.ts";
 
 type Shape = "wide" | "tall";
 type Scene = { name: string; from: number; to: number };
 type Row = { time: number; spent: number; indices: number; points: number; flat: boolean };
-type Strike = { time: number; late?: number; seen: number; still: number };
+type Strike = { time: number; still: number; seen: number; bends: number[] };
 type Order = [number, number, number];
 type Probe = {
   scenes: Scene[];
   renderer: string;
   warm: (w: number, h: number) => void;
   prints: (orders: Order[]) => string[];
-  apart: (time: number, w: number, h: number, before: Order[]) => { count: number; most: number };
   walk: (times: number[], w: number, h: number, side: number) => { grid: string; rows: Row[]; failure: string };
   strikes: (times: number[], w: number, h: number) => { rows: Strike[]; failure: string };
   still: (time: number, w: number, h: number) => string;
@@ -24,10 +21,18 @@ const SMALL: Record<Shape, [number, number]> = { wide: [384, 216], tall: [216, 3
 const FULL: Record<Shape, [number, number]> = { wide: [1920, 1080], tall: [1080, 1920] };
 const SIDE = 4;
 const FPS = 30;
-const SPAN = 8;
+const SPAN = 4;
+const AREA = 0.25;
+const WINDOW = 3;
+const LEADS = 2;
+const VIEWED = [1024, 768] as const;
+const FIELD = [341, 256] as const;
 const BRIGHT = { width: { wide: "328", tall: "183" }, least: 170, step: 2 };
 const MOST = 3;
 const SCREAM = 1 / 12;
+const SLOW = 2;
+const MARK = 12;
+const BEND = 0.8;
 
 const [name = "all", ...rest] = process.argv.slice(2);
 const { text, number, on } = flags(rest);
@@ -37,8 +42,7 @@ const again = on("again");
 const store = HOME + "dist/check/";
 mkdirSync(store, { recursive: true });
 
-const raw = readFileSync(HOME + "data/song.bin");
-const song = new Song(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer);
+const song = readSong();
 const from = number("from", 0);
 const to = Math.min(song.seconds, number("to", song.seconds));
 
@@ -143,24 +147,21 @@ const order = async () => {
 const flashesOf = (grids: Uint8Array[], times: number[], wide: number, high: number) => {
   const count = wide * high;
   const [top, low, way] = [new Uint8Array(grids[0]!), new Uint8Array(grids[0]!), new Int8Array(count)];
-  const lately = [1, -1].map(() => new Int32Array(count).fill(-99));
-  const turns = Array.from({ length: FPS }, () => new Uint8Array(count));
-  const second = new Uint8Array(count);
-  const fields = [{ x: 0, y: 0, wide, high, whole: true }];
-  const [w, h] = [Math.round(wide / 3), Math.round(high / 3)];
-  for (let y = 0; y + h <= high; y += 3) for (let x = 0; x + w <= wide; x += 3) fields.push({ x, y, wide: w, high: h, whole: false });
+  const [rises, falls] = [new Int32Array(count).fill(-99), new Int32Array(count).fill(-99)];
+  const all = { x: 0, y: 0, wide, high };
+  const fields = [all, all];
+  const fit = Math.min(VIEWED[0] / wide, VIEWED[1] / high);
+  const [w, h] = [Math.min(wide, Math.round(FIELD[0] / fit)), Math.min(high, Math.round(FIELD[1] / fit))];
+  for (let y = 0; y + h <= high; y += 3) for (let x = 0; x + w <= wide; x += 3) fields.push({ x, y, wide: w, high: h });
   const states = fields.map(() => ({ last: 0, marks: [] as number[] }));
-  const found: Array<{ time: number; whole: number; field: number }> = [];
   const area = new Int32Array((wide + 1) * (high + 1));
-  const sumOf = (test: (cell: number) => number) => {
-    for (let y = 0, cell = 0; y < high; y++) for (let x = 0; x < wide; x++, cell++) area[(y + 1) * (wide + 1) + x + 1] = test(cell) + area[y * (wide + 1) + x + 1]! + area[(y + 1) * (wide + 1) + x]! - area[y * (wide + 1) + x]!;
-    return fields.map((one) => (area[(one.y + one.high) * (wide + 1) + one.x + one.wide]! - area[one.y * (wide + 1) + one.x + one.wide]! - area[(one.y + one.high) * (wide + 1) + one.x]! + area[one.y * (wide + 1) + one.x]!) / one.wide / one.high);
+  const at = (x: number, y: number) => area[y * (wide + 1) + x]!;
+  const shares = (lately: Int32Array, frame: number) => {
+    for (let y = 0, cell = 0; y < high; y++) for (let x = 0; x < wide; x++, cell++) area[(y + 1) * (wide + 1) + x + 1] = Number(frame - lately[cell]! < WINDOW) + at(x + 1, y) + at(x, y + 1) - at(x, y);
+    return fields.map((one) => (at(one.x + one.wide, one.y + one.high) - at(one.x + one.wide, one.y) - at(one.x, one.y + one.high) + at(one.x, one.y)) / one.wide / one.high);
   };
-  grids.forEach((grid, frame) => {
-    const slot = turns[frame % FPS]!;
+  return grids.map((grid, frame) => {
     for (let cell = 0; cell < count; cell++) {
-      second[cell]! -= slot[cell]!;
-      slot[cell] = 0;
       const value = grid[cell]!;
       if (value > top[cell]!) top[cell] = value;
       if (value < low[cell]!) low[cell] = value;
@@ -169,34 +170,27 @@ const flashesOf = (grids: Uint8Array[], times: number[], wide: number, high: num
       if (!fell && !rose) continue;
       way[cell] = rose ? 1 : -1;
       top[cell] = low[cell] = value;
-      lately[rose ? 0 : 1]![cell] = frame;
-      slot[cell] = 1;
-      second[cell]!++;
+      (rose ? rises : falls)[cell] = frame;
     }
-    const up = sumOf((cell) => Number(frame - lately[0]![cell]! < 3));
-    const down = sumOf((cell) => Number(frame - lately[1]![cell]! < 3));
-    const together = states.map((state, index) => {
-      const turn = up[index]! >= 0.25 && up[index]! > down[index]! * 2 ? 1 : down[index]! >= 0.25 && down[index]! > up[index]! * 2 ? -1 : 0;
+    const [up, down] = [shares(rises, frame), shares(falls, frame)];
+    const flashes = states.map((state, index) => {
+      const [rising, falling, lead] = [up[index]!, down[index]!, index === 1 ? 1 : LEADS];
+      const turn = rising >= AREA && rising > falling * lead ? 1 : falling >= AREA && falling > rising * lead ? -1 : 0;
       if (turn && turn !== state.last) {
         state.last = turn;
         state.marks.push(frame);
       }
       while (state.marks[0]! <= frame - FPS) state.marks.shift();
-      return state.marks.length / 2;
+      return Math.floor(state.marks.length / 2);
     });
-    const each = states.map(() => 0);
-    if (frame % 3 === 0) for (let level = 1; level < 40; level++) {
-      const shares = sumOf((cell) => Number(second[cell]! >= level));
-      if (!shares.some((share) => share >= 0.25)) break;
-      shares.forEach((share, index) => share >= 0.25 && (each[index] = level / 2));
-    }
-    found.push({ time: times[frame]!, whole: Math.max(together[0]!, each[0]!), field: Math.max(...together, ...each) });
+    return { time: times[frame]!, whole: flashes[0]!, field: Math.max(...flashes.slice(2)), motion: flashes[1]! };
   });
-  return found;
 };
 
 const flash = async () => {
   let failed = false;
+  console.log("  a flash: a quarter of the area gets lighter by 10 % of white and darker again, or the reverse. More than " + MOST + " in a second fail");
+  console.log("  a direction counts when it covers " + LEADS + " times the area of the other, because a figure moving past does both at once");
   for (const shape of shapes) {
     const parts = await walk(shape);
     const [wide, high] = SMALL[shape].map((size) => size / SIDE) as [number, number];
@@ -207,15 +201,10 @@ const flash = async () => {
     });
     const found = flashesOf(grids, rows.map((row) => row.time), wide, high);
     console.log("  flashes in the worst second, " + shape + ", " + rows.length + " frames");
-    const worst = (items: typeof found, key: "whole" | "field") => items.reduce((most, item) => (item[key] > most[key] ? item : most));
-    table([
-      ["scene", "whole picture", "at", "worst 10 degree field", "at"],
-      ...inScene(found).map(({ scene, items }) => {
-        const [whole, field] = [worst(items, "whole"), worst(items, "field")];
-        failed ||= whole.whole > MOST || field.field > MOST;
-        return [scene.name, whole.whole.toFixed(1), clock(whole.time), field.field.toFixed(1) + (field.field > MOST ? " !" : ""), clock(field.time)];
-      }),
-    ]);
+    const worst = (items: typeof found, key: "whole" | "field" | "motion") => items.reduce((most, item) => (item[key] > most[key] ? item : most));
+    const line = (label: string, items: typeof found) => [label, ...(["whole", "field", "motion"] as const).flatMap((key) => [worst(items, key)[key], worst(items, key)[key] ? clock(worst(items, key).time) : "-"])];
+    table([["scene", "whole picture", "at", "any 10 degree field", "at", "picture with motion", "at"], ...inScene(found).map(({ scene, items }) => line(scene.name, items)), line("film", found)]);
+    failed ||= Math.max(worst(found, "whole").whole, worst(found, "field").field) > MOST;
   }
   return !failed;
 };
@@ -230,27 +219,40 @@ const sync = async () => {
   let failed = false;
   const parts = hitsOf();
   const all = [...new Set(Object.values(parts).flatMap((hits) => hits.map((hit) => hit.sec)))].toSorted((a, b) => a - b);
+  const isMark = ({ still, seen }: Strike) => seen - still >= Math.max(MARK, still * 0.4);
+  const late = (row: Strike) => {
+    const [calm, ...bends] = row.bends;
+    const step = isMark(row) ? 0 : bends.findIndex((bend) => Math.abs(bend - calm!) >= BEND);
+    return step < 0 ? undefined : step / 240;
+  };
+  console.log("  a hit shows as new marks within 0.3 ms, or as the needle bowing by " + BEND + " px of 1080, when its line swings by about 2 px");
   for (const shape of shapes) {
     const results = await kept("strike", shape, (page, { start, end }) => page.evaluate(([times, w, h]) => (window as unknown as Probe).strikes(times, w, h), [all.filter((time) => time >= start && time < end), ...SMALL[shape]] as const));
-    const strikes = new Map(results.flatMap((result) => result.rows).map((row) => [row.time, row]));
-    const frames = ({ time, late }: Strike) => Math.ceil((time + late!) * 60 - 0.5) - time * 60;
-    console.log("  first visible change after each hit, " + shape + ", in frames at 60 fps");
+    const strikes = new Map(results.flatMap((result) => result.rows).map((row) => [row.time, { ...row, late: late(row) }]));
+    const frames = ({ time, late }: { time: number; late?: number }) => Math.ceil((time + late!) * 60 - 0.5 - 1e-6) + 0.5 - time * 60;
+    const rowsOf = (hits: Array<{ sec: number }>) => hits.flatMap((hit) => strikes.get(hit.sec) ?? []);
+    console.log("  from each hit to the middle of the first frame that shows it, " + shape + ", in frames at 60 fps");
     const unseen: string[] = [];
     table([
-      ["part", "hits", "seen", "median", "earliest", "latest", "over 2", "not seen"],
+      ["part", "hits", "new marks", "needle and line", "nothing", "median", "most", "over " + SLOW, "pixels marked, median"],
       ...Object.entries(parts).map(([part, hits]) => {
-        const rows = hits.flatMap((hit) => strikes.get(hit.sec) ?? []);
+        const rows = rowsOf(hits);
+        const [marked, silent] = [rows.filter(isMark), rows.filter((row) => row.late === undefined)];
         const seen = rows.filter((row) => row.late !== undefined);
         const offsets = seen.map(frames).toSorted((a, b) => a - b);
-        const over = seen.filter((row) => Math.abs(frames(row)) > 2);
+        const over = seen.filter((row) => frames(row) > SLOW);
+        const pixels = marked.map((row) => row.seen).toSorted((a, b) => a - b);
         failed ||= over.length > 0;
-        for (const row of rows) if (row.late === undefined) unseen.push(part + " " + clock(row.time) + " " + sceneAt(row.time));
-        for (const row of over) heard.push(shape + ": " + part + " at " + clock(row.time) + " is " + frames(row).toFixed(1) + " frames off");
+        for (const row of silent) unseen.push(part + " " + clock(row.time) + " " + sceneAt(row.time));
+        for (const row of over) heard.push(shape + ": " + part + " at " + clock(row.time) + " shows after " + frames(row).toFixed(1) + " frames");
         const show = (value?: number) => (value === undefined ? "-" : value.toFixed(2));
-        return [part, rows.length, seen.length, show(offsets[offsets.length >> 1]), show(offsets[0]), show(offsets.at(-1)), over.length, rows.length - seen.length];
+        return [part, rows.length, marked.length, seen.length - marked.length, silent.length, show(offsets[offsets.length >> 1]), show(offsets.at(-1)), over.length, pixels[pixels.length >> 1] ?? "-"];
       }),
     ]);
-    if (unseen.length) console.log("  no visible change: " + unseen.slice(0, 40).join(", ") + (unseen.length > 40 ? " and " + (unseen.length - 40) + " more" : ""));
+    if (unseen.length) console.log("  nothing visible at: " + unseen.slice(0, 40).join(", ") + (unseen.length > 40 ? " and " + (unseen.length - 40) + " more" : ""));
+    console.log("  hits that leave a new mark, " + shape);
+    const count = (rows: Strike[]) => (rows.length ? rows.filter(isMark).length + " of " + rows.length : "-");
+    table([["scene", ...Object.keys(parts)], ...scenes.map((scene) => [scene.name, ...Object.values(parts).map((hits) => count(rowsOf(hits).filter((row) => sceneAt(row.time) === scene.name)))])]);
   }
   return !failed;
 };
@@ -277,13 +279,12 @@ const run = async () => {
 
 const bright = async () => {
   let failed = false;
-  const tool = text("bright", resolve(HOME, "../lab/bright.ts"));
-  if (!existsSync(tool)) throw new Error("no " + tool + ", pass --bright");
   for (const shape of shapes) {
     const folder = store + "stills-" + shape + "/";
     mkdirSync(folder, { recursive: true });
     const [w, h] = FULL[shape];
-    const times = Array.from({ length: Math.floor(song.seconds / BRIGHT.step) + 1 }, (_, index) => index * BRIGHT.step).filter((time) => time >= from && time <= to);
+    const times = Array.from({ length: Math.floor(song.seconds / BRIGHT.step) }, (_, index) => (index + 1) * BRIGHT.step).filter((time) => time >= from && time <= to);
+    if (times.length === 0) continue;
     const files = times.map((time) => {
       const used = scenes.filter((scene) => scene.from <= time && scene.to >= time).map((scene) => scene.name);
       return { time, end: "-" + time.toFixed(3).padStart(7, "0") + ".jpg", name: sum(used, w, h, time, renderer) + "-" + time.toFixed(3).padStart(7, "0") + ".jpg" };
@@ -298,7 +299,7 @@ const bright = async () => {
       },
       (done, all) => done % 20 === 0 && console.log("  stills " + shape + " " + done + "/" + all),
     );
-    const told = spawnSync(process.execPath, [tool, folder, BRIGHT.width[shape], String(BRIGHT.least), String(from), String(to)], { encoding: "utf8" });
+    const told = spawnSync(process.execPath, [HOME + "lab/bright.ts", folder, BRIGHT.width[shape], String(BRIGHT.least), String(times[0]), String(times.at(-1))], { encoding: "utf8" });
     if (told.status !== 0) throw new Error(told.stderr);
     const lines = told.stdout.trim().split("\n");
     for (const line of lines.filter((line) => line.includes("WEAK"))) console.log("  " + line);

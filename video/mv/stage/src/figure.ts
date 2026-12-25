@@ -213,8 +213,8 @@ const carried = (sketch: Sketch, prop: Prop, width: number) => {
   }
 };
 
-export const engraved = (inner: number, options: { prop?: Prop; fine?: number; head?: number } = {}): Mesh => {
-  const { prop, fine = 1, head = Math.round(inner * 0.6) } = options;
+export const engraved = (inner: number, options: { prop?: Prop; fine?: number; head?: number; arms?: boolean } = {}): Mesh => {
+  const { prop, fine = 1, head = Math.round(inner * 0.6), arms = true } = options;
   const sketch = new Sketch();
   const bundle = (path: Path, profile: Profile, bundled: { count: number; far?: number; steps: number; width: number; along?: (u: number) => number; start?: number; end?: number; edges?: boolean; to?: number }) => {
     const span = path.joints.length - 1;
@@ -251,7 +251,7 @@ export const engraved = (inner: number, options: { prop?: Prop; fine?: number; h
     bundle(arm(side), ARM, { count, far, steps: 18, width, along: (u) => -0.07 * Math.max(0, 1 - u * 5), start: 0 });
     if (inner > 1) sketch.strand(arm(side), (v) => -0.03 + (v - 1.86) * 5.9, { far, lead: 1, from: 1.86, to: 1.87, steps: 3, width: width * 0.9, bulge: 0.2 });
   };
-  wholeArm("Left", Math.round(inner * 0.35), 0.8, 1);
+  if (arms) wholeArm("Left", Math.round(inner * 0.35), 0.8, 1);
   wholeLeg("Left", Math.round(inner * 0.5), 0.85, 1);
   bundle(trunk, TRUNK, { count: inner, steps: 18, width: 1.05, start: 0.1 });
   if (inner > 1) sketch.strand(trunk, (v) => -0.064 + (v - 3.44) * 12.2, { lead: 1, from: 3.44, to: 3.45, steps: 6, width: (u) => 0.55 + 0.5 * Math.sin(Math.PI * u), bulge: 0.3, along: (u) => -0.03 * Math.sin(Math.PI * u ** 0.8) - 0.012 * u });
@@ -271,6 +271,6 @@ export const engraved = (inner: number, options: { prop?: Prop; fine?: number; h
   sketch.curve(PROFILE, { ...face, width: 1.1, bulge: 1, smooth: 3 * fine });
   wholeLeg("Right", Math.round(inner * 0.75), 1, 0);
   if (prop) carried(sketch, prop, 1);
-  wholeArm("Right", Math.round(inner * 0.5), 1, 0);
+  if (arms) wholeArm("Right", Math.round(inner * 0.5), 1, 0);
   return sketch.mesh();
 };

@@ -2,6 +2,7 @@ import { clamp } from "../../stage/src/track.ts";
 
 export class Pace {
   asked = 0;
+  half = false;
   private readonly gaps: number[] = [];
   private every = 1;
   private turn = 0;
@@ -12,7 +13,7 @@ export class Pace {
   constructor(private readonly paint: (real: number) => boolean) {}
 
   get goal() {
-    return clamp(this.refresh * this.every, 1 / 60, 0.0205);
+    return clamp(this.refresh * this.every, 1 / 60, this.half ? 0.041 : 0.0205);
   }
 
   ask() {
@@ -51,6 +52,6 @@ export class Pace {
     if (this.gaps.length > 50) this.gaps.shift();
     if (this.gaps.length < 12) return;
     this.refresh = [...this.gaps].sort((a, b) => a - b)[Math.floor(this.gaps.length * 0.2)]!;
-    this.every = Math.max(1, Math.round(1 / this.refresh / 60 - 0.2));
+    this.every = Math.max(1, Math.round(1 / this.refresh / 60 - 0.2)) * (this.half && this.refresh < 1 / 45 ? 2 : 1);
   }
 }

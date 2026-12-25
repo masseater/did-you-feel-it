@@ -4,6 +4,7 @@ import type { Player } from "./player.ts";
 import type { Box } from "./sheet.ts";
 
 const REACH = 44;
+const ECHO = 500;
 
 export type Parts = { room: HTMLElement; go: HTMLButtonElement; seek: HTMLInputElement; words: HTMLButtonElement };
 
@@ -24,6 +25,8 @@ const full = () => {
 
 export class Hands {
   private arranged = "";
+  private begun: EventTarget | null = null;
+  private ended = -ECHO;
 
   constructor(
     private readonly player: Player,
@@ -37,7 +40,9 @@ export class Hands {
     room.addEventListener("pointercancel", (event) => this.release(event));
     room.addEventListener("pointerleave", () => this.leave());
     room.addEventListener("contextmenu", (event) => event.preventDefault());
-    go.addEventListener("click", () => player.toggle());
+    go.addEventListener("click", (event) => {
+      if (this.begun === go || event.timeStamp - this.ended > ECHO) player.toggle();
+    });
     words.addEventListener("click", () => player.turn());
     seek.addEventListener("input", () => player.jump(Number(seek.value) * (player.picture?.film.song.bar ?? 0)));
     for (const element of [go, seek, words])
@@ -126,6 +131,7 @@ export class Hands {
 
   private press(event: PointerEvent) {
     const { player, parts } = this;
+    this.begun = event.target;
     this.aim(event);
     if (!player.picture || event.button > 0 || event.target === parts.go || event.target === parts.words) return;
     const { clientX: x, clientY: y } = event;
@@ -142,11 +148,12 @@ export class Hands {
   private release(event: PointerEvent) {
     const { player, parts } = this;
     const mouse = event.pointerType === "mouse";
+    this.ended = event.timeStamp;
     if (player.scrubbing) {
       if (!mouse) player.pointer = undefined;
       return player.settle();
     }
-    if (player.stand !== "film" || event.type !== "pointerup" || event.button > 0 || event.target === parts.go) return;
+    if (player.stand !== "film" || event.type !== "pointerup" || event.button > 0 || this.begun === parts.go) return;
     if (mouse) player.toggle();
     else if (player.held && player.going) player.hide();
     else player.show();

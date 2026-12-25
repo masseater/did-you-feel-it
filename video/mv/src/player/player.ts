@@ -3,7 +3,7 @@ import { Clock } from "./clock.ts";
 import { LEAD } from "./lead.ts";
 import { Pace } from "./pace.ts";
 import { DIVE, NAMES, Picture, type Area } from "./picture.ts";
-import { Sharp } from "./sharp.ts";
+import { Sharp, STEPS } from "./sharp.ts";
 import { STRIP, type Focus } from "./sheet.ts";
 import type { Sound } from "./sound.ts";
 
@@ -94,7 +94,7 @@ export class Player {
       await this.pace.next();
       if (this.lost || this.picture !== picture) return;
       picture.build(name);
-      if (index === 0) this.sharp.judge(picture.probe(8, picture.layout(this.sharp.scale)));
+      if (index === 0) this.sharp.judge(picture.probe(8, picture.layout(1)), picture.probe(8, picture.layout(STEPS.at(-1)!)));
       told((index + 1) / (NAMES.length + 1));
       this.paint(second());
     }
@@ -113,6 +113,7 @@ export class Player {
   fit(area: Area) {
     if (!this.picture || this.lost) return;
     this.picture.fit(area);
+    if (this.picture.film.scenes.length === NAMES.length) this.picture.warm();
     this.sharp.pause();
     if (this.paint(second())) this.ask();
   }
@@ -181,17 +182,19 @@ export class Player {
   }
 
   private film(picture: Picture, real: number, gap: number) {
-    const { sound, clock, sharp, near, pointer } = this;
+    const { sound, clock, sharp, pace, near, pointer } = this;
     if (!sound) return false;
     const { song } = picture.film;
     const before = this.now;
     const moving = sound.moving && !this.drag;
+    const shown = real + (sharp.half ? 2 : 1) / 60;
     if (moving) {
-      this.now = clock.read(sound.time, second(), real + 1 / 60);
-      sharp.aim(this.pace.goal);
+      this.now = clock.read(sound.time, second(), shown);
+      sharp.aim(pace.goal);
       sharp.tick(gap, Math.floor(this.now / song.bar) !== Math.floor(before / song.bar));
+      pace.half = sharp.half;
       this.revive(sound, real);
-    } else clock.rest(real + 1 / 60);
+    } else clock.rest(shown);
     const over = moving || this.drag ? this.now : Math.max(this.now, sound.time);
     if (over >= song.seconds - 0.004) {
       this.finish();

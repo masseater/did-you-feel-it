@@ -10,6 +10,7 @@ export const NAMES = Object.keys(SCENES) as SceneName[];
 export type Area = { wide: number; high: number; safe: Safe };
 
 const CAP = 2;
+const LEAST = 1600;
 const BUDGET = 2560 * 1440;
 export const DIVE = 140;
 
@@ -57,7 +58,7 @@ export class Picture {
 
   layout(share: number) {
     const { wide, high } = this.area;
-    const scale = Math.min(devicePixelRatio, CAP, Math.sqrt(BUDGET / (wide * high))) * share;
+    const scale = Math.min(CAP, Math.max(devicePixelRatio, LEAST / Math.max(wide, high)), Math.sqrt(BUDGET / (wide * high))) * share;
     return layoutOf(Math.max(2, Math.round(wide * scale)), Math.max(2, Math.round(high * scale)));
   }
 

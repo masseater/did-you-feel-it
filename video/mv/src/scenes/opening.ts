@@ -4,6 +4,7 @@ import { Trace } from "../../stage/src/trace.ts";
 import { glide, mix, smooth, Track } from "../../stage/src/track.ts";
 import { drumView, gainOf, heft, LAMP, LIGHT, needleSize, rate, ridge, seen, SIZE, thickness, voice, type Kit, type Layout, type Scene } from "../frame.ts";
 import { groundTrace, note, scribble, stamp } from "../ink.ts";
+import { needleOf } from "../needle.ts";
 import { question } from "../question.ts";
 import { Walker } from "../walker.ts";
 
@@ -12,6 +13,7 @@ export const opening = ({ song, moves, stage }: Kit): Scene => {
   const intro = song.section("intro");
   const { gl } = stage;
   const walker = new Walker(song, moves);
+  const needle = needleOf(song);
   const fast = walker.pace * 1.6;
   const around = fast * song.bar * 8;
   const radius = around / (Math.PI * 2);
@@ -136,19 +138,19 @@ export const opening = ({ song, moves, stage }: Kit): Scene => {
       const scored = ground.upTo(now);
       const plain = Math.min(scored, spoken);
       const rough = { swing: 27, press: 0.32, shade: 1 };
-      const which = seen(cast, now, view, layout);
+      const which = seen(cast, now, view, layout, { wide: 1 });
       stage.trace.draw({ ...shared, points: line, first: Math.max(0, plain - 30000), last: plain, step: zoom < 0.7 ? 2 : 1, line: { ...ridge(zoom, 1.8), ...rough }, soft: 34 / Math.max(1, zoom) });
       stage.trace.draw({ ...shared, points: line, first: spoken, last: scored, line: { ...voice(zoom), ...rough }, soft: 34 });
       stage.cast.draw({ ...shared, poses, mesh, which, heft: heft(cast, which, now, zoom), ink: { width: thick, veil: 0.85, press: 0.42 }, light: LIGHT });
       const jump = scream.findLast((hit) => hit.sec <= now);
-      const kick = now < hush && jump ? jump.vel * Math.exp(-(now - jump.sec) * 26) * Math.cos((now - jump.sec) * 210) : song.wave(now) * 0.5;
+      const kick = jump ? jump.vel * Math.exp(-(now - jump.sec) * 26) * Math.cos((now - jump.sec) * 210) : 0;
       stage.finish(view, {
         bottom: end - (layout.tall ? 370 : 330),
         top: 640,
         gain: gainOf(zoom),
         soft: 34,
         ash: 0,
-        needle: { angle: 0.13, scale: needleSize(layout, zoom), lift: 0, show: 1, flex: [kick * 10, kick * 16] },
+        needle: now < hush ? { angle: 0.13, scale: needleSize(layout, zoom), lift: 0, show: 1, flex: [kick * 10, kick * 16] } : needle(now, layout, zoom),
         lamp: LAMP,
       });
     },

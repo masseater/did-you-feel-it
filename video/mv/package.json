@@ -4,12 +4,15 @@
   "type": "module",
   "engines": { "node": ">=26" },
   "scripts": {
-    "song": "node build/song.ts",
-    "fetch": "node build/fetch.ts .cache/bvh",
-    "clips": "node build/clips.ts .cache/bvh stage/clips.bin",
+    "song": "node build/bundle.ts --song-only",
     "dev": "vite --host 127.0.0.1 --port 5199 --strictPort",
+    "build": "node build/bundle.ts",
+    "film": "node build/export.ts",
     "stills": "node lab/stills.ts",
-    "check": "tsc"
+    "check": "node build/check.ts",
+    "types": "tsc",
+    "fetch": "node build/fetch.ts .cache/bvh",
+    "clips": "node build/clips.ts .cache/bvh stage/clips.bin"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

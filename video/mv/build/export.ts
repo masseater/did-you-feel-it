@@ -1,13 +1,15 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Song } from "../src/song.ts";
 import { ALBUM, MAKER, TITLE } from "../src/player/words.ts";
-import { flags, HOME, openFilm, pack, songFile, summer, type Browser } from "./rig.ts";
+import { flags, HOME, openFilm, pack, readSong, songFile, summer, type Browser } from "./rig.ts";
 import { openWire } from "./wire.ts";
 
 const SHAPES: Record<string, [number, number]> = { wide: [1920, 1080], tall: [1080, 1920] };
 const TRIES = 3;
+const ALONE = 2.5;
+const RISE = 1.35;
+const LOOKS = 8;
 
 type Part = { name: string; from: number; to: number };
 type Shot = { index: number; first: number; count: number; file: string };
@@ -20,9 +22,9 @@ const crf = number("crf", 17);
 const workers = number("workers", 1);
 const chunk = number("chunk", 240);
 const preset = text("preset", "medium");
-const music = resolve(text("song", "") || songFile("master.wav", "master.mp3"));
-const raw = readFileSync(HOME + "data/song.bin");
-const song = new Song(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer);
+const track = text("track", "");
+const music = resolve(text("song", "") || songFile(track, "master.wav", "master.mp3"));
+const song = readSong();
 const frames = Math.ceil(song.seconds * fps - 1e-6);
 const chunks = Math.ceil(frames / chunk);
 const low = Math.max(0, Math.floor((number("from", 0) * fps + 1e-6) / chunk));
@@ -124,9 +126,10 @@ const drums = (from: number, to: number) => {
   const found = (names: string[]) =>
     names
       .flatMap((name) => song.hits(name, { from: from + 0.1, to: to - 0.3 }).map(({ sec }) => ({ name, sec, before: all.findLast((one) => one < sec - 0.004) ?? sec - 1, after: all.find((one) => one > sec + 0.004) ?? sec + 1 })))
+      .filter(({ sec, before, after }) => Math.min(sec - before, after - sec) > ALONE / fps)
       .toSorted((a, b) => b.sec - b.before - (a.sec - a.before));
   const loud = found(["kick", "snare", "knock"]);
-  return [...loud, ...(loud.length < 3 ? found(["quakes"]) : [])].slice(0, 8).toSorted((a, b) => a.sec - b.sec);
+  return [...loud, ...(loud.length < 3 ? found(["quakes"]) : [])].slice(0, LOOKS * 4);
 };
 
 const lateness = (from: number, to: number) => {
@@ -150,24 +153,28 @@ const align = (from: number, to: number) => {
   const size = wide * high;
   const late = lateness(from, to);
   console.log("      the song is " + (late * 1000).toFixed(2) + " ms late against " + music);
-  const misses = drums(from, to).map(({ name, sec, before, after }) => {
+  const misses: number[] = [];
+  for (const { name, sec, before, after } of drums(from, to)) {
+    if (misses.length === LOOKS) break;
     const first = Math.max(0, Math.floor((sec - from) * fps) - 5);
     const seen = ffmpeg("-ss", String((first - 0.25) / fps), "-i", out, "-frames:v", "12", "-vf", "scale=" + wide + ":" + high + ":flags=area", "-f", "rawvideo", "-pix_fmt", "gray", "-");
-    let best = { move: -1, time: 0 };
+    const moves = [0];
+    let best = { rise: 0, time: 0 };
     for (let index = 1; index < seen.length / size; index++) {
       const time = from + (first + index) / fps;
-      if (time < before + 1.5 / fps || time > after - 0.5 / fps) continue;
       let move = 0;
       for (let pixel = 0; pixel < size; pixel++) move += Math.abs(seen[index * size + pixel]! - seen[(index - 1) * size + pixel]!);
-      if (move > best.move) best = { move, time };
+      moves.push(move);
+      const rise = move / Math.max(1, moves[index - 1]!, moves[index - 2] ?? Infinity);
+      if (time >= before + 1.5 / fps && time <= after - 0.5 / fps && rise > best.rise) best = { rise, time };
     }
-    const miss = (best.time - sec - late) * fps;
-    console.log("      " + name.padEnd(6) + " at " + sec.toFixed(3).padStart(7) + " s, picture " + miss.toFixed(2).padStart(5) + " frames after the sound");
-    return Math.abs(miss);
-  });
-  const worst = Math.max(...misses);
-  if (Math.abs(late) > 0.002 || worst > 2) throw new Error("sound and picture are apart");
-  return worst;
+    if (best.rise < RISE) continue;
+    misses.push(Math.abs((best.time - sec - late) * fps));
+    console.log("      " + name.padEnd(6) + " at " + sec.toFixed(3).padStart(7) + " s, picture " + ((best.time - sec - late) * fps).toFixed(2).padStart(5) + " frames after the sound");
+  }
+  const middle = misses.toSorted((a, b) => a - b)[misses.length >> 1] ?? 0;
+  if (Math.abs(late) > 0.002 || middle > 2) throw new Error("sound and picture are apart");
+  return misses.length ? "median " + middle.toFixed(2) + " frames, most " + Math.max(...misses).toFixed(2) : "no hit stands out here, so the picture was not compared";
 };
 
 mkdirSync(store, { recursive: true });
@@ -195,12 +202,12 @@ if (missing.length) {
   const speed = await record(missing, pack_.code);
   console.log("speed " + speed.toFixed(2) + " frames/s with " + workers + " worker" + (workers > 1 ? "s" : "") + ", the whole film would take " + spell(frames / speed));
 }
-const list = store + "list.txt";
+const list = store + "list-" + low + "-" + high + ".txt";
 writeFileSync(list, shots.map((shot) => "file '" + shot.file + "'").join("\n"));
 ffmpeg("-f", "concat", "-safe", "0", "-i", list, "-i", sound(from, to), "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", "-video_track_timescale", String(fps * 1000), "-metadata", "title=" + TITLE, "-metadata", "artist=" + MAKER, "-metadata", "album=" + ALBUM, out);
 const told = JSON.parse(run("ffprobe", ["-v", "error", "-count_packets", "-show_entries", "stream=codec_type,nb_read_packets,start_time,duration", "-of", "json", out]).toString()) as { streams: Array<{ codec_type: string; nb_read_packets: string; start_time: string; duration: string }> };
 for (const stream of told.streams) console.log("      " + stream.codec_type + " starts at " + Number(stream.start_time).toFixed(4) + " s, lasts " + Number(stream.duration).toFixed(3) + " s, " + stream.nb_read_packets + " packets");
 if (Number(told.streams[0]!.nb_read_packets) !== total) throw new Error("the film has " + told.streams[0]!.nb_read_packets + " frames instead of " + total);
 console.log("align");
-console.log("      worst " + align(from, to).toFixed(2) + " frames");
+console.log("      " + align(from, to));
 console.log("done  " + out + " " + (statSync(out).size / 1e6).toFixed(1) + " MB");

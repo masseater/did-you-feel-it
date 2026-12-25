@@ -5,7 +5,7 @@ import { Trace } from "../../stage/src/trace.ts";
 import { smooth, Track } from "../../stage/src/track.ts";
 import { drumView, gainOf, heft, LAMP, LIGHT, ridge, seen, SIZE, thickness, voice, type Kit, type Layout, type Scene } from "../frame.ts";
 import { groundTrace, stamp } from "../ink.ts";
-import { needleOf } from "../needle.ts";
+import { latest, needleOf } from "../needle.ts";
 import { hushed } from "../question.ts";
 import { Walker } from "../walker.ts";
 
@@ -71,7 +71,7 @@ export const fusion = ({ song, moves, stage }: Kit): Scene => {
         const trace = () => stage.trace.draw({ ...shared, points, first: 0, last: line.upTo(now), line: { width: aim === "cup" ? 1.5 : 2, swing: aim === "cup" ? 16 : 24, press: 0.3, shade: 1 }, soft: 26 });
         stage.begin();
         if (aim === "ground") trace();
-        stage.cast.draw({ ...shared, poses, mesh, which: seen(cast, now, view, layout, { turns: 0.9 }), ink, light: LIGHT });
+        stage.cast.draw({ ...shared, poses, mesh, which: seen(cast, now, view, layout, { turns: 0.9, wide: 1 }), ink, light: LIGHT });
         if (aim === "cup") trace();
         stage.finish(view, { bottom: -1200, top: 1200, soft: 34, ash: 0, gain: gainOf(size), needle: needle(now, layout, size), lamp: LAMP });
       },
@@ -87,7 +87,16 @@ export const fusion = ({ song, moves, stage }: Kit): Scene => {
     const slope = pitch / around;
     const start = song.at(bar - 14);
     const track = new Track(start, to + 0.3, speed, (sec, x) => -slope * x + rise(sec), { writings: [asked.writing] });
-    const line = groundTrace(track, song, { wave: (sec) => (sec < halt ? song.wave(sec) : 0), skip: asked.lifted });
+    const kicks = song.hits("kick", { from: start, to: halt });
+    const thump = (sec: number) => {
+      const hit = latest(kicks, sec);
+      const since = hit ? sec - hit.sec : 1;
+      if (!hit || since > 0.2) return 0;
+      return (0.55 + 0.95 * smooth(song.at(28), halt, hit.sec)) * Math.exp(-since * 24) * Math.sin(since * Math.PI * 2 * 24);
+    };
+    const jolted = (sec: number) => song.wave(sec) + thump(sec);
+    const needle = needleOf(song, song.hits("snare"), jolted);
+    const line = groundTrace(track, song, { wave: (sec) => (sec < halt ? jolted(sec) : 0), skip: asked.lifted });
     const marks = new Trace();
     asked.dots(marks, track, slope);
 
@@ -155,7 +164,7 @@ export const fusion = ({ song, moves, stage }: Kit): Scene => {
         const rough = { swing: 27, press: 0.3, shade: 1 };
         stage.trace.draw({ ...shared, points, first: stop === 4 ? fresh : Math.max(0, drawn - 24000), last: Math.min(drawn, spoken), step: zoom < 0.8 ? 2 : 1, line: { ...ridge(zoom, 2), ...rough }, soft: 30 });
         stage.trace.draw({ ...shared, points, first: spoken, last: drawn, line: { ...voice(zoom), ...rough }, soft: 30 });
-        const which = seen(cast, now, view, layout, { since: stop === 4 ? halt - 1e-3 : undefined });
+        const which = seen(cast, now, view, layout, { since: stop === 4 ? halt - 1e-3 : undefined, wide: 1 });
         stage.cast.draw({ ...shared, poses, mesh: stop === 0 ? far : stop === 2 ? near : mesh, which, heft: heft(cast, which, now, zoom), ink: { width: thick, veil: 0.88, press: 0.4 }, light: LIGHT });
         stage.finish(view, { bottom: end - (stop === 4 ? 900 : 380), top: -slope * track.xs[0]! + 700, soft: 34, ash: 0, gain: gainOf(zoom), needle: needle(now, layout, zoom), lamp: LAMP });
       },

@@ -256,7 +256,7 @@ export const terrain = (kit: Kit): Scene => {
         stage.trace.draw({ ...shared, points: land.dots, first: 0, last: marks.count, line: spoke, tapered: true, seed: 3.1 });
       }
       stage.trace.draw({ ...shared, points: land.points, first: Math.max(oldest, struck), last: drawn, step, line: { ...ridge(zoom, 2.3, 6, 5), ...rough }, soft });
-      const which = seen(cast, now, view, layout, { since: first ? land.knock - 1e-3 : undefined });
+      const which = seen(cast, now, view, layout, { since: first ? land.knock - 1e-3 : undefined, wide: 1 });
       const weights = heft(cast, which, now, zoom).map((value, index) => (cast.groups[which[index]!] === PAST ? 1 : value));
       stage.cast.draw({ ...shared, poses: land.poses, mesh, which, heft: weights, ink: { width: thick, veil: 0.9, press: 0.4 }, light: LIGHT });
       stage.finish(view, { bottom: land.end - 420, top: land.top + 760, soft: 34, ash: 0, gain: gainOf(zoom), needle: needle(now, layout, zoom), lamp: LAMP });

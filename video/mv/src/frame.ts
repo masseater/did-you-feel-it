@@ -1,7 +1,7 @@
 import type { Cast } from "../stage/src/cast.ts";
 import type { Stage } from "../stage/src/stage.ts";
 import type { Moves } from "../stage/src/pose.ts";
-import type { View } from "../stage/src/view.ts";
+import { project, type View } from "../stage/src/view.ts";
 import type { Song } from "./song.ts";
 
 export type Layout = { w: number; h: number; tall: boolean; unit: number; tip: [number, number] };
@@ -28,8 +28,8 @@ export const drumView = (layout: Layout, at: [number, number], options: { zoom: 
   reach: options.radius * (options.reach ?? 5),
 });
 
-export const seen = (cast: Cast, now: number, view: View, layout: Layout, options: { from?: number; to?: number; since?: number; tall?: number; turns?: number } = {}): number[] => {
-  const { from = 0, to = cast.count, since = -1e9, tall = SIZE * 1.9, turns = Infinity } = options;
+export const seen = (cast: Cast, now: number, view: View, layout: Layout, options: { from?: number; to?: number; since?: number; tall?: number; turns?: number; wide?: number } = {}): number[] => {
+  const { from = 0, to = cast.count, since = -1e9, tall = SIZE * 1.9, turns = Infinity, wide = Infinity } = options;
   const which: number[] = [];
   const side = (layout.w / view.zoom) * 1.2;
   const up = (layout.h - view.tip[1]) / view.zoom;
@@ -44,6 +44,11 @@ export const seen = (cast: Cast, now: number, view: View, layout: Layout, option
     } else if (Math.abs(dx) > side) continue;
     const dy = cast.ys[index]! - view.at[1];
     if (dy > up + view.drum * 0.5 || dy + tall < -down - view.drum * 0.5) continue;
+    if (view.drum > 0 && wide < Infinity) {
+      const [x] = project(view, cast.xs[index]!, cast.ys[index]!);
+      const edge = SIZE * wide * 1.3 * view.zoom;
+      if (x < -edge || x > layout.w + edge) continue;
+    }
     which.push(index);
   }
   return which;

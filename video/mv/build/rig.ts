@@ -3,12 +3,20 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { build } from "vite";
-
-const { chromium } = createRequire("/")("playwright") as typeof import("playwright");
+import { Song } from "../src/song.ts";
 
 export const HOME = resolve(import.meta.dirname, "..") + "/";
 
-export type Pack = { code: string; graph: Map<string, string[]> };
+export const PLACES = { "song.bin": HOME + "data/song.bin", "clips.bin": HOME + "stage/clips.bin" };
+const TRACKS = [HOME + "../../tracks/02", "/mnt/project-files/album/tracks/02"];
+
+export type Pack = { code: string; graph: Map<string, string[]>; prints: Map<string, string> };
+
+const digest = (...parts: Array<string | Buffer>) => {
+  const hash = createHash("sha256");
+  for (const part of parts) hash.update(part);
+  return hash.digest("hex");
+};
 
 export const pack = async (entry: string, options: { small?: boolean } = {}): Promise<Pack> => {
   const graph = new Map<string, string[]>();
@@ -29,22 +37,35 @@ export const pack = async (entry: string, options: { small?: boolean } = {}): Pr
   const output = (Array.isArray(result) ? result[0]! : result) as { output: Array<{ type: string; code?: string }> };
   const code = output.output.find((one) => one.type === "chunk")?.code;
   if (!code) throw new Error("pack " + entry);
-  return { code, graph };
+  const files = [...graph.keys()].filter((file) => existsSync(file));
+  return { code, graph, prints: new Map(files.map((file) => [file, digest(readFileSync(file, "utf8").replaceAll(/(from\s+")[^"]*\//g, "$1"))])) };
 };
 
-export const data = (name: string) => readFileSync(HOME + "data/" + name).toString("base64");
+export const data = (name: keyof typeof PLACES) => readFileSync(PLACES[name]).toString("base64");
 
-const TRACKS = [HOME + "../../tracks/02/out/", "/mnt/project-files/album/tracks/02/out/", HOME + "../../song/"];
+export const readSong = () => {
+  const raw = readFileSync(PLACES["song.bin"]);
+  return new Song(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer);
+};
 
-export const songFile = (...names: string[]) => {
-  const found = names.flatMap((name) => TRACKS.map((track) => resolve(track + name))).find((file) => existsSync(file));
-  if (!found) throw new Error("no " + names.join(" or ") + " found, pass --song");
+export const songFile = (track: string, ...names: string[]) => {
+  const found = names.flatMap((name) => [...(track ? [track] : []), ...TRACKS].map((place) => resolve(place, "out", name))).find((file) => existsSync(file));
+  if (!found) throw new Error("no " + names.join(" or ") + ", pass --track <folder of track 2>");
   return found;
 };
 
 for (const name of ["SIGINT", "SIGTERM"] as const) process.once(name, () => setTimeout(() => process.exit(1), 1000));
 
-export const launch = (args: string[] = []) => chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", ...args] });
+const chromium = () => {
+  for (const place of [import.meta.url, "/"]) {
+    try {
+      return (createRequire(place)("playwright") as typeof import("playwright")).chromium;
+    } catch {}
+  }
+  throw new Error("this step needs Playwright: npm install --no-save playwright && npx playwright install chromium");
+};
+
+export const launch = async (args: string[] = []) => chromium().launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", ...args] });
 export type Browser = Awaited<ReturnType<typeof launch>>;
 export type Page = Awaited<ReturnType<Browser["newPage"]>>;
 
@@ -61,18 +82,12 @@ export const openFilm = async (code: string, heard: (text: string) => void) => {
   return { browser, page };
 };
 
-const digest = (...parts: Array<string | Buffer>) => {
-  const hash = createHash("sha256");
-  for (const part of parts) hash.update(part);
-  return hash.digest("hex");
-};
-
-export const summer = ({ graph }: Pack, entry: string, scenes: string[]) => {
+export const summer = ({ graph, prints }: Pack, entry: string, scenes: string[]) => {
   const fileOf = (name: string) => resolve(HOME, "src/scenes/" + name + ".ts");
   const reach = (from: string, stops: string[]) => {
     const found = new Set<string>();
     const visit = (file: string) => {
-      if (found.has(file) || stops.includes(file) || !existsSync(file)) return;
+      if (found.has(file) || stops.includes(file) || !prints.has(file)) return;
       found.add(file);
       graph.get(file)?.forEach(visit);
     };
@@ -80,11 +95,10 @@ export const summer = ({ graph }: Pack, entry: string, scenes: string[]) => {
     return [...found];
   };
   const shared = reach(resolve(HOME, entry), scenes.map(fileOf));
-  const facts = ["song.bin", "clips.bin"].map((name) => digest(readFileSync(HOME + "data/" + name)));
-  const text = (file: string) => digest(readFileSync(file, "utf8").replaceAll(/(from\s+")[^"]*\//g, "$1"));
+  const facts = Object.values(PLACES).map((file) => digest(readFileSync(file)));
   return (used: string[], ...rest: unknown[]) => {
     const files = new Set([...shared, ...used.flatMap((name) => reach(fileOf(name), []))]);
-    return digest(...facts, ...[...files].map(text).toSorted(), JSON.stringify(rest)).slice(0, 16);
+    return digest(...facts, ...[...files].map((file) => prints.get(file)!).toSorted(), JSON.stringify(rest)).slice(0, 16);
   };
 };
 

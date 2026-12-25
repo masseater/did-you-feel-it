@@ -72,7 +72,7 @@ const media = () => {
 };
 
 const load = async () => {
-  const [song, clips] = await Promise.all([table("song.bin", "data/song.bin"), table("clips.bin", "data/clips.bin")]);
+  const [song, clips] = await Promise.all([table("song.bin", "data/song.bin"), table("clips.bin", "stage/clips.bin")]);
   const done = { film: 0, song: 0, deck: 0 };
   const told = (part: keyof typeof done, share: number) => {
     done[part] = Math.max(done[part], share);

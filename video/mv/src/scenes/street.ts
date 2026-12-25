@@ -100,7 +100,7 @@ export const street = (kit: Kit) => {
   });
   const titanPoses = titan.table(gl);
   const titanMesh = meshOf("stroller", 6, { fine: 2 });
-  const titanFar = meshOf("stroller", 1);
+  const titanFar = meshOf("stroller", 1, { arms: false });
   const socks = [sock("Left"), sock("Right")] as const;
   const walkerPoses = walker.table(gl);
   const walkerMesh = meshOf("walker", 5);

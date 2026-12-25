@@ -1,4 +1,7 @@
+import type { Paper } from "../stage/src/paper.ts";
+import type { View } from "../stage/src/view.ts";
 import { Film, SCENES } from "../src/film.ts";
+import { layoutOf } from "../src/frame.ts";
 
 const held = window as unknown as Record<string, unknown> & { song: string; clips: string };
 const bytes = (text: string) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0)).buffer;
@@ -9,7 +12,8 @@ const packed = (data: Uint8Array) => {
 };
 
 const film = new Film(document.createElement("canvas"), bytes(held.song), bytes(held.clips));
-const { gl } = film.stage;
+const { stage } = film;
+const { gl } = stage;
 const drawn = { indices: 0, points: 0 };
 const elements = gl.drawElementsInstanced.bind(gl);
 const arrays = gl.drawArraysInstanced.bind(gl);
@@ -53,31 +57,29 @@ const cells = (picture: Uint8Array, w: number, h: number, side: number) => {
 
 const changed = (one: Uint8Array, two: Uint8Array) => {
   let count = 0;
-  for (let at = 0; at < one.length; at += 4) if (Math.abs(one[at + 1]! - two[at + 1]!) > 20) count++;
+  for (let at = 1; at < one.length; at += 4) if (Math.abs(one[at]! - two[at]!) > 20) count++;
   return count;
 };
 
-const jumps = (times: number[], w: number, h: number) => {
-  let last: Uint8Array | undefined;
-  return times.map((time) => {
-    const { picture } = take(time, w, h);
-    const count = last ? changed(last, picture) : 0;
-    last = picture;
-    return count;
-  });
+const EDGE = 0.0001;
+
+const bow = (time: number, w: number, h: number) => {
+  let bent = 0;
+  const idle = { draw: () => {} };
+  Object.assign(stage.trace, idle);
+  Object.assign(stage.cast, idle);
+  Object.assign(stage, { finish: (_: View, { needle }: Paper) => void (bent = ((needle.flex?.[1] ?? 0) * needle.scale * needle.show) / layoutOf(w, h).unit) });
+  try {
+    film.draw(time, w, h);
+  } finally {
+    for (const [owner, name] of [[stage.trace, "draw"], [stage.cast, "draw"], [stage, "finish"]] as const) Reflect.deleteProperty(owner, name);
+  }
+  return Math.round(bent * 1000) / 1000;
 };
 
-const STEP = 0.004;
-const REACH = 9;
-
 const strike = (time: number, w: number, h: number) => {
-  const [, still, struck] = jumps([time - 0.003, time - 0.001, time + 0.001], w, h) as [number, number, number];
-  if (struck >= Math.max(12, still * 2.5)) return { late: 0, seen: struck, still };
-  const steps = jumps(Array.from({ length: REACH * 2 + 2 }, (_, index) => time + (index - REACH - 0.5) * STEP), w, h).slice(1);
-  const usual = steps.toSorted((a, b) => a - b)[REACH]!;
-  const first = steps.map((count, index) => ({ count, late: (index - REACH) * STEP })).filter(({ count }) => count >= Math.max(12, usual * 2.5));
-  const near = first.toSorted((a, b) => Math.abs(a.late) - Math.abs(b.late))[0];
-  return { late: near?.late, seen: near?.count ?? struck, still: usual };
+  const [before, rested, after] = [time - EDGE * 7, time - EDGE * 3, time + EDGE].map((one) => take(one, w, h).picture) as [Uint8Array, Uint8Array, Uint8Array];
+  return { still: changed(before, rested), seen: changed(rested, after), bends: [time - 0.002, ...Array.from({ length: 33 }, (_, step) => time + step / 240)].map((one) => bow(one, w, h)) };
 };
 
 const failures = () => {
@@ -93,12 +95,6 @@ Object.assign(held, {
     warmed.add(w + "x" + h);
   },
   prints: (orders: Array<[number, number, number]>) => orders.map(([time, w, h]) => print(take(time, w, h).picture)),
-  apart: (time: number, w: number, h: number, before: Array<[number, number, number]>) => {
-    const one = take(time, w, h).picture;
-    for (const [other, wide, high] of before) film.draw(other, wide, high);
-    const two = take(time, w, h).picture;
-    return { count: one.reduce((sum, value, at) => sum + Number(value !== two[at]), 0), most: one.reduce((most, value, at) => Math.max(most, Math.abs(value - two[at]!)), 0) };
-  },
   walk: (times: number[], w: number, h: number, side: number) => {
     const grid = new Uint8Array((times.length * w * h) / side / side);
     const rows = times.map((time, index) => {
@@ -113,6 +109,6 @@ Object.assign(held, {
   strikes: (times: number[], w: number, h: number) => ({ rows: times.map((time) => ({ time, ...strike(time, w, h) })), failure: failures() }),
   still: (time: number, w: number, h: number) => {
     film.draw(time, w, h);
-    return film.stage.canvas.toDataURL("image/jpeg", 0.93);
+    return stage.canvas.toDataURL("image/jpeg", 0.93);
   },
 });
